@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Date Sheet | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5fb;
+            color: #10234c;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: auto;
+            padding: 38px 22px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .top h1 {
+            margin: 0;
+            color: #0b2362;
+        }
+
+        .top p {
+            margin: 7px 0 0;
+            color: #657592;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 8px;
+            background: #2857bd;
+            color: #ffffff;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .secondary {
+            border: 1px solid #bccae1;
+            background: #ffffff;
+            color: #10234c;
+        }
+
+        .card {
+            margin-top: 23px;
+            padding: 24px;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        .card h2 {
+            margin: 0 0 18px;
+            font-size: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            color: #405577;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #bdcce1;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #10234c;
+        }
+
+        .message {
+            padding: 12px 14px;
+            margin-top: 16px;
+            border-radius: 8px;
+            background: #e8fff2;
+            color: #087447;
+            font-weight: 700;
+        }
+
+        .message.error {
+            background: #ffe7e9;
+            color: #ad2332;
+        }
+
+        .table-card {
+            margin-top: 24px;
+            overflow: hidden;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #d5e0ee;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f3f7fc;
+            color: #3f567b;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .muted {
+            color: #657592;
+            font-size: 12px;
+        }
+
+        @media (max-width: 850px) {
+            .page {
+                padding: 22px 14px;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .table-card {
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <div class="top">
+            <div>
+                <h1>{{ exam.title }}</h1>
+
+                <p>
+                    {{ exam.get_exam_type_display }}
+                    · {{ exam.academic_session }}
+
+                    {% if exam.semester %}
+                        · Semester {{ exam.semester }}
+                    {% endif %}
+
+                    <br>
+
+                    {{ exam.start_date|date:"d M Y" }}
+                    to
+                    {{ exam.end_date|date:"d M Y" }}
+                </p>
+            </div>
+
+            <a
+                class="button secondary"
+                href="{% url 'exam_setup' %}"
+            >
+                Back to Exam Setup
+            </a>
+        </div>
+
+        {% for message in messages %}
+            <div
+                class="message {% if message.tags == 'error' %}error{% endif %}"
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="card">
+            <h2>Add Subject to Date Sheet</h2>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Course / Subject</label>
+
+                        <select
+                            name="course"
+                            required
+                        >
+                            <option value="">
+                                Select course
+                            </option>
+
+                            {% for course in courses %}
+                                <option value="{{ course.id }}">
+                                    {{ course.code }}
+                                    —
+                                    {{ course.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Exam Date</label>
+
+                        <input
+                            type="date"
+                            name="exam_date"
+                            min="{{ exam.start_date|date:'Y-m-d' }}"
+                            max="{{ exam.end_date|date:'Y-m-d' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Start Time</label>
+
+                        <input
+                            type="time"
+                            name="start_time"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>End Time</label>
+
+                        <input
+                            type="time"
+                            name="end_time"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Room</label>
+
+                        <input
+                            name="room"
+                            placeholder="Example: Room 101"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Theory Max Marks</label>
+
+                        <input
+                            type="number"
+                            name="theory_max_marks"
+                            value="100"
+                            min="0"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Practical Max Marks</label>
+
+                        <input
+                            type="number"
+                            name="practical_max_marks"
+                            value="0"
+                            min="0"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Passing Marks</label>
+
+                        <input
+                            type="number"
+                            name="passing_marks"
+                            value="50"
+                            min="1"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <p>
+                    <button
+                        class="button"
+                        type="submit"
+                    >
+                        Add Subject
+                    </button>
+                </p>
+            </form>
+        </section>
+
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Date & Time</th>
+                        <th>Room</th>
+                        <th>Theory</th>
+                        <th>Practical</th>
+                        <th>Total</th>
+                        <th>Pass Marks</th>
+                        <th>Teacher</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for subject in subjects %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ subject.course.code }}
+                                </strong>
+
+                                <br>
+
+                                <span class="muted">
+                                    {{ subject.course.title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ subject.exam_date|date:"d M Y" }}
+
+                                <br>
+
+                                {{ subject.start_time|time:"h:i A" }}
+                                -
+                                {{ subject.end_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+                                {{ subject.room|default:"—" }}
+                            </td>
+
+                            <td>
+                                {{ subject.theory_max_marks }}
+                            </td>
+
+                            <td>
+                                {{ subject.practical_max_marks }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ subject.total_max_marks }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ subject.passing_marks }}
+                            </td>
+
+                            <td>
+                                {% firstof subject.course.teacher.get_full_name subject.course.teacher.username "Not assigned" %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                Abhi date sheet mein koi subject add nahi hua.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

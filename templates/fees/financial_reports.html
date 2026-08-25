@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Financial Reports | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eff4fb;
+            color: #10234c;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .side {
+            padding: 30px 18px;
+            background: linear-gradient(
+                180deg,
+                #071e54,
+                #102e74
+            );
+            color: #ffffff;
+        }
+
+        .brand {
+            margin: 0 0 32px;
+            font-family: Georgia, serif;
+            font-size: 29px;
+        }
+
+        .brand small {
+            display: block;
+            margin-top: 6px;
+            color: #b9c8e9;
+            font-family: Inter, sans-serif;
+            font-size: 12px;
+        }
+
+        .nav {
+            display: block;
+            padding: 13px 14px;
+            margin: 8px 0;
+            border-radius: 8px;
+            color: #eaf0ff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .nav:hover,
+        .nav.active {
+            background: #345cd3;
+        }
+
+        .nav.logout {
+            margin-top: 28px;
+            color: #ffd6da;
+        }
+
+        main {
+            padding: 38px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .top h1 {
+            margin: 0;
+            font-size: 31px;
+        }
+
+        .top p {
+            margin: 7px 0 0;
+            color: #657592;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 7px;
+            background: #2857bd;
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .button.clear,
+        .button.export {
+            border: 1px solid #b8c9e1;
+            background: #ffffff;
+            color: #10234c;
+        }
+
+        .button.export {
+            color: #087f5b;
+        }
+
+        .filters {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            margin: 28px 0 20px;
+            padding: 18px;
+            border: 1px solid #d4dfed;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            color: #3d5174;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .field input {
+            padding: 10px;
+            border: 1px solid #c4d1e4;
+            border-radius: 7px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            padding: 20px;
+            border: 1px solid #d4dfed;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 3px 12px rgba(19, 49, 99, 0.05);
+        }
+
+        .card span {
+            display: block;
+            color: #657592;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .card strong {
+            display: block;
+            margin-top: 9px;
+            font-size: 25px;
+        }
+
+        .green {
+            color: #087f5b;
+        }
+
+        .blue {
+            color: #2857bd;
+        }
+
+        .gold {
+            color: #b77900;
+        }
+
+        .red {
+            color: #b42335;
+        }
+
+        .panel {
+            margin-top: 22px;
+            padding: 21px;
+            border: 1px solid #d4dfed;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .panel h2 {
+            margin: 0 0 9px;
+            font-size: 19px;
+        }
+
+        .panel p {
+            margin: 0;
+            color: #657592;
+            font-size: 13px;
+        }
+
+        .report-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 19px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid #dce5f0;
+            border-radius: 8px;
+            background: #f8fbff;
+        }
+
+        .row span {
+            color: #465a7e;
+            font-weight: 700;
+        }
+
+        .row strong {
+            font-size: 16px;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .side {
+                padding: 16px;
+            }
+
+            .brand {
+                margin-bottom: 12px;
+            }
+
+            .nav {
+                display: inline-block;
+                margin: 4px;
+            }
+
+            .nav.logout {
+                margin-top: 4px;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            main {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 590px) {
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filters,
+            .summary,
+            .report-list {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                align-items: stretch;
+            }
+
+            .top h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="side">
+            <h2 class="brand">
+                AI LMS
+
+                <small>Fee Administration</small>
+            </h2>
+
+            <a
+                class="nav"
+                href="{% url 'admin_fee_dashboard' %}"
+            >
+                Fee Reports
+            </a>
+
+            <a
+                class="nav active"
+                href="{% url 'financial_reports' %}"
+            >
+                Financial Reports
+            </a>
+
+            <a
+                class="nav"
+                href="{% url 'fee_ledger' %}"
+            >
+                Ledger / Accounting
+            </a>
+
+            <a
+                class="nav"
+                href="{% url 'generate_fee_voucher' %}"
+            >
+                Generate Voucher
+            </a>
+
+            <a
+                class="nav"
+                href="{% url 'all_fee_vouchers' %}"
+            >
+                All Vouchers
+            </a>
+
+            <a
+                class="nav"
+                href="{% url 'fee_payment_history' %}"
+            >
+                Payment Verification
+            </a>
+
+            <a
+                class="nav logout"
+                href="{% url 'logout' %}"
+            >
+                Logout
+            </a>
+        </aside>
+
+        <main>
+            <div class="top">
+                <div>
+                    <h1>Financial Reports</h1>
+
+                    <p>
+                        Collection, receivable, scholarship aur
+                        late fine summary.
+                    </p>
+                </div>
+
+                <a
+                    class="button export"
+                    href="{% url 'export_financial_report_csv' %}{% if date_from or date_to %}?date_from={{ date_from }}&date_to={{ date_to }}{% endif %}"
+                >
+                    Download Summary CSV
+                </a>
+            </div>
+
+            <form
+                class="filters"
+                method="get"
+            >
+                <div class="field">
+                    <label>From Date</label>
+
+                    <input
+                        type="date"
+                        name="date_from"
+                        value="{{ date_from }}"
+                    >
+                </div>
+
+                <div class="field">
+                    <label>To Date</label>
+
+                    <input
+                        type="date"
+                        name="date_to"
+                        value="{{ date_to }}"
+                    >
+                </div>
+
+                <button
+                    class="button"
+                    type="submit"
+                >
+                    Apply Filter
+                </button>
+
+                <a
+                    class="button clear"
+                    href="{% url 'financial_reports' %}"
+                >
+                    Clear
+                </a>
+            </form>
+
+            <section class="summary">
+                <div class="card">
+                    <span>Today Collection</span>
+
+                    <strong class="green">
+                        Rs. {{ daily_collection|floatformat:2 }}
+                    </strong>
+                </div>
+
+                <div class="card">
+                    <span>This Month Collection</span>
+
+                    <strong class="blue">
+                        Rs. {{ monthly_collection|floatformat:2 }}
+                    </strong>
+                </div>
+
+                <div class="card">
+                    <span>
+                        Collected Amount
+
+                        {% if date_from or date_to %}
+                            (Filtered)
+                        {% endif %}
+                    </span>
+
+                    <strong class="green">
+                        Rs. {{ collected_amount|floatformat:2 }}
+                    </strong>
+
+                    <span>
+                        {{ verified_payment_count }}
+                        verified payment(s)
+                    </span>
+                </div>
+
+                <div class="card">
+                    <span>Outstanding Receivable</span>
+
+                    <strong class="gold">
+                        Rs. {{ outstanding_amount|floatformat:2 }}
+                    </strong>
+
+                    <span>
+                        {{ outstanding_voucher_count }}
+                        unpaid voucher(s)
+                    </span>
+                </div>
+
+                <div class="card">
+                    <span>Scholarship Discounts</span>
+
+                    <strong class="red">
+                        Rs. {{ scholarship_total|floatformat:2 }}
+                    </strong>
+                </div>
+
+                <div class="card">
+                    <span>Late Payment Fines</span>
+
+                    <strong class="blue">
+                        Rs. {{ late_fine_total|floatformat:2 }}
+                    </strong>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Financial Summary</h2>
+
+                <p>
+                    Scholarship aur fine totals dynamic Fee Heads
+                    se calculate hote hain. Date filter voucher
+                    issue date aur verified payment date par apply
+                    hota hai.
+                </p>
+
+                <div class="report-list">
+                    <div class="row">
+                        <span>Bank Collection</span>
+
+                        <strong class="green">
+                            Rs. {{ collected_amount|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div class="row">
+                        <span>Fee Receivable Outstanding</span>
+
+                        <strong class="gold">
+                            Rs. {{ outstanding_amount|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div class="row">
+                        <span>Student Support (Scholarships)</span>
+
+                        <strong class="red">
+                            Rs. {{ scholarship_total|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div class="row">
+                        <span>Overdue Revenue (Late Fines)</span>
+
+                        <strong class="blue">
+                            Rs. {{ late_fine_total|floatformat:2 }}
+                        </strong>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

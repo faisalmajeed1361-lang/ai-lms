@@ -1,0 +1,337 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }} | AI LMS
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        .form-card {
+            max-width: 900px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 26px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .error {
+            margin-top: 6px;
+            color: #dc2626;
+        }
+
+        .help-text {
+            margin-top: 6px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .information-box {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-btn,
+        .back-btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .save-btn {
+            border: none;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .back-btn {
+            background: #e2e8f0;
+            color: #172033;
+        }
+
+        .back-btn:hover {
+            background: #cbd5e1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+
+    </div>
+
+    <a href="{% url 'teacher_class_workspace' course.id %}">
+        📘 Class Workspace
+    </a>
+
+    <a
+        href="{% url 'presentation_list' course.id %}"
+        class="active"
+    >
+        📊 Presentations
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="topbar">
+
+        <div>
+            <h1>📊 {{ page_title }}</h1>
+
+            <p>
+                {{ course.code }} -
+                {{ course.title }}
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="form-card">
+
+        <div class="information-box">
+            Teacher sirf presentation ka topic aur instructions
+            provide karega. Presentation file student apne portal
+            se upload karega.
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label for="{{ form.title.id_for_label }}">
+                    Presentation Topic
+                </label>
+
+                {{ form.title }}
+
+                {% for error in form.title.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.description.id_for_label }}">
+                    Description / Instructions
+                </label>
+
+                {{ form.description }}
+
+                <div class="help-text">
+                    Student ko presentation banane ke liye
+                    topic aur zaroori instructions dein.
+                </div>
+
+                {% for error in form.description.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.total_marks.id_for_label }}">
+                    Total Marks
+                </label>
+
+                {{ form.total_marks }}
+
+                {% for error in form.total_marks.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.due_date.id_for_label }}">
+                    Due Date
+                </label>
+
+                {{ form.due_date }}
+
+                {% for error in form.due_date.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.extended_due_date.id_for_label }}">
+                    Extended Due Date
+                </label>
+
+                {{ form.extended_due_date }}
+
+                <div class="help-text">
+                    Ye optional hai. Extended due date original
+                    due date ke baad honi chahiye.
+                </div>
+
+                {% for error in form.extended_due_date.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.allow_late_submission.id_for_label }}">
+                    {{ form.allow_late_submission }}
+                    Allow Late Submission
+                </label>
+
+                {% for error in form.allow_late_submission.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="{{ form.status.id_for_label }}">
+                    Status
+                </label>
+
+                {{ form.status }}
+
+                <div class="help-text">
+                    Student ko presentation dikhane ke liye
+                    status Published select karein.
+                </div>
+
+                {% for error in form.status.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+
+            {% for error in form.non_field_errors %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endfor %}
+
+
+            <div class="button-row">
+
+                <button
+                    type="submit"
+                    class="save-btn"
+                >
+                    Save Presentation Topic
+                </button>
+
+                <a
+                    href="{% url 'presentation_list' course.id %}"
+                    class="back-btn"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    Transcript | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .transcript-page{max-width:1100px;margin:0 auto}.actions{display:flex;justify-content:flex-end;gap:10px;margin-bottom:20px}.button{display:inline-block;padding:11px 15px;border:0;border-radius:8px;background:#2857bd;color:#fff!important;font-weight:800;text-decoration:none;cursor:pointer}.button.secondary{border:1px solid #bdcce1;background:#fff;color:#10234c!important}.report{overflow:hidden;color:#10234c;border:1px solid #cbd9ea;border-top:5px solid #e0aa20;border-radius:12px;background:#fff;box-shadow:0 12px 34px rgba(17,45,91,.10)}.head{padding:25px 28px;background:linear-gradient(110deg,#0a2563,#214d9b);color:#fff}.head h1,.head p{color:#fff!important}.head h1{margin:0;font-size:29px}.head p{margin:6px 0 0;font-size:13px}.student{display:flex;justify-content:space-between;gap:20px;margin:24px 28px;padding:16px;border:1px solid #d4dfed;border-radius:8px;background:#f7faff}.student span{display:block;color:#587092!important;font-size:10px;font-weight:900;text-transform:uppercase}.student strong{display:block;margin-top:5px;color:#10234c!important}table{width:calc(100% - 56px);margin:0 28px 24px;border-collapse:collapse}th,td{padding:12px;border-bottom:1px solid #d6e1ef;text-align:left;font-size:13px}td,td strong{color:#10234c!important}th{background:#123a7e;color:#fff!important;font-size:10px;text-transform:uppercase}.right{text-align:right}.summary{display:flex;justify-content:flex-end;gap:26px;padding:16px 28px;background:#f4f7fb}.summary span{display:block;color:#587092!important;font-size:10px;font-weight:900;text-transform:uppercase}.summary strong{display:block;margin-top:5px;color:#10234c!important;font-size:18px}.empty{padding:34px 28px;color:#657592!important}@media(max-width:720px){.student{display:grid;grid-template-columns:1fr 1fr}.report{border-radius:0}table{display:block;overflow-x:auto;white-space:nowrap}.summary{justify-content:flex-start;flex-wrap:wrap}}@media print{.dashboard-sidebar,.dashboard-navbar,.actions,.dashboard-footer{display:none!important}.dashboard-main{margin:0!important}.dashboard-content{padding:0!important}.report{box-shadow:none}}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="transcript-page">
+    <div class="actions"><a class="button secondary" href="{% url 'student_published_results' %}">Back to Results</a><button class="button" onclick="window.print()">Print / Save PDF</button></div>
+    <article class="report">
+        <header class="head"><h1>AI LMS Academic Transcript</h1><p>Published examination record</p></header>
+        <section class="student"><div><span>Student Name</span><strong>{% firstof student.user.get_full_name student.user.username %}</strong></div><div><span>Student ID</span><strong>{{ student.student_id }}</strong></div><div><span>Department</span><strong>{{ student.department|default:"—" }}</strong></div><div><span>Current Semester</span><strong>{{ student.semester|default:"—" }}</strong></div></section>
+        {% if marks %}
+            <table><thead><tr><th>Session / Exam</th><th>Course</th><th>Credit Hours</th><th>Marks</th><th>Percentage</th><th>Grade</th><th>Grade Point</th></tr></thead><tbody>{% for mark in marks %}<tr><td>{{ mark.exam_subject.exam.academic_session }}<br>{{ mark.exam_subject.exam.title }}</td><td><strong>{{ mark.exam_subject.course.code }}</strong><br>{{ mark.exam_subject.course.title }}</td><td>{{ mark.credit_hours }}</td><td>{{ mark.total_obtained_marks }} / {{ mark.exam_subject.total_max_marks }}</td><td>{{ mark.percentage }}%</td><td>{{ mark.grade }}</td><td>{{ mark.grade_point|floatformat:2 }}</td></tr>{% endfor %}</tbody></table>
+            <section class="summary"><div><span>Total Credit Hours</span><strong>{{ total_credits }}</strong></div><div><span>Total Quality Points</span><strong>{{ total_quality_points|floatformat:2 }}</strong></div><div><span>CGPA</span><strong>{{ cgpa|floatformat:2 }}</strong></div></section>
+        {% else %}
+            <div class="empty">Transcript ke liye abhi koi published result available nahi hai.</div>
+        {% endif %}
+    </article>
+</main>
+{% endblock %}

@@ -1,0 +1,211 @@
+<!-- AI LMS Student Sidebar -->
+<aside class="dashboard-sidebar">
+    <div class="sidebar-logo">
+        <i class="bi bi-mortarboard-fill"></i>
+
+        <div>
+            <h2>AI LMS</h2>
+            <p>Learn Smarter, Not Harder</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-navigation">
+
+        <a
+            href="{% url 'student_dashboard' %}"
+            class="sidebar-link {% if active_page == 'dashboard' %}active{% endif %}"
+        >
+            <i class="bi bi-house-door-fill"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a
+            href="{% url 'my_courses' %}"
+            class="sidebar-link {% if active_page == 'courses' %}active{% endif %}"
+        >
+            <i class="bi bi-journal-bookmark-fill"></i>
+            <span>My Courses</span>
+        </a>
+
+        <a
+            href="{% url 'student_assignments' %}"
+            class="sidebar-link {% if active_page == 'assignments' %}active{% endif %}"
+        >
+            <i class="bi bi-clipboard-check"></i>
+            <span>Assignments</span>
+        </a>
+
+        <a
+            href="{% url 'student_quiz_list' %}"
+            class="sidebar-link {% if active_page == 'quizzes' %}active{% endif %}"
+        >
+            <i class="bi bi-ui-checks-grid"></i>
+            <span>Quizzes</span>
+        </a>
+
+        <a
+            href="{% url 'student_published_results' %}"
+            class="sidebar-link {% if active_page == 'results' %}active{% endif %}"
+        >
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>Published Results</span>
+        </a>
+
+        <a
+            href="{% url 'student_attendance' %}"
+            class="sidebar-link {% if active_page == 'attendance' %}active{% endif %}"
+        >
+            <i class="bi bi-calendar2-check"></i>
+            <span>Attendance</span>
+        </a>
+
+        <div class="sidebar-section-label">
+            FEE MANAGEMENT
+        </div>
+
+        <a
+            href="{% url 'fee_voucher' %}"
+            class="sidebar-link {% if active_page == 'fee_voucher' %}active{% endif %}"
+        >
+            <i class="bi bi-receipt-cutoff"></i>
+            <span>Fee Voucher</span>
+        </a>
+
+        <a
+            href="{% url 'student_card_fee_voucher' %}"
+            class="sidebar-link {% if active_page == 'student_card_fee' %}active{% endif %}"
+        >
+            <i class="bi bi-person-vcard-fill"></i>
+            <span>Student Card Fee Voucher</span>
+        </a>
+         
+        <a
+    href="{% url 'student_identity_card' %}"
+    class="sidebar-link {% if active_page == 'identity_card' %}active{% endif %}"
+>
+    <i class="bi bi-person-badge-fill"></i>
+    <span>My Student Card</span>
+</a>
+
+        <div class="sidebar-section-label">
+            IDENTITY CARD
+        </div>
+
+        <a
+            href="{% url 'student_identity_card' %}"
+            class="sidebar-link {% if active_page == 'identity_card' %}active{% endif %}"
+        >
+            <i class="bi bi-person-badge-fill"></i>
+            <span>My Student Card</span>
+        </a>
+
+        <div class="sidebar-section-label">
+            EXAMINATIONS
+        </div>
+
+        <a
+            href="{% url 'student_date_sheet' %}"
+            class="sidebar-link {% if active_page == 'exam_date_sheet' %}active{% endif %}"
+        >
+            <i class="bi bi-calendar-event"></i>
+            <span>Exam Date Sheet</span>
+        </a>
+
+        <a
+            href="{% url 'student_roll_number_slips' %}"
+            class="sidebar-link {% if active_page == 'exam_roll_number_slips' %}active{% endif %}"
+        >
+            <i class="bi bi-file-earmark-person"></i>
+            <span>Roll Number Slips</span>
+        </a>
+
+        <div class="sidebar-section-label">
+            AI LEARNING
+        </div>
+
+        <a
+            href="{% url 'ai_companion:chat' %}"
+            class="sidebar-link {% if active_page == 'ai_companion' %}active{% endif %}"
+        >
+            <i class="bi bi-robot"></i>
+            <span>AI Assistant (ALI)</span>
+        </a>
+
+        <a
+            href="{% url 'ai_companion:chat' %}?action=generate-notes"
+            class="sidebar-link {% if active_page == 'ai_notes' %}active{% endif %}"
+        >
+            <i class="bi bi-file-earmark-text"></i>
+            <span>AI Notes</span>
+        </a>
+
+        <a
+            href="{% url 'ai_companion:chat' %}?action=create-quiz"
+            class="sidebar-link {% if active_page == 'ai_quiz' %}active{% endif %}"
+        >
+            <i class="bi bi-stars"></i>
+            <span>AI Quiz Generator</span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:study_planner' %}"
+            class="sidebar-link {% if active_page == 'study_planner' %}active{% endif %}"
+        >
+            <i class="bi bi-calendar-check"></i>
+            <span>Study Planner</span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:learning_dna' %}"
+            class="sidebar-link {% if active_page == 'learning_dna' %}active{% endif %}"
+        >
+            <i class="bi bi-diagram-3"></i>
+            <span>Learning DNA</span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:misconceptions' %}"
+            class="sidebar-link {% if active_page == 'misconceptions' %}active{% endif %}"
+        >
+            <i class="bi bi-exclamation-diamond"></i>
+            <span>Misconceptions</span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:skill_passport' %}"
+            class="sidebar-link {% if active_page == 'skill_passport' %}active{% endif %}"
+        >
+            <i class="bi bi-award"></i>
+            <span>Skill Passport</span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:learning_analytics' %}"
+            class="sidebar-link {% if active_page == 'learning_analytics' %}active{% endif %}"
+        >
+            <i class="bi bi-bar-chart-line"></i>
+            <span>Learning Analytics</span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:student_settings' %}"
+            class="sidebar-link {% if active_page == 'settings' %}active{% endif %}"
+        >
+            <i class="bi bi-gear"></i>
+            <span>Settings</span>
+        </a>
+
+        <div class="sidebar-section-label">
+            ACCOUNT
+        </div>
+
+        <a
+            href="{% url 'logout' %}"
+            class="sidebar-link"
+        >
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+
+    </nav>
+</aside>

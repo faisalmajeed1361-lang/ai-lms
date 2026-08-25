@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Exam Marks Entry | AI LMS</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f1f5fb; color: #10234c; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+        .page { max-width: 1180px; margin: auto; padding: 38px 22px; }
+        .top { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+        h1 { margin: 0; color: #0b2362; }
+        .top p { margin: 7px 0 0; color: #657592; }
+        .button { display: inline-block; padding: 11px 15px; border: 0; border-radius: 8px; background: #2857bd; color: #fff; font-weight: 800; text-decoration: none; }
+        .table-card { margin-top: 24px; overflow: hidden; border: 1px solid #d5e0ee; border-radius: 13px; background: #fff; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid #d5e0ee; text-align: left; font-size: 13px; }
+        th { background: #f3f7fc; color: #3f567b; font-size: 11px; text-transform: uppercase; }
+        .badge { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #e8eefc; color: #2857bd; font-size: 11px; font-weight: 800; }
+        .locked { background: #e6f9ef; color: #087447; }
+        .muted { color: #657592; font-size: 12px; }
+        @media (max-width: 760px) { .page { padding: 22px 14px; } .top { align-items: flex-start; flex-direction: column; } .table-card { overflow-x: auto; } }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="top">
+            <div>
+                <h1>Exam Marks Entry</h1>
+                <p>Apne assigned subjects ke theory aur practical marks enter karein.</p>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Exam</th>
+                        <th>Course</th>
+                        <th>Date Sheet</th>
+                        <th>Maximum Marks</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in subjects %}
+                        <tr>
+                            <td><strong>{{ subject.exam.title }}</strong><br><span class="muted">{{ subject.exam.get_exam_type_display }} · {{ subject.exam.academic_session }}</span></td>
+                            <td><strong>{{ subject.course.code }}</strong><br><span class="muted">{{ subject.course.title }}</span></td>
+                            <td>{{ subject.exam_date|date:"d M Y" }}<br><span class="muted">{{ subject.start_time|time:"h:i A" }} - {{ subject.end_time|time:"h:i A" }}</span></td>
+                            <td>Theory: {{ subject.theory_max_marks }}<br>Practical: {{ subject.practical_max_marks }}<br><strong>Total: {{ subject.total_max_marks }}</strong></td>
+                            <td>
+                                {% if subject.marks_locked %}
+                                    <span class="badge locked">Submitted & Locked</span>
+                                {% else %}
+                                    <span class="badge">Draft / Marks Entry</span>
+                                {% endif %}
+                            </td>
+                            <td><a class="button" href="{% url 'enter_exam_marks' subject.id %}">{% if subject.marks_locked %}View Marks{% else %}Enter Marks{% endif %}</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6">Aap ko abhi kisi exam subject par marks entry assign nahi hui.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

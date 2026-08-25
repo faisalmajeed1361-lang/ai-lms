@@ -1,0 +1,528 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}
+    Student Dashboard | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{% static 'dashboard/css/student_ai_dashboard.css' %}?v=20260801-1"
+>
+{% endblock %}
+
+{% block content %}
+
+<canvas
+    id="aliDashboardBackground"
+    class="ali-dashboard-background"
+    aria-hidden="true"
+></canvas>
+
+<!-- Student Dashboard Header -->
+<section class="dashboard-page-heading">
+    <h1>Good Morning, {{ student_name }}! 👋</h1>
+    <p>
+        Your AI has analyzed your learning and prepared a personalized plan for you.
+    </p>
+</section>
+
+<!-- Existing Statistics Cards -->
+{% include "dashboard/includes/stats_cards.html" %}
+
+<!-- Existing Main Dashboard Row -->
+<section class="dashboard-hero-grid">
+    {% include "dashboard/includes/study_plan.html" %}
+    {% include "dashboard/includes/ai_companion.html" %}
+
+    <aside class="dashboard-side-widgets">
+        {% include "dashboard/includes/quick_actions.html" %}
+    </aside>
+</section>
+
+<!-- =====================================================
+     STUDENT AI TOOLS HUB
+====================================================== -->
+<section class="student-ai-hub" aria-labelledby="studentAiHubTitle">
+
+    <div class="student-ai-section-heading">
+        <div>
+            <span class="student-ai-eyebrow">
+                <i class="bi bi-stars"></i>
+                AI POWERED LEARNING
+            </span>
+            <h2 id="studentAiHubTitle">AI Quick Actions</h2>
+            <p>
+                Notes, quizzes, explanations and study support—all in one place.
+            </p>
+        </div>
+
+        <a
+            class="student-ai-view-all"
+            href="{% url 'ai_companion:chat' %}"
+        >
+            Open ALI
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="student-ai-action-grid">
+
+        <a
+            class="student-ai-action-card action-ask"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt=""
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-robot"></i>
+            </span>
+            <span>
+                <strong>Ask ALI</strong>
+                <small>Get personalized learning help</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+        <a
+            class="student-ai-action-card action-notes"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt="Create clear and well-structured study notes for this topic: "
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-file-earmark-text"></i>
+            </span>
+            <span>
+                <strong>Generate Notes</strong>
+                <small>Turn a topic or PDF into notes</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+        <a
+            class="student-ai-action-card action-quiz"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt="Create a practice quiz with answers for this topic: "
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-ui-checks-grid"></i>
+            </span>
+            <span>
+                <strong>Create Quiz</strong>
+                <small>Test yourself with AI questions</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+        <a
+            class="student-ai-action-card action-explain"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt="Explain this topic in simple words with an example: "
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-lightbulb"></i>
+            </span>
+            <span>
+                <strong>Explain Topic</strong>
+                <small>Understand difficult concepts</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+        <a
+            class="student-ai-action-card action-pdf"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt="Upload your PDF and I will summarize it for you."
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-file-earmark-pdf"></i>
+            </span>
+            <span>
+                <strong>Summarize PDF</strong>
+                <small>Extract key points from documents</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+        <a
+            class="student-ai-action-card action-plan"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt="Create a practical study plan for my subject and available time: "
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-calendar-check"></i>
+            </span>
+            <span>
+                <strong>Study Plan</strong>
+                <small>Build a personalized schedule</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+        <a
+            class="student-ai-action-card action-translate"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt="Translate the following text and preserve its meaning: "
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-translate"></i>
+            </span>
+            <span>
+                <strong>Translate</strong>
+                <small>Translate educational content</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+        <a
+            class="student-ai-action-card action-improve"
+            href="{% url 'ai_companion:chat' %}"
+            data-ai-prompt="Improve this answer for clarity, accuracy and structure: "
+        >
+            <span class="student-ai-action-icon">
+                <i class="bi bi-magic"></i>
+            </span>
+            <span>
+                <strong>Improve Answer</strong>
+                <small>Enhance written responses</small>
+            </span>
+            <i class="bi bi-arrow-up-right student-ai-card-arrow"></i>
+        </a>
+
+    </div>
+</section>
+
+<!-- =====================================================
+     MY LEARNING SUBJECTS
+====================================================== -->
+<section
+    class="student-subjects-panel"
+    id="studentSubjectsPanel"
+    data-add-subject-url="{% url 'dashboard:add_learning_subject' %}"
+>
+    <form id="studentSubjectCsrfForm" hidden>
+        {% csrf_token %}
+    </form>
+
+    <div class="student-ai-section-heading">
+        <div>
+            <span class="student-ai-eyebrow">
+                <i class="bi bi-journal-plus"></i>
+                PERSONAL LEARNING SPACE
+            </span>
+            <h2>My Learning Subjects</h2>
+            <p>
+                Choose anything you want to learn and let ALI
+                personalize your journey.
+            </p>
+        </div>
+
+        <button
+            type="button"
+            class="student-add-subject-button"
+            id="openStudentSubjectModal"
+        >
+            <i class="bi bi-plus-lg"></i>
+            Add Your Subject
+        </button>
+    </div>
+
+    <div
+        class="student-subject-grid"
+        id="studentSubjectGrid"
+    >
+        {% for student_subject in student_subjects %}
+            <article class="student-subject-card">
+                <div class="student-subject-card-top">
+                    <span class="student-subject-icon">
+                        <i class="bi bi-book"></i>
+                    </span>
+                    <span class="student-subject-priority">
+                        Priority {{ student_subject.priority }}
+                    </span>
+                </div>
+
+                <h3>{{ student_subject.subject.name }}</h3>
+
+                <p>
+                    {% if student_subject.learning_goal %}
+                        {{ student_subject.learning_goal|truncatechars:90 }}
+                    {% else %}
+                        Start learning with your personal ALI tutor.
+                    {% endif %}
+                </p>
+
+                <div class="student-subject-meta">
+                    <span>
+                        {{ student_subject.get_current_level_display }}
+                    </span>
+                    <span>
+                        {{ student_subject.weekly_study_minutes }} min/week
+                    </span>
+                </div>
+
+                <div class="student-subject-progress">
+                    <span
+                        data-subject-progress="{{ student_subject.progress_percentage }}"
+                    ></span>
+                </div>
+
+                <div class="student-subject-card-footer">
+                    <small>
+                        {{ student_subject.progress_percentage }}% complete
+                    </small>
+
+                    <a
+                        href="{% url 'ai_companion:chat' %}"
+                        data-ai-prompt="Teach me {{ student_subject.subject.name|escapejs }}. My goal is: {{ student_subject.learning_goal|escapejs }}"
+                        data-learning-subject-id="{{ student_subject.id }}"
+                    >
+                        Learn with ALI
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+            <div
+                class="student-subject-empty"
+                id="studentSubjectEmpty"
+            >
+                <i class="bi bi-journal-plus"></i>
+                <h3>Your learning space is ready</h3>
+                <p>
+                    Add Mathematics, Python, MDCAT Biology,
+                    IELTS or anything else you want to learn.
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Add Subject Modal -->
+<div
+    class="student-subject-modal-backdrop"
+    id="studentSubjectModalBackdrop"
+    hidden
+>
+    <section
+        class="student-subject-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="studentSubjectModalTitle"
+    >
+        <div class="student-subject-modal-header">
+            <div>
+                <span class="student-ai-eyebrow">
+                    <i class="bi bi-stars"></i>
+                    START SOMETHING NEW
+                </span>
+                <h2 id="studentSubjectModalTitle">
+                    Add Your Subject
+                </h2>
+            </div>
+
+            <button
+                type="button"
+                id="closeStudentSubjectModal"
+                aria-label="Close"
+            >
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <form id="studentSubjectForm">
+            <div class="student-subject-form-grid">
+                <label class="student-subject-field field-full">
+                    <span>What do you want to learn?</span>
+                    <input
+                        type="text"
+                        name="subject_name"
+                        maxlength="200"
+                        placeholder="e.g. Python, Algebra, IELTS Speaking"
+                        required
+                    >
+                </label>
+
+                <label class="student-subject-field">
+                    <span>Your current level</span>
+                    <select name="current_level">
+                        <option value="new">Just Starting</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </label>
+
+                <label class="student-subject-field">
+                    <span>Priority</span>
+                    <select name="priority">
+                        <option value="1">1 — Highest</option>
+                        <option value="2">2 — High</option>
+                        <option value="3" selected>3 — Normal</option>
+                        <option value="4">4 — Low</option>
+                        <option value="5">5 — Lowest</option>
+                    </select>
+                </label>
+
+                <label class="student-subject-field">
+                    <span>Weekly study minutes</span>
+                    <input
+                        type="number"
+                        name="weekly_study_minutes"
+                        min="30"
+                        max="10080"
+                        value="300"
+                        required
+                    >
+                </label>
+
+                <label class="student-subject-field">
+                    <span>Target date (optional)</span>
+                    <input
+                        type="date"
+                        name="target_date"
+                    >
+                </label>
+
+                <label class="student-subject-field field-full">
+                    <span>What is your learning goal?</span>
+                    <textarea
+                        name="learning_goal"
+                        rows="4"
+                        placeholder="e.g. Build a Django website within 8 weeks"
+                    ></textarea>
+                </label>
+            </div>
+
+            <div
+                class="student-subject-form-error"
+                id="studentSubjectFormError"
+                hidden
+            ></div>
+
+            <div class="student-subject-form-actions">
+                <button
+                    type="button"
+                    class="student-subject-cancel"
+                    id="cancelStudentSubjectModal"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="student-subject-save"
+                    id="saveStudentSubject"
+                >
+                    <i class="bi bi-stars"></i>
+                    Add to My Learning
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<!-- =====================================================
+     RECENT CHATS + AI RECOMMENDATIONS
+====================================================== -->
+<section class="student-ai-insight-grid">
+
+    <article class="student-ai-panel">
+        <div class="student-ai-panel-header">
+            <div>
+                <span class="student-ai-panel-icon chats">
+                    <i class="bi bi-chat-left-text"></i>
+                </span>
+                <div>
+                    <h2>Recent AI Chats</h2>
+                    <p>Continue your latest ALI conversations.</p>
+                </div>
+            </div>
+
+            <a href="{% url 'ai_companion:chat' %}">
+                View all
+            </a>
+        </div>
+
+        <div class="student-recent-chat-list">
+            {% for chat in recent_ai_chats %}
+                <a
+                    href="{% url 'ai_companion:chat' %}?conversation={{ chat.id }}"
+                    class="student-recent-chat"
+                    data-conversation-id="{{ chat.id }}"
+                >
+                    <span>
+                        <i class="bi bi-chat-left-text"></i>
+                    </span>
+                    <div>
+                        <strong>{{ chat.title }}</strong>
+                        <small>
+                            {{ chat.last_message_at|timesince }} ago
+                        </small>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            {% empty %}
+                <div class="student-ai-empty-state">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <p>No AI chats yet. Ask ALI your first question.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="student-ai-panel">
+        <div class="student-ai-panel-header">
+            <div>
+                <span class="student-ai-panel-icon recommendation">
+                    <i class="bi bi-bullseye"></i>
+                </span>
+                <div>
+                    <h2>AI Recommendations</h2>
+                    <p>Personalized actions for better progress.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="student-recommendation-list">
+            {% for recommendation in ai_recommendations %}
+                <a
+                    href="{% url 'ai_companion:chat' %}"
+                    class="student-recommendation"
+                    data-ai-prompt="{{ recommendation.prompt }}"
+                >
+                    <span class="recommendation-priority {{ recommendation.level }}">
+                        {{ recommendation.label }}
+                    </span>
+                    <div>
+                        <strong>{{ recommendation.title }}</strong>
+                        <small>{{ recommendation.description }}</small>
+                    </div>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            {% endfor %}
+        </div>
+    </article>
+
+</section>
+
+<!-- Existing Learning Intelligence -->
+<section class="dashboard-four-column-grid">
+    {% include "dashboard/includes/learning_dna.html" %}
+    {% include "dashboard/includes/weak_concepts.html" %}
+    {% include "dashboard/includes/misconception_alerts.html" %}
+    {% include "dashboard/includes/forgetting_forecast.html" %}
+</section>
+
+{% include "dashboard/includes/continue_learning.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script
+    src="{% static 'dashboard/js/student_ai_dashboard.js' %}?v=20260730-3"
+></script>
+<script
+    src="{% static 'dashboard/js/ali_dashboard_background.js' %}?v=20260801-1"
+></script>
+{% endblock %}

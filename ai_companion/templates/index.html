@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        AI Companion
+    </title>
+
+
+    <!-- Markdown -->
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+
+    <!-- Highlight.js -->
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/highlight.min.js"></script>
+
+
+    <!-- CSS -->
+
+    {% load static %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'ai_companion/style.css' %}"
+>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+
+        <h2>
+            🤖 AI Companion
+        </h2>
+
+
+        <button
+            onclick="newChat()"
+        >
+            + New Chat
+        </button>
+
+
+        <button
+            onclick="document.getElementById('pdfInput').click()"
+        >
+            📄 Upload PDF
+        </button>
+
+
+        <button
+            onclick="document.getElementById('imageInput').click()"
+        >
+            🖼️ Upload Image
+        </button>
+
+
+        <input
+            type="file"
+            id="pdfInput"
+            accept=".pdf"
+            hidden
+            onchange="uploadPDF(this)"
+        >
+
+
+        <input
+            type="file"
+            id="imageInput"
+            accept="image/*"
+            hidden
+            onchange="uploadImage(this)"
+        >
+
+
+        <hr>
+
+
+        <button
+            onclick="exportPDF()"
+        >
+            📕 Export PDF
+        </button>
+
+
+        <button
+            onclick="exportDOCX()"
+        >
+            📘 Export DOCX
+        </button>
+
+
+        <div class="sidebar-bottom">
+
+
+            <button
+                onclick="toggleTheme()"
+            >
+                🌙 Dark / ☀️ Light
+            </button>
+
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+
+        <!-- HEADER -->
+
+        <header class="header">
+
+
+            <h1>
+                AI Companion
+            </h1>
+
+
+            <button
+                id="stopBtn"
+                onclick="stopGenerating()"
+                disabled
+            >
+                ⏹ Stop
+            </button>
+
+
+        </header>
+
+
+        <!-- CHAT -->
+
+        <section
+            id="chatBox"
+            class="chat-box"
+        >
+
+
+            <div class="welcome">
+
+
+                <h2>
+                    Welcome to AI Companion 👋
+                </h2>
+
+
+                <p>
+                    Ask anything or upload
+                    a PDF / Image.
+                </p>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- INPUT -->
+
+        <div class="input-area">
+
+            <button
+    type="button"
+    id="attachmentBtn"
+    onclick="document.getElementById('pdfInput').click()"
+    title="Upload PDF"
+>
+    📎
+</button>
+            <button
+    id="voiceBtn"
+    onclick="startVoice()"
+    title="Voice Input"
+>
+    🎤
+</button>
+
+
+            <textarea
+                id="messageInput"
+                placeholder="Message AI Companion..."
+                rows="1"
+                onkeydown="handleKey(event)"
+            ></textarea>
+
+
+            <button
+                id="sendBtn"
+                onclick="sendMessage()"
+            >
+                ➤
+            </button>
+
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+<script
+    src="{% static 'ai_companion/script.js' %}"
+></script>
+
+
+</body>
+
+</html>

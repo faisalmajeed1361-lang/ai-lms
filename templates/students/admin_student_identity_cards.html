@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Student Identity Cards | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: #10234c;
+            background: #f1f5fb;
+            font-family:
+                Inter,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+        }
+
+        main {
+            width: min(100% - 32px, 1180px);
+            margin: 35px auto;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #0b2362;
+        }
+
+        p {
+            color: #607290;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 15px;
+            border-radius: 8px;
+            color: #ffffff;
+            background: #2857bd;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .panel {
+            margin-top: 22px;
+            overflow: hidden;
+            border: 1px solid #d4e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #dce5f1;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            color: #415778;
+            background: #f3f7fc;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .active {
+            color: #087747;
+            font-weight: 800;
+        }
+
+        .inactive {
+            color: #b42318;
+            font-weight: 800;
+        }
+
+        @media (max-width: 800px) {
+            .panel {
+                overflow-x: auto;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="top">
+            <div>
+                <h1>Student Identity Cards</h1>
+
+                <p>
+                    Issue aur disable Django Technical Admin se karein.
+                </p>
+            </div>
+
+            <a
+                class="button"
+                href="/admin/students/studentidentitycard/"
+            >
+                Open Card Management
+            </a>
+        </div>
+
+        <section class="panel">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Card Number</th>
+                        <th>Student</th>
+                        <th>Institution</th>
+                        <th>Status</th>
+                        <th>Issued</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for card in cards %}
+                        <tr>
+                            <td>
+                                {{ card.card_number }}
+                            </td>
+
+                            <td>
+                                {{ card.student.display_name }}
+                                <br>
+                                {{ card.student.student_id }}
+                            </td>
+
+                            <td>
+                                {{ card.institution.name }}
+                            </td>
+
+                            <td
+                                class="
+                                    {% if card.is_active %}
+                                        active
+                                    {% else %}
+                                        inactive
+                                    {% endif %}
+                                "
+                            >
+                                {% if card.is_active %}
+                                    Active
+                                {% else %}
+                                    Inactive
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ card.issued_at|date:"d M Y, h:i A" }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                Abhi koi identity card issue nahi hua.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

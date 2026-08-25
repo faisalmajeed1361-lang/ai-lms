@@ -1,0 +1,289 @@
+/* ============================================================
+   AI LMS - Main Dashboard Styles
+   Developed by: Faisal Majeed
+
+   Purpose:
+   This file controls the main dashboard layout, colors,
+   typography, spacing, and shared components.
+============================================================ */
+
+/* ============================================================
+   Global Theme Variables
+============================================================ */
+:root {
+    --background-main: #07111f;
+    --background-secondary: #0b1728;
+    --background-card: #101d31;
+    --background-card-soft: #14233a;
+
+    --sidebar-background: #050d1a;
+    --border-color: rgba(255, 255, 255, 0.08);
+
+    --primary-color: #7c3aed;
+    --primary-light: #9f67ff;
+    --secondary-color: #2563eb;
+
+    --green-color: #22c55e;
+    --orange-color: #f97316;
+    --red-color: #ef4444;
+    --yellow-color: #facc15;
+    --cyan-color: #22d3ee;
+    --pink-color: #ec4899;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #9ca9ba;
+    --text-muted: #6f7f93;
+
+    --sidebar-width: 250px;
+    --navbar-height: 78px;
+
+    --card-radius: 16px;
+    --small-radius: 10px;
+
+    --transition-speed: 0.25s;
+}
+
+/* ============================================================
+   Browser Reset
+============================================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(124, 58, 237, 0.08),
+            transparent 30%
+        ),
+        var(--background-main);
+
+    color: var(--text-primary);
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+/* ============================================================
+   Main Dashboard Application Layout
+============================================================ */
+.dashboard-app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ============================================================
+   Main Content Area
+============================================================ */
+.dashboard-main {
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+    transition:
+        margin-left var(--transition-speed),
+        width var(--transition-speed);
+}
+
+/* ============================================================
+   Page Content
+============================================================ */
+.dashboard-content {
+    padding: 22px;
+}
+
+/* ============================================================
+   Generic Dashboard Section
+============================================================ */
+.dashboard-section {
+    margin-bottom: 20px;
+}
+
+/* ============================================================
+   Generic Card Design
+============================================================ */
+.dashboard-card {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.025),
+            rgba(255, 255, 255, 0.008)
+        ),
+        var(--background-card);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    padding: 18px;
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+/* ============================================================
+   Dashboard Card Header
+============================================================ */
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.card-header h2,
+.card-header h3 {
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.card-header a {
+    color: var(--primary-light);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* ============================================================
+   Dashboard Page Heading
+============================================================ */
+.dashboard-page-heading {
+    margin-bottom: 20px;
+}
+
+.dashboard-page-heading h1 {
+    margin-bottom: 6px;
+    color: var(--text-primary);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.dashboard-page-heading p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* ============================================================
+   Utility Classes
+============================================================ */
+.text-green {
+    color: var(--green-color);
+}
+
+.text-orange {
+    color: var(--orange-color);
+}
+
+.text-red {
+    color: var(--red-color);
+}
+
+.text-purple {
+    color: var(--primary-light);
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+/* ============================================================
+   Primary Button
+============================================================ */
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 38px;
+    padding: 9px 16px;
+
+    border-radius: 9px;
+    background:
+        linear-gradient(
+            135deg,
+            var(--primary-color),
+            #5b21b6
+        );
+
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.25);
+    transition:
+        transform var(--transition-speed),
+        box-shadow var(--transition-speed),
+        opacity var(--transition-speed);
+}
+
+.primary-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px rgba(124, 58, 237, 0.35);
+}
+
+/* ============================================================
+   Secondary Button
+============================================================ */
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 36px;
+    padding: 8px 14px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--background-card-soft);
+
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+
+    transition:
+        background var(--transition-speed),
+        border-color var(--transition-speed);
+}
+
+.secondary-button:hover {
+    border-color: rgba(159, 103, 255, 0.45);
+    background: rgba(124, 58, 237, 0.12);
+}
+
+/* ============================================================
+   Dashboard Footer
+============================================================ */
+.dashboard-footer {
+    padding: 8px 22px 20px;
+    color: var(--text-muted);
+    text-align: center;
+    font-size: 12px;
+}

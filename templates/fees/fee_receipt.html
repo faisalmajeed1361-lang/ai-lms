@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Receipt {{ receipt_number }} | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #092866;
+            --blue: #214c99;
+            --gold: #dda91c;
+            --green: #078d69;
+            --ink: #10234c;
+            --muted: #61728e;
+            --line: #ccd8e8;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: linear-gradient(
+                135deg,
+                #edf3fb,
+                #e6edf7
+            );
+            color: var(--ink);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .receipt {
+            max-width: 720px;
+            margin: auto;
+            overflow: hidden;
+            border: 1px solid #bdcce0;
+            border-top: 5px solid var(--gold);
+            border-radius: 7px;
+            background: #fff;
+            box-shadow: 0 18px 50px rgba(31, 55, 92, .15);
+        }
+
+        .head {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 24px 27px;
+            background: linear-gradient(
+                110deg,
+                var(--navy),
+                var(--blue)
+            );
+            color: #fff;
+        }
+
+        .head h1,
+        .head h2 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .head h1 {
+            font-size: 26px;
+        }
+
+        .head h2 {
+            color: #ffd55a;
+            font-size: 21px;
+            text-align: right;
+        }
+
+        .head p {
+            margin: 5px 0 0;
+            font-size: 11px;
+        }
+
+        .content {
+            padding: 22px 27px;
+        }
+
+        .success {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 15px;
+            border: 1px solid #6fd5aa;
+            border-radius: 8px;
+            background: #e7fff4;
+            color: #087348;
+            font-weight: 850;
+        }
+
+        .success i {
+            display: inline-grid;
+            width: 25px;
+            height: 25px;
+            margin-right: 8px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--green);
+            color: white;
+            font-style: normal;
+        }
+
+        .information {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 20px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .info {
+            padding: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .info:nth-child(odd) {
+            border-right: 1px solid var(--line);
+        }
+
+        .info:nth-last-child(-n+2) {
+            border-bottom: 0;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 7px;
+            color: #31517f;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .value {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: linear-gradient(
+                90deg,
+                var(--navy),
+                var(--blue)
+            );
+            color: #fff;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        th:last-child,
+        td:last-child {
+            text-align: right;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f2f6fc;
+        }
+
+        .deduction-row {
+            background: #fff1f2 !important;
+            color: #a11d1d;
+        }
+
+        .deduction-row td:last-child {
+            color: #a11d1d;
+            font-weight: 800;
+        }
+
+        .adjustment-label {
+            display: inline-block;
+            margin-left: 7px;
+            padding: 2px 7px;
+            border-radius: 20px;
+            background: #ffe0e4;
+            color: #a11d1d;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .total td {
+            border-top: 2px solid var(--navy);
+            background: #fff6d8;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .note {
+            padding: 13px;
+            margin-top: 17px;
+            border-left: 4px solid var(--gold);
+            background: #f4f6fa;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            padding: 0 27px 24px;
+        }
+
+        .button {
+            padding: 10px 14px;
+            border: 1px solid #cbd7e7;
+            border-radius: 7px;
+            background: #fff;
+            color: var(--ink);
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .print {
+            border-color: var(--blue);
+            background: var(--blue);
+            color: #fff;
+        }
+
+        .footer {
+            padding: 12px;
+            border-top: 1px solid var(--line);
+            background: #f7f9fc;
+            color: #7d8ba4;
+            text-align: center;
+            font-size: 9px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+            }
+
+            .receipt {
+                border-radius: 0;
+            }
+
+            .head {
+                padding: 20px;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .information {
+                grid-template-columns: 1fr;
+            }
+
+            .info:nth-child(odd) {
+                border-right: 0;
+            }
+
+            .info:nth-last-child(2) {
+                border-bottom: 1px solid var(--line);
+            }
+
+            .actions {
+                padding: 0 18px 22px;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: #fff;
+            }
+
+            .receipt {
+                box-shadow: none;
+            }
+
+            .actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <article class="receipt">
+        <header class="head">
+            <div>
+                <h1>AI LMS</h1>
+                <p>
+                    Artificial Intelligence Learning Management System
+                </p>
+            </div>
+
+            <div>
+                <h2>FEE RECEIPT</h2>
+                <p>{{ receipt_number }}</p>
+            </div>
+        </header>
+
+        <div class="content">
+            <div class="success">
+                <span>
+                    <i>✓</i>Payment verified successfully
+                </span>
+
+                <span>PAID</span>
+            </div>
+
+            <section class="information">
+                <div class="info">
+                    <span class="label">Student Name</span>
+                    <span class="value">
+                        {% firstof student.user.get_full_name student.user.username %}
+                    </span>
+                </div>
+
+                <div class="info">
+                    <span class="label">Student ID</span>
+                    <span class="value">
+                        {{ student.student_id }}
+                    </span>
+                </div>
+
+                <div class="info">
+                    <span class="label">Voucher Number</span>
+                    <span class="value">
+                        {{ voucher.voucher_no }}
+                    </span>
+                </div>
+
+                <div class="info">
+                    <span class="label">Receipt Number</span>
+                    <span class="value">
+                        {{ receipt_number }}
+                    </span>
+                </div>
+
+                <div class="info">
+                    <span class="label">Transaction ID</span>
+                    <span class="value">
+                        {{ payment.transaction_id }}
+                    </span>
+                </div>
+
+                <div class="info">
+                    <span class="label">Payment Verified</span>
+                    <span class="value">
+                        {{ payment.reviewed_at|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+            </section>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fee Description</th>
+                        <th>Paid Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in fee_rows %}
+                        <tr
+                            class="{% if row.is_deduction %}deduction-row{% endif %}"
+                        >
+                            <td>
+                                {{ row.title }}
+
+                                {% if row.is_deduction %}
+                                    <span class="adjustment-label">
+                                        Adjustment
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if row.is_deduction %}
+                                    - Rs. {{ row.amount_display }}
+                                {% else %}
+                                    Rs. {{ row.amount_display }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2">
+                                No fee items found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                    <tr class="total">
+                        <td>Total Paid</td>
+                        <td>
+                            Rs. {{ voucher.total_amount|floatformat:2 }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="note">
+                This is a computer-generated fee receipt for voucher
+                <strong>{{ voucher.voucher_no }}</strong>.
+                Is receipt ko apne academic record ke liye save rakhein.
+            </div>
+        </div>
+
+        <div class="actions">
+            <a class="button" href="{% url 'fee_voucher' %}">
+                Back to Voucher
+            </a>
+
+            <button
+                class="button print"
+                type="button"
+                onclick="window.print()"
+            >
+                Print / Save as PDF
+            </button>
+        </div>
+
+        <footer class="footer">
+            © {% now "Y" %} AI LMS — Computer Generated Receipt
+        </footer>
+    </article>
+</body>
+</html>

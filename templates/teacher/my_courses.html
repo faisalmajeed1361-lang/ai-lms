@@ -1,0 +1,299 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Teacher My Courses - AI LMS</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        .course-card {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 18px;
+        }
+
+        .course-card h2 {
+            color: #2563eb;
+            margin: 0 0 10px;
+        }
+
+        .course-card p {
+            margin: 7px 0;
+            color: #334155;
+        }
+
+        .course-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .mini-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        .mini-card strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 21px;
+            color: #2563eb;
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .course-btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.25s;
+        }
+
+        .workspace-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .workspace-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .gradebook-btn {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .gradebook-btn:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        .empty-panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        @media(max-width: 800px) {
+            .course-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .course-actions {
+                flex-direction: column;
+            }
+
+            .course-btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS Logo"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">
+        🏠 Teacher Dashboard
+    </a>
+
+    <a
+        class="active"
+        href="{% url 'teacher_my_courses' %}"
+    >
+        📚 My Courses
+    </a>
+
+    <a href="{% url 'upload_notes' %}">
+        📄 Upload Notes
+    </a>
+
+    <a href="{% url 'create_assignment' %}">
+        📂 Create Assignment
+    </a>
+
+    <a href="{% url 'review_submissions' %}">
+        📥 Submissions
+    </a>
+
+    <a href="{% url 'take_attendance' %}">
+        ✅ Attendance
+    </a>
+
+    <a href="{% url 'teacher_quiz_list' %}">
+        🧠 Quiz Generator
+    </a>
+
+    <a href="{% url 'upload_result' %}">
+        📊 Results
+    </a>
+
+    <a href="#">
+        🤖 AI Tools
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="topbar">
+
+        <div>
+            <h1>📚 My Assigned Courses</h1>
+
+            <p>
+                Manage your assigned courses and course activities.
+            </p>
+        </div>
+
+    </div>
+
+
+    {% for item in course_data %}
+
+        <div class="course-card">
+
+            <h2>
+                {{ item.course.code }}
+                -
+                {{ item.course.title }}
+            </h2>
+
+            <p>
+                <b>Semester:</b>
+
+                {{ item.course.get_semester_display|default:item.course.semester }}
+            </p>
+
+            <p>
+                <b>Credits:</b>
+
+                {{ item.course.credits }}
+            </p>
+
+            <p>
+                <b>Description:</b>
+
+                {{ item.course.description|default:"No description available." }}
+            </p>
+
+
+            <div class="course-meta">
+
+                <div class="mini-card">
+                    👨‍🎓 Students
+
+                    <strong>
+                        {{ item.students_count }}
+                    </strong>
+                </div>
+
+                <div class="mini-card">
+                    📝 Assignments
+
+                    <strong>
+                        {{ item.assignments_count }}
+                    </strong>
+                </div>
+
+                <div class="mini-card">
+                    📄 Notes
+
+                    <strong>
+                        {{ item.notes_count }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <div class="course-actions">
+
+                <a
+                    href="{% url 'teacher_class_workspace' item.course.id %}"
+                    class="course-btn workspace-btn"
+                >
+                    📘 Open Class Workspace
+                </a>
+
+                <a
+                    href="{% url 'course_gradebook' item.course.id %}"
+                    class="course-btn gradebook-btn"
+                >
+                    🎓 Open Gradebook
+                </a>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-panel">
+
+            <h3>
+                No courses assigned yet.
+            </h3>
+
+            <p>
+                Admin panel mein course ke teacher field mein
+                apna teacher user select karo.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

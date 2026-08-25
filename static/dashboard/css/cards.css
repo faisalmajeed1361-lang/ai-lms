@@ -1,0 +1,3131 @@
+/* ============================================================
+   AI LMS Dashboard Cards and Grid Styles
+============================================================ */
+
+/* ============================================================
+   Statistics Cards Grid
+============================================================ */
+.dashboard-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+/* ============================================================
+   Individual Statistics Card
+============================================================ */
+.stat-card {
+    position: relative;
+    min-height: 154px;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    position: absolute;
+    right: -30px;
+    bottom: -35px;
+
+    width: 95px;
+    height: 95px;
+
+    border-radius: 50%;
+    background: rgba(124, 58, 237, 0.07);
+
+    content: "";
+}
+
+.stat-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.stat-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 11px;
+    color: white;
+    font-size: 18px;
+}
+
+.stat-icon-purple {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+}
+
+.stat-icon-blue {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+.stat-icon-green {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.stat-icon-orange {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+}
+
+.stat-icon-pink {
+    background: linear-gradient(135deg, #ec4899, #db2777);
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.stat-value {
+    margin-bottom: 8px;
+    color: white;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.stat-footer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 15px;
+    font-size: 10px;
+}
+
+.stat-growth {
+    font-weight: 600;
+}
+
+.stat-period {
+    color: var(--text-muted);
+}
+
+/* ============================================================
+   Mini Statistics Chart
+============================================================ */
+.stat-mini-chart {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+
+    display: flex;
+    height: 24px;
+    align-items: end;
+    gap: 4px;
+}
+
+.stat-mini-chart span {
+    flex: 1;
+    min-width: 3px;
+    border-radius: 4px 4px 1px 1px;
+    background: linear-gradient(
+        180deg,
+        var(--primary-light),
+        rgba(124, 58, 237, 0.15)
+    );
+}
+
+/* ============================================================
+   Main Dashboard Grid
+============================================================ */
+.dashboard-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 285px;
+    gap: 18px;
+}
+
+.dashboard-primary-column {
+    min-width: 0;
+}
+
+.dashboard-right-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* ============================================================
+   Two Column Dashboard Grid
+============================================================ */
+.dashboard-two-column-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+/* ============================================================
+   Four Column Dashboard Grid
+============================================================ */
+.dashboard-four-column-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+/* ============================================================
+   Responsive Grid Adjustments
+============================================================ */
+@media (max-width: 1400px) {
+    .dashboard-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dashboard-four-column-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1180px) {
+    .dashboard-main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-right-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .dashboard-two-column-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-four-column-grid,
+    .dashboard-right-column {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   Today's Smart Study Plan
+============================================================ */
+
+.study-plan-card {
+    min-height: 100%;
+}
+
+.study-plan-header {
+    align-items: flex-start;
+}
+
+.study-plan-subtitle {
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* AI-generated status badge */
+.ai-generated-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    border-radius: 20px;
+
+    background: rgba(124, 58, 237, 0.12);
+    color: var(--primary-light);
+
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ============================================================
+   Timeline Container
+============================================================ */
+
+.study-plan-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Vertical timeline line */
+.study-plan-timeline::before {
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    left: 7px;
+
+    width: 2px;
+
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+
+    content: "";
+}
+
+/* ============================================================
+   Individual Study Plan Item
+============================================================ */
+
+.study-plan-item {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: 105px minmax(0, 1fr);
+    gap: 12px;
+
+    transition:
+        transform var(--transition-speed),
+        opacity var(--transition-speed);
+}
+
+.study-plan-item:hover {
+    transform: translateX(3px);
+}
+
+/* ============================================================
+   Time Section
+============================================================ */
+
+.study-plan-time {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 13px;
+}
+
+.study-plan-time div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.study-plan-time strong {
+    color: var(--text-primary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.study-plan-time small {
+    color: var(--text-muted);
+    font-size: 9px;
+}
+
+/* Timeline dot */
+.timeline-dot {
+    position: relative;
+    z-index: 2;
+
+    display: block;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+
+    margin-top: 1px;
+
+    border: 4px solid var(--background-card);
+    border-radius: 50%;
+
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.04);
+}
+
+.timeline-dot-green {
+    background: var(--green-color);
+}
+
+.timeline-dot-blue {
+    background: #3b82f6;
+}
+
+.timeline-dot-orange {
+    background: var(--orange-color);
+}
+
+.timeline-dot-purple {
+    background: var(--primary-light);
+}
+
+.timeline-dot-cyan {
+    background: var(--cyan-color);
+}
+
+/* ============================================================
+   Study Activity Content
+============================================================ */
+
+.study-plan-content {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    min-height: 68px;
+    padding: 10px 11px;
+
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.025),
+            rgba(255, 255, 255, 0.008)
+        ),
+        var(--background-card-soft);
+
+    transition:
+        border-color var(--transition-speed),
+        background var(--transition-speed),
+        box-shadow var(--transition-speed);
+}
+
+.study-plan-content:hover {
+    border-color: rgba(124, 58, 237, 0.28);
+    background: rgba(124, 58, 237, 0.055);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+}
+
+/* Study activity icon */
+.study-plan-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.study-plan-icon-green {
+    background: rgba(34, 197, 94, 0.13);
+    color: var(--green-color);
+}
+
+.study-plan-icon-blue {
+    background: rgba(59, 130, 246, 0.13);
+    color: #60a5fa;
+}
+
+.study-plan-icon-orange {
+    background: rgba(249, 115, 22, 0.13);
+    color: var(--orange-color);
+}
+
+.study-plan-icon-purple {
+    background: rgba(124, 58, 237, 0.14);
+    color: var(--primary-light);
+}
+
+.study-plan-icon-cyan {
+    background: rgba(34, 211, 238, 0.13);
+    color: var(--cyan-color);
+}
+
+/* Study plan text */
+.study-plan-information {
+    min-width: 0;
+    flex: 1;
+}
+
+.study-plan-information h3 {
+    margin-bottom: 5px;
+
+    overflow: hidden;
+
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.study-plan-information p {
+    overflow: hidden;
+
+    color: var(--text-muted);
+    font-size: 9px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.study-plan-information p span {
+    margin: 0 4px;
+}
+
+/* ============================================================
+   Study Plan Buttons
+============================================================ */
+
+.study-plan-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    min-width: 87px;
+    padding: 8px 10px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    transition:
+        transform var(--transition-speed),
+        background var(--transition-speed),
+        box-shadow var(--transition-speed);
+}
+
+.study-plan-button:hover {
+    transform: translateY(-1px);
+}
+
+.button-green {
+    border-color: rgba(34, 197, 94, 0.2);
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+}
+
+.button-blue {
+    border-color: rgba(59, 130, 246, 0.2);
+    background: rgba(59, 130, 246, 0.12);
+    color: #60a5fa;
+}
+
+.button-orange {
+    border-color: rgba(249, 115, 22, 0.2);
+    background: rgba(249, 115, 22, 0.12);
+    color: #fb923c;
+}
+
+.button-purple {
+    border-color: rgba(124, 58, 237, 0.25);
+    background: rgba(124, 58, 237, 0.14);
+    color: #c084fc;
+}
+
+.button-cyan {
+    border-color: rgba(34, 211, 238, 0.2);
+    background: rgba(34, 211, 238, 0.12);
+    color: #67e8f9;
+}
+
+/* ============================================================
+   Study Plan Footer
+============================================================ */
+
+.study-plan-footer {
+    display: flex;
+    justify-content: center;
+
+    margin-top: 14px;
+    padding-top: 12px;
+
+    border-top: 1px solid var(--border-color);
+}
+
+.view-plan-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 7px 13px;
+
+    background: transparent;
+    color: var(--primary-light);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        color var(--transition-speed);
+}
+
+.view-plan-button:hover {
+    gap: 13px;
+    color: white;
+}
+
+/* ============================================================
+   Study Plan Responsive Design
+============================================================ */
+
+@media (max-width: 650px) {
+    .study-plan-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .study-plan-timeline::before {
+        display: none;
+    }
+
+    .study-plan-time {
+        padding-top: 0;
+    }
+
+    .timeline-dot {
+        border-color: var(--background-card);
+    }
+
+    .study-plan-content {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .study-plan-button {
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    .study-plan-information h3,
+    .study-plan-information p {
+        white-space: normal;
+    }
+
+    .study-plan-header {
+        flex-direction: column;
+    }
+}
+
+/* ============================================================
+   Today's AI Insight
+============================================================ */
+
+.ai-insight-card {
+    position: relative;
+    min-height: 100%;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 20% 40%,
+            rgba(37, 99, 235, 0.16),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(124, 58, 237, 0.14),
+            transparent 34%
+        ),
+        var(--background-card);
+}
+
+.ai-insight-card::before {
+    position: absolute;
+    top: -80px;
+    right: -70px;
+
+    width: 180px;
+    height: 180px;
+
+    border-radius: 50%;
+    background: rgba(124, 58, 237, 0.07);
+    filter: blur(10px);
+
+    content: "";
+}
+
+.ai-insight-subtitle {
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* ============================================================
+   AI Main Analysis
+============================================================ */
+
+.ai-insight-main {
+    display: grid;
+    grid-template-columns: 155px minmax(0, 1fr);
+    align-items: center;
+    gap: 22px;
+
+    min-height: 190px;
+    margin-bottom: 17px;
+    padding: 16px;
+
+    border: 1px solid rgba(124, 58, 237, 0.18);
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(37, 99, 235, 0.08),
+            rgba(124, 58, 237, 0.09)
+        );
+}
+
+/* ============================================================
+   Animated AI Brain
+============================================================ */
+
+.ai-brain-visual {
+    position: relative;
+
+    display: grid;
+    width: 145px;
+    height: 145px;
+    place-items: center;
+
+    margin: auto;
+}
+
+.ai-brain-core {
+    position: relative;
+    z-index: 5;
+
+    display: grid;
+    width: 78px;
+    height: 78px;
+    place-items: center;
+
+    border: 1px solid rgba(96, 165, 250, 0.55);
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 35% 30%,
+            #60a5fa,
+            #2563eb 42%,
+            #581c87 85%
+        );
+
+    color: white;
+    font-size: 34px;
+
+    box-shadow:
+        0 0 25px rgba(37, 99, 235, 0.45),
+        0 0 45px rgba(124, 58, 237, 0.28);
+
+    animation: brainPulse 3s ease-in-out infinite;
+}
+
+.ai-brain-orbit {
+    position: absolute;
+
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    border-radius: 50%;
+
+    animation: brainOrbit 8s linear infinite;
+}
+
+.orbit-one {
+    width: 112px;
+    height: 112px;
+}
+
+.orbit-two {
+    width: 142px;
+    height: 65px;
+    transform: rotate(-25deg);
+    animation-direction: reverse;
+}
+
+.brain-particle {
+    position: absolute;
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: var(--primary-light);
+
+    box-shadow: 0 0 12px var(--primary-light);
+}
+
+.particle-one {
+    top: 19px;
+    right: 26px;
+}
+
+.particle-two {
+    bottom: 20px;
+    left: 31px;
+    background: #38bdf8;
+}
+
+.particle-three {
+    top: 64px;
+    left: 5px;
+    background: #22c55e;
+}
+
+@keyframes brainPulse {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+@keyframes brainOrbit {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============================================================
+   AI Insight Message
+============================================================ */
+
+.ai-insight-message {
+    position: relative;
+    z-index: 2;
+}
+
+.ai-analysis-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    margin-bottom: 12px;
+    padding: 6px 9px;
+
+    border-radius: 20px;
+    background: rgba(124, 58, 237, 0.14);
+
+    color: var(--primary-light);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ai-insight-message h3 {
+    margin-bottom: 11px;
+
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.ai-insight-message h3 span {
+    color: var(--primary-light);
+}
+
+.ai-insight-message p {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+/* ============================================================
+   Insight Indicators
+============================================================ */
+
+.ai-insight-indicators {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+
+    margin-bottom: 16px;
+}
+
+.insight-indicator {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 11px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+
+    background: rgba(255, 255, 255, 0.018);
+}
+
+.indicator-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+.indicator-green {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+}
+
+.indicator-yellow {
+    background: rgba(250, 204, 21, 0.12);
+    color: #facc15;
+}
+
+.indicator-blue {
+    background: rgba(59, 130, 246, 0.12);
+    color: #60a5fa;
+}
+
+.insight-indicator div:last-child {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.insight-indicator span {
+    color: var(--text-muted);
+    font-size: 9px;
+}
+
+.insight-indicator strong {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ============================================================
+   AI Recommendation
+============================================================ */
+
+.ai-recommendation-box {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 14px;
+    padding: 13px;
+
+    border: 1px solid rgba(124, 58, 237, 0.18);
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.09),
+            rgba(37, 99, 235, 0.05)
+        );
+}
+
+.recommendation-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+
+    border-radius: 10px;
+    background: rgba(250, 204, 21, 0.12);
+
+    color: #facc15;
+    font-size: 17px;
+}
+
+.recommendation-content span {
+    display: block;
+    margin-bottom: 4px;
+
+    color: var(--primary-light);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.recommendation-content p {
+    color: var(--text-secondary);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* ============================================================
+   Recommended Focus Tags
+============================================================ */
+
+.recommended-focus {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.focus-title {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.focus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.focus-tags span {
+    padding: 6px 9px;
+
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    border-radius: 20px;
+
+    background: rgba(124, 58, 237, 0.1);
+    color: #c084fc;
+
+    font-size: 9px;
+    font-weight: 500;
+}
+
+/* ============================================================
+   Responsive AI Insight
+============================================================ */
+
+@media (max-width: 650px) {
+    .ai-insight-main {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .ai-insight-indicators {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-recommendation-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .recommendation-icon {
+        margin: auto;
+    }
+
+    .recommended-focus {
+        justify-content: center;
+    }
+
+    .ai-insight-message h3 {
+        font-size: 16px;
+    }
+}
+
+/* ============================================================
+   Dashboard Three-Column Hero Grid
+
+   Column 1: Smart Study Plan
+   Column 2: AI Learning Companion
+   Column 3: Right-Side Widgets
+============================================================ */
+
+.dashboard-hero-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(380px, 1.05fr)
+        minmax(390px, 1fr)
+        minmax(250px, 0.62fr);
+
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.dashboard-side-widgets {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 16px;
+}
+
+
+/* ============================================================
+   AI Learning Companion Card
+============================================================ */
+
+.learning-companion-card {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 405px;
+
+    padding: 16px;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 20% 43%,
+            rgba(37, 99, 235, 0.17),
+            transparent 27%
+        ),
+        radial-gradient(
+            circle at 82% 18%,
+            rgba(124, 58, 237, 0.15),
+            transparent 33%
+        ),
+        linear-gradient(
+            145deg,
+            #07101f,
+            #0a1424
+        );
+
+    border: 1px solid rgba(124, 58, 237, 0.18);
+    border-radius: var(--card-radius);
+}
+
+.learning-companion-card::before {
+    position: absolute;
+    top: 70px;
+    left: 34px;
+
+    width: 140px;
+    height: 140px;
+
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.1);
+    filter: blur(28px);
+
+    content: "";
+    pointer-events: none;
+}
+
+
+/* ============================================================
+   Companion Header
+============================================================ */
+
+.learning-companion-header {
+    position: relative;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 14px;
+}
+
+.learning-companion-header h2 {
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.companion-customize-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 7px 9px;
+
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--text-secondary);
+
+    font-size: 8px;
+    font-weight: 500;
+
+    transition:
+        border-color var(--transition-speed),
+        background var(--transition-speed),
+        color var(--transition-speed);
+}
+
+.companion-customize-button:hover {
+    border-color: rgba(124, 58, 237, 0.45);
+    background: rgba(124, 58, 237, 0.12);
+    color: white;
+}
+
+
+/* ============================================================
+   Robot and Message Layout
+============================================================ */
+
+.learning-companion-main {
+    position: relative;
+    z-index: 4;
+
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+
+    margin-bottom: 16px;
+}
+
+
+/* ============================================================
+   Robot Area
+============================================================ */
+
+.learning-robot-area {
+    position: relative;
+
+    display: grid;
+    min-height: 230px;
+    place-items: center;
+}
+
+.learning-robot-glow {
+    position: absolute;
+    bottom: 18px;
+
+    width: 105px;
+    height: 23px;
+
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.42);
+    filter: blur(14px);
+}
+
+.learning-robot {
+    position: relative;
+
+    width: 120px;
+    height: 175px;
+
+    animation: companionRobotFloat 3.2s ease-in-out infinite;
+}
+
+
+/* Robot antenna */
+.learning-robot-antenna {
+    position: absolute;
+    top: 0;
+    left: 57px;
+
+    width: 5px;
+    height: 17px;
+
+    border-radius: 10px;
+    background: linear-gradient(180deg, #60a5fa, #64748b);
+}
+
+.learning-robot-antenna span {
+    position: absolute;
+    top: -4px;
+    left: -2px;
+
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+    background: #60a5fa;
+
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.9);
+}
+
+
+/* Robot head */
+.learning-robot-head {
+    position: absolute;
+    top: 14px;
+    left: 12px;
+    z-index: 5;
+
+    display: grid;
+    width: 96px;
+    height: 74px;
+    place-items: center;
+
+    border: 4px solid rgba(255, 255, 255, 0.72);
+    border-radius: 36px;
+
+    background: linear-gradient(145deg, #d8e5f6, #7f91aa);
+
+    box-shadow:
+        0 11px 25px rgba(0, 0, 0, 0.32),
+        0 0 28px rgba(59, 130, 246, 0.22);
+}
+
+
+/* Robot face */
+.learning-robot-face {
+    position: relative;
+
+    display: flex;
+    width: 76px;
+    height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+
+    border-radius: 25px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #152847,
+            #020712 75%
+        );
+
+    box-shadow:
+        inset 0 0 17px rgba(59, 130, 246, 0.18);
+}
+
+
+/* Eyes */
+.learning-robot-eye {
+    width: 14px;
+    height: 19px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 35% 25%,
+            #45a8ea,
+            #38bdf8 34%,
+            #2563eb 80%
+        );
+
+    box-shadow:
+        0 0 13px rgba(56, 189, 248, 0.95);
+}
+
+
+/* Smile */
+.learning-robot-smile {
+    position: absolute;
+    right: 29px;
+    bottom: 9px;
+
+    width: 18px;
+    height: 8px;
+
+    border-bottom: 3px solid #38bdf8;
+    border-radius: 0 0 15px 15px;
+}
+
+
+/* Robot ears */
+.learning-robot-ear {
+    position: absolute;
+    top: 35px;
+    z-index: 3;
+
+    width: 18px;
+    height: 38px;
+
+    border: 3px solid rgba(224, 81, 81, 0.55);
+
+    background: linear-gradient(145deg, #94a3b8, #475569);
+}
+
+.robot-ear-left {
+    left: 3px;
+    border-radius: 12px 5px 5px 12px;
+}
+
+.robot-ear-right {
+    right: 3px;
+    border-radius: 5px 12px 12px 5px;
+}
+
+
+/* Robot body */
+.learning-robot-body {
+    position: absolute;
+    top: 84px;
+    left: 31px;
+    z-index: 4;
+
+    width: 59px;
+    height: 61px;
+
+    border: 3px solid rgba(255, 255, 255, 0.62);
+    border-radius: 19px 19px 23px 23px;
+
+    background: linear-gradient(145deg, #dbeafe, #64748b);
+
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.28);
+}
+
+
+/* Robot chest */
+.learning-robot-chest {
+    position: absolute;
+    top: 16px;
+    left: 17px;
+
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+
+    border-radius: 50%;
+    background: #06101f;
+
+    box-shadow:
+        inset 0 0 0 4px #2563eb,
+        0 0 12px rgba(37, 99, 235, 0.65);
+}
+
+.learning-robot-chest span {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: #60a5fa;
+
+    box-shadow: 0 0 8px #60a5fa;
+}
+
+
+/* Robot arms */
+.learning-robot-arm {
+    position: absolute;
+    top: 92px;
+
+    width: 19px;
+    height: 49px;
+
+    border: 3px solid rgba(255, 255, 255, 0.52);
+    border-radius: 13px;
+
+    background: linear-gradient(145deg, #cbd5e1, #64748b);
+}
+
+.robot-arm-left {
+    left: 18px;
+    transform: rotate(17deg);
+}
+
+.robot-arm-right {
+    right: 17px;
+    transform: rotate(-17deg);
+}
+
+
+/* Robot feet */
+.learning-robot-foot {
+    position: absolute;
+    bottom: 5px;
+
+    width: 26px;
+    height: 16px;
+
+    border: 2px solid rgba(255, 255, 255, 0.52);
+    border-radius: 50% 50% 10px 10px;
+
+    background: #64748b;
+}
+
+.robot-foot-left {
+    left: 29px;
+}
+
+.robot-foot-right {
+    right: 27px;
+}
+
+
+@keyframes companionRobotFloat {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+
+/* ============================================================
+   Personalized Message Box
+============================================================ */
+
+.learning-companion-message {
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(124, 58, 237, 0.12),
+            rgba(37, 99, 235, 0.055)
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.learning-companion-message h3 {
+    margin-bottom: 12px;
+
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.learning-companion-message p {
+    margin-bottom: 9px;
+
+    color: #d1d8e4;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+.learning-companion-message p strong {
+    color: white;
+    font-weight: 600;
+}
+
+
+/* Let's Study Button */
+.companion-study-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 15px;
+    padding: 11px 14px;
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #d946ef,
+            #7c3aed 55%,
+            #1d4ed8
+        );
+
+    color: white;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    box-shadow:
+        0 10px 22px rgba(124, 58, 237, 0.27);
+
+    transition:
+        transform var(--transition-speed),
+        box-shadow var(--transition-speed);
+}
+
+.companion-study-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 13px 27px rgba(124, 58, 237, 0.38);
+}
+
+
+/* ============================================================
+   Companion Quick Actions
+============================================================ */
+
+.learning-companion-actions {
+    position: relative;
+    z-index: 4;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.companion-action-card {
+    display: flex;
+    min-height: 82px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 9px 7px;
+
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.028),
+            rgba(255, 255, 255, 0.008)
+        );
+
+    color: var(--text-primary);
+
+    font-size: 8px;
+    font-weight: 500;
+    text-align: center;
+
+    transition:
+        transform var(--transition-speed),
+        border-color var(--transition-speed),
+        background var(--transition-speed),
+        box-shadow var(--transition-speed);
+}
+
+.companion-action-card:hover {
+    transform: translateY(-3px);
+
+    border-color: rgba(124, 58, 237, 0.4);
+    background: rgba(124, 58, 237, 0.08);
+
+    box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.17);
+}
+
+.companion-action-icon {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(124, 58, 237, 0.22),
+            rgba(124, 58, 237, 0.06)
+        );
+
+    color: #c084fc;
+    font-size: 17px;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(124, 58, 237, 0.16),
+        0 0 14px rgba(124, 58, 237, 0.13);
+}
+
+
+/* ============================================================
+   Responsive Layout
+============================================================ */
+
+@media (max-width: 1450px) {
+    .dashboard-hero-grid {
+        grid-template-columns:
+            minmax(360px, 1fr)
+            minmax(360px, 1fr);
+    }
+
+    .dashboard-side-widgets {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1000px) {
+    .dashboard-hero-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-side-widgets {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 650px) {
+    .learning-companion-main {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .learning-companion-message {
+        text-align: left;
+    }
+
+    .learning-companion-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    .learning-companion-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .learning-companion-actions {
+        grid-template-columns: 1fr;
+    }
+}
+/* ============================================================
+   Weak Concepts Module
+============================================================ */
+
+.weak-concepts-card {
+    min-height: 100%;
+}
+
+.weak-concepts-subtitle {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 9px;
+}
+
+/* ============================================================
+   Weak Concepts List
+============================================================ */
+
+.weak-concepts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 12px;
+}
+
+/* Individual weak concept */
+.weak-concept-item {
+    padding: 16px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.018);
+
+    transition:
+        transform var(--transition-speed),
+        border-color var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.weak-concept-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124, 58, 237, 0.3);
+    background: rgba(124, 58, 237, 0.05);
+}
+
+/* ============================================================
+   Concept Heading
+============================================================ */
+
+.weak-concept-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.weak-concept-name {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.weak-concept-name div {
+    min-width: 0;
+}
+
+.weak-concept-name h3 {
+    margin-bottom: 4px;
+
+    overflow: hidden;
+
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.weak-concept-heading > strong {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Concept icon */
+.weak-concept-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 9px;
+    font-size: 18px;
+}
+
+.weak-icon-red {
+    background: rgba(239, 68, 68, 0.13);
+    color: #fb7185;
+}
+
+.weak-icon-orange {
+    background: rgba(249, 115, 22, 0.13);
+    color: #fb923c;
+}
+
+.weak-icon-yellow {
+    background: rgba(250, 204, 21, 0.13);
+    color: #facc15;
+}
+
+.weak-icon-green {
+    background: rgba(34, 197, 94, 0.13);
+    color: #4ade80;
+}
+
+/* ============================================================
+   Priority Status
+============================================================ */
+
+.weak-status {
+    display: inline-flex;
+    padding: 4px 10px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.weak-status-high {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fb7185;
+}
+
+.weak-status-medium {
+    background: rgba(250, 204, 21, 0.12);
+    color: #facc15;
+}
+
+.weak-status-low {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+}
+
+/* ============================================================
+   Progress Bars
+============================================================ */
+
+.weak-progress-track {
+    width: 100%;
+    height: 8px;
+
+    margin-bottom: 7px;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.weak-progress-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width 1.1s ease;
+}
+
+.weak-progress-red {
+    background: linear-gradient(90deg, #ef4444, #fb7185);
+}
+
+.weak-progress-orange {
+    background: linear-gradient(90deg, #f97316, #fb923c);
+}
+
+.weak-progress-yellow {
+    background: linear-gradient(90deg, #eab308, #facc15);
+}
+
+.weak-progress-green {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+/* Concept description */
+.weak-concept-description {
+    margin-bottom: 8px;
+
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ============================================================
+   Practice Button
+============================================================ */
+
+.weak-practice-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 10px 18px;
+
+    border: 1px solid rgba(124, 58, 237, 0.18);
+    border-radius: 7px;
+
+    background: rgba(124, 58, 237, 0.07);
+    color: var(--primary-light);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        background var(--transition-speed),
+        border-color var(--transition-speed);
+}
+
+.weak-practice-button:hover {
+    gap: 8px;
+    border-color: rgba(124, 58, 237, 0.4);
+    background: rgba(124, 58, 237, 0.15);
+}
+
+/* ============================================================
+   ALI Recommendation
+============================================================ */
+
+.weak-ali-recommendation {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    margin-bottom: 10px;
+    padding: 9px;
+
+    border: 1px solid rgba(250, 204, 21, 0.15);
+    border-radius: 9px;
+
+    background: rgba(250, 204, 21, 0.05);
+}
+
+.weak-ali-icon {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 8px;
+    background: rgba(250, 204, 21, 0.12);
+
+    color: #facc15;
+    font-size: 12px;
+}
+
+.weak-ali-recommendation div > span {
+    display: block;
+    margin-bottom: 3px;
+
+    color: #f2edd876;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.weak-ali-recommendation p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ============================================================
+   Main Weak Concepts Button
+============================================================ */
+
+.weak-concepts-main-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 12px;
+
+    border: 1px solid rgba(74, 40, 134, 0.2);
+    border-radius: 8px;
+
+    background: rgba(124, 58, 237, 0.09);
+    color: var(--primary-light);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.weak-concepts-main-button:hover {
+    gap: 11px;
+    background: rgba(124, 58, 237, 0.17);
+}
+/* ============================================================
+   Misconception Alerts Module
+============================================================ */
+
+.misconception-card {
+    min-height: 100%;
+}
+
+.misconception-subtitle {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* ============================================================
+   Misconception List
+============================================================ */
+
+.misconception-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.misconception-item {
+    padding: 14px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.018);
+
+    transition:
+        transform var(--transition-speed),
+        border-color var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.misconception-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124, 58, 237, 0.3);
+    background: rgba(124, 58, 237, 0.045);
+}
+
+.misconception-critical {
+    border-left: 3px solid #ef4444;
+}
+
+.misconception-warning {
+    border-left: 3px solid #f97316;
+}
+
+.misconception-medium {
+    border-left: 3px solid #eab308;
+}
+
+/* ============================================================
+   Alert Header
+============================================================ */
+
+.misconception-item-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.misconception-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.misconception-icon-red {
+    background: rgba(239, 68, 68, 0.13);
+    color: #fb7185;
+}
+
+.misconception-icon-orange {
+    background: rgba(249, 115, 22, 0.13);
+    color: #fb923c;
+}
+
+.misconception-icon-yellow {
+    background: rgba(250, 204, 21, 0.13);
+    color: #facc15;
+}
+
+.misconception-heading {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.misconception-heading h3 {
+    margin-bottom: 6px;
+
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.misconception-confidence {
+    color: var(--text-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* ============================================================
+   Severity Badges
+============================================================ */
+
+.misconception-level {
+    display: inline-flex;
+    padding: 4px 8px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.level-critical {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fb7185;
+}
+
+.level-warning {
+    background: rgba(249, 115, 22, 0.12);
+    color: #fb923c;
+}
+
+.level-medium {
+    background: rgba(250, 204, 21, 0.12);
+    color: #facc15;
+}
+
+/* ============================================================
+   Wrong vs Correct Comparison
+============================================================ */
+
+.misconception-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 11px;
+}
+
+.misconception-belief {
+    padding: 10px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+}
+
+.misconception-belief > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    margin-bottom: 6px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.misconception-belief p {
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.misconception-wrong {
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.misconception-wrong > span {
+    color: #fb7185;
+}
+
+.misconception-wrong p {
+    color: #f8b4bd;
+}
+
+.misconception-correct {
+    background: rgba(34, 197, 94, 0.05);
+}
+
+.misconception-correct > span {
+    color: #4ade80;
+}
+
+.misconception-correct p {
+    color: #b7e4c7;
+}
+
+/* ============================================================
+   Fix Concept Button
+============================================================ */
+
+.misconception-fix-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 8px 11px;
+
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-radius: 8px;
+
+    background: rgba(124, 58, 237, 0.08);
+    color: var(--primary-light);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.misconception-fix-button:hover {
+    gap: 10px;
+    background: rgba(124, 58, 237, 0.16);
+}
+
+/* ============================================================
+   ALI Summary
+============================================================ */
+
+.misconception-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-bottom: 12px;
+    padding: 11px;
+
+    border: 1px solid rgba(124, 58, 237, 0.16);
+    border-radius: 10px;
+
+    background: rgba(124, 58, 237, 0.055);
+}
+
+.misconception-summary-icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 9px;
+    background: rgba(124, 58, 237, 0.12);
+
+    color: #c084fc;
+    font-size: 14px;
+}
+
+.misconception-summary div > span {
+    display: block;
+    margin-bottom: 4px;
+
+    color: #c084fc;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.misconception-summary p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ============================================================
+   Main Review Button
+============================================================ */
+
+.misconception-review-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px;
+
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    border-radius: 9px;
+
+    background: rgba(124, 58, 237, 0.1);
+    color: var(--primary-light);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.misconception-review-button:hover {
+    gap: 12px;
+    background: rgba(124, 58, 237, 0.18);
+}
+
+/* ============================================================
+   Responsive Misconception Alerts
+============================================================ */
+
+@media (max-width: 650px) {
+    .misconception-heading {
+        flex-direction: column;
+    }
+
+    .misconception-comparison {
+        grid-template-columns: 1fr;
+    }
+
+    .misconception-confidence {
+        white-space: normal;
+    }
+}
+
+/* ============================================================
+   Forgetting Forecast Module
+============================================================ */
+
+.forgetting-forecast-card {
+    min-height: 100%;
+}
+
+.forgetting-subtitle {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* ============================================================
+   Forecast List
+============================================================ */
+
+.forgetting-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.forgetting-item {
+    padding: 14px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.018);
+
+    transition:
+        transform var(--transition-speed),
+        border-color var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.forgetting-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124, 58, 237, 0.3);
+    background: rgba(124, 58, 237, 0.045);
+}
+
+/* ============================================================
+   Forecast Header
+============================================================ */
+
+.forgetting-item-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.forgetting-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.forgetting-icon-red {
+    background: rgba(239, 68, 68, 0.13);
+    color: #fb7185;
+}
+
+.forgetting-icon-orange {
+    background: rgba(249, 115, 22, 0.13);
+    color: #fb923c;
+}
+
+.forgetting-icon-yellow {
+    background: rgba(250, 204, 21, 0.13);
+    color: #facc15;
+}
+
+.forgetting-topic {
+    min-width: 0;
+    flex: 1;
+}
+
+.forgetting-topic h3 {
+    margin-bottom: 5px;
+
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.memory-score {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.memory-score-red {
+    color: #fb7185;
+}
+
+.memory-score-orange {
+    color: #fb923c;
+}
+
+.memory-score-yellow {
+    color: #facc15;
+}
+
+/* ============================================================
+   Forecast Status Badges
+============================================================ */
+
+.forgetting-status {
+    display: inline-flex;
+    padding: 4px 8px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.forgetting-status-critical {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fb7185;
+}
+
+.forgetting-status-warning {
+    background: rgba(249, 115, 22, 0.12);
+    color: #fb923c;
+}
+
+.forgetting-status-medium {
+    background: rgba(250, 204, 21, 0.12);
+    color: #facc15;
+}
+
+/* ============================================================
+   Memory Progress Bar
+============================================================ */
+
+.memory-progress-track {
+    width: 100%;
+    height: 7px;
+
+    margin-bottom: 10px;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.memory-progress-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width 1.1s ease;
+}
+
+.memory-progress-red {
+    background: linear-gradient(90deg, #ef4444, #fb7185);
+}
+
+.memory-progress-orange {
+    background: linear-gradient(90deg, #f97316, #fb923c);
+}
+
+.memory-progress-yellow {
+    background: linear-gradient(90deg, #eab308, #facc15);
+}
+
+/* ============================================================
+   Forecast Metadata
+============================================================ */
+
+.forgetting-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.forgetting-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.forgetting-meta i {
+    color: var(--primary-light);
+}
+
+/* ============================================================
+   Review Button
+============================================================ */
+
+.forgetting-review-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 8px 11px;
+
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-radius: 8px;
+
+    background: rgba(124, 58, 237, 0.08);
+    color: var(--primary-light);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.forgetting-review-button:hover {
+    gap: 10px;
+    background: rgba(124, 58, 237, 0.16);
+}
+
+/* ============================================================
+   ALI Memory Recommendation
+============================================================ */
+
+.forgetting-recommendation {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-bottom: 12px;
+    padding: 11px;
+
+    border: 1px solid rgba(124, 58, 237, 0.16);
+    border-radius: 10px;
+
+    background: rgba(124, 58, 237, 0.055);
+}
+
+.forgetting-recommendation-icon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 9px;
+    background: rgba(124, 58, 237, 0.12);
+
+    color: #c084fc;
+    font-size: 14px;
+}
+
+.forgetting-recommendation div > span {
+    display: block;
+    margin-bottom: 4px;
+
+    color: #c084fc;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.forgetting-recommendation p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ============================================================
+   Main Revision Button
+============================================================ */
+
+.forgetting-main-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px;
+
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    border-radius: 9px;
+
+    background: rgba(124, 58, 237, 0.1);
+    color: var(--primary-light);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        background var(--transition-speed);
+}
+
+.forgetting-main-button:hover {
+    gap: 12px;
+    background: rgba(124, 58, 237, 0.18);
+}
+
+/* ============================================================
+   Continue Learning Module
+============================================================ */
+
+.continue-learning-card {
+    width: 100%;
+}
+
+.continue-learning-subtitle {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* ============================================================
+   Course Grid
+============================================================ */
+
+.continue-learning-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* ============================================================
+   Individual Course Card
+============================================================ */
+
+.continue-course-card {
+    min-width: 0;
+    overflow: hidden;
+
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.025),
+            rgba(255, 255, 255, 0.008)
+        );
+
+    transition:
+        transform var(--transition-speed),
+        border-color var(--transition-speed),
+        box-shadow var(--transition-speed);
+}
+
+.continue-course-card:hover {
+    transform: translateY(-4px);
+
+    border-color: rgba(124, 58, 237, 0.35);
+
+    box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.22);
+}
+
+/* ============================================================
+   Course Thumbnail
+============================================================ */
+
+.continue-course-thumbnail {
+    position: relative;
+
+    display: flex;
+    min-height: 82px;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    font-size: 31px;
+}
+
+.continue-course-thumbnail::before {
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.16),
+            transparent 45%
+        );
+
+    content: "";
+}
+
+.continue-course-thumbnail i {
+    position: relative;
+    z-index: 2;
+}
+
+.course-thumbnail-blue {
+    background:
+        linear-gradient(
+            135deg,
+            #0f3d73,
+            #172554
+        );
+
+    color: #60a5fa;
+}
+
+.course-thumbnail-purple {
+    background:
+        linear-gradient(
+            135deg,
+            #3b1b70,
+            #1e1b4b
+        );
+
+    color: #c084fc;
+}
+
+.course-thumbnail-orange {
+    background:
+        linear-gradient(
+            135deg,
+            #7c2d12,
+            #431407
+        );
+
+    color: #fb923c;
+}
+
+.course-thumbnail-cyan {
+    background:
+        linear-gradient(
+            135deg,
+            #164e63,
+            #083344
+        );
+
+    color: #67e8f9;
+}
+
+.continue-course-category {
+    position: absolute;
+    right: 9px;
+    bottom: 7px;
+    left: 9px;
+    z-index: 2;
+
+    overflow: hidden;
+
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 9px;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ============================================================
+   Course Content
+============================================================ */
+
+.continue-course-content {
+    padding: 12px;
+}
+
+.continue-course-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 9px;
+}
+
+.continue-course-heading > div:first-child {
+    min-width: 0;
+}
+
+.continue-course-label {
+    display: block;
+    margin-bottom: 4px;
+
+    color: var(--text-muted);
+    font-size: 9px;
+}
+
+.continue-course-heading h3 {
+    overflow: hidden;
+
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.continue-course-description {
+    min-height: 38px;
+    margin-bottom: 10px;
+
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+/* ============================================================
+   Circular Progress
+============================================================ */
+
+.continue-progress-ring {
+    --progress-angle:
+        calc(var(--course-progress) * 3.6deg);
+
+    position: relative;
+
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background:
+        conic-gradient(
+            var(--primary-light) 0deg,
+            var(--primary-light) var(--progress-angle),
+            rgba(255, 255, 255, 0.08) var(--progress-angle),
+            rgba(255, 255, 255, 0.08) 360deg
+        );
+}
+
+.continue-progress-ring::before {
+    position: absolute;
+    inset: 5px;
+
+    border-radius: 50%;
+    background: var(--background-card);
+
+    content: "";
+}
+
+.continue-progress-ring span {
+    position: relative;
+    z-index: 2;
+
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* ============================================================
+   Linear Progress Bar
+============================================================ */
+
+.continue-progress-track {
+    width: 100%;
+    height: 6px;
+
+    margin-bottom: 10px;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.continue-progress-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width 1.1s ease;
+}
+
+.continue-progress-purple {
+    background:
+        linear-gradient(
+            90deg,
+            #7c3aed,
+            #c084fc
+        );
+}
+
+.continue-progress-green {
+    background:
+        linear-gradient(
+            90deg,
+            #10b981,
+            #34d399
+        );
+}
+
+.continue-progress-orange {
+    background:
+        linear-gradient(
+            90deg,
+            #f97316,
+            #fb923c
+        );
+}
+
+.continue-progress-cyan {
+    background:
+        linear-gradient(
+            90deg,
+            #0891b2,
+            #67e8f9
+        );
+}
+
+/* ============================================================
+   Course Metadata
+============================================================ */
+
+.continue-course-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    margin-bottom: 11px;
+}
+
+.continue-course-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--text-muted);
+    font-size: 9px;
+}
+
+.continue-course-meta i {
+    color: var(--primary-light);
+}
+
+/* ============================================================
+   Continue Button
+============================================================ */
+
+.continue-course-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 9px;
+
+    border: 1px solid rgba(124, 58, 237, 0.22);
+    border-radius: 8px;
+
+    background:
+        rgba(124, 58, 237, 0.1);
+
+    color: var(--primary-light);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    transition:
+        gap var(--transition-speed),
+        background var(--transition-speed),
+        transform var(--transition-speed);
+}
+
+.continue-course-button:hover {
+    gap: 11px;
+    transform: translateY(-1px);
+
+    background:
+        rgba(124, 58, 237, 0.18);
+}
+
+/* ============================================================
+   Responsive Continue Learning
+============================================================ */
+
+@media (max-width: 1400px) {
+    .continue-learning-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .continue-learning-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .continue-course-description {
+        min-height: auto;
+    }
+}
+
+/* ==========================================================
+   QUICK ACTIONS
+==========================================================*/
+
+.quick-actions-card{
+
+    margin-top:18px;
+
+}
+
+.quick-actions-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:12px;
+
+    margin-top:18px;
+
+}
+
+.quick-action-btn{
+
+    background:#17243a;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    border-radius:14px;
+
+    color:white;
+
+    padding:18px 12px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:10px;
+
+    cursor:pointer;
+
+    transition:.30s;
+
+}
+
+.quick-action-btn:hover{
+
+    transform:translateY(-5px);
+
+    border-color:#8b5cf6;
+
+    box-shadow:0 10px 30px rgba(139,92,246,.25);
+
+}
+
+.quick-action-btn i{
+
+    font-size:24px;
+
+}
+
+.quick-action-btn span{
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+
+/* Colors */
+
+.purple i{
+
+    color:#9b5cff;
+
+}
+
+.blue i{
+
+    color:#4da3ff;
+
+}
+
+.orange i{
+
+    color:#ff9f43;
+
+}
+
+.green i{
+
+    color:#2ecc71;
+
+}
+
+.pink i{
+
+    color:#ff5db1;
+
+}
+
+.cyan i{
+
+    color:#30d5ff;
+
+}

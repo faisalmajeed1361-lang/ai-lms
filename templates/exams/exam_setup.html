@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Exam Setup | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5fb;
+            color: #10234c;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: auto;
+            padding: 38px 22px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .top h1 {
+            margin: 0;
+            color: #0b2362;
+        }
+
+        .top p {
+            margin: 7px 0 0;
+            color: #657592;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 8px;
+            background: #2857bd;
+            color: #ffffff;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .card {
+            margin-top: 23px;
+            padding: 24px;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        .card h2 {
+            margin: 0 0 18px;
+            font-size: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            color: #405577;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #bdcce1;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #10234c;
+        }
+
+        .message {
+            padding: 12px 14px;
+            margin-top: 16px;
+            border-radius: 8px;
+            background: #e8fff2;
+            color: #087447;
+            font-weight: 700;
+        }
+
+        .message.error {
+            background: #ffe7e9;
+            color: #ad2332;
+        }
+
+        .table-card {
+            margin-top: 24px;
+            overflow: hidden;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #d5e0ee;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f3f7fc;
+            color: #3f567b;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e8eefc;
+            color: #2857bd;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 22px 14px;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-card {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <div class="top">
+            <div>
+                <h1>Exam Setup</h1>
+
+                <p>
+                    Midterm, Final aur Monthly Test
+                    create karein.
+                </p>
+            </div>
+
+            <a
+                class="button"
+                href="{% url 'admin_dashboard' %}"
+            >
+                Back to Admin
+            </a>
+        </div>
+
+        {% for message in messages %}
+            <div
+                class="message {% if message.tags == 'error' %}error{% endif %}"
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="card">
+            <h2>Create New Exam</h2>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Institution</label>
+
+                        <select
+                            name="institution"
+                            required
+                        >
+                            <option value="">
+                                Select institution
+                            </option>
+
+                            {% for institution in institutions %}
+                                <option value="{{ institution.id }}">
+                                    {{ institution.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Exam Title</label>
+
+                        <input
+                            name="title"
+                            placeholder="Example: Midterm Examination"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="field">
+    <label>Grading Policy</label>
+
+    <select name="grade_policy">
+        <option value="">
+            Existing Default Scale
+        </option>
+
+        {% for policy in grade_policies %}
+            <option value="{{ policy.id }}">
+                {{ policy.institution.name }}
+                —
+                {{ policy.name }}
+                {% if policy.department %}
+                    — {{ policy.department }}
+                {% endif %}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+                    <div class="field">
+                        <label>Exam Type</label>
+
+                        <select
+                            name="exam_type"
+                            required
+                        >
+                            <option value="">
+                                Select type
+                            </option>
+
+                            {% for value, label in exam_types %}
+                                <option value="{{ value }}">
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Academic Session</label>
+
+                        <input
+                            name="academic_session"
+                            placeholder="Example: Summer 2026"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Semester</label>
+
+                        <select name="semester">
+                            <option value="">
+                                All / Not applicable
+                            </option>
+
+                            {% for number in "12345678" %}
+                                <option value="{{ number }}">
+                                    Semester {{ number }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Start Date</label>
+
+                        <input
+                            type="date"
+                            name="start_date"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>End Date</label>
+
+                        <input
+                            type="date"
+                            name="end_date"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <p>
+                    <button
+                        class="button"
+                        type="submit"
+                    >
+                        Create Exam & Add Date Sheet
+                    </button>
+                </p>
+            </form>
+        </section>
+
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Exam</th>
+                        <th>Type</th>
+                        <th>Session</th>
+                        <th>Dates</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for exam in exams %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ exam.title }}
+                                </strong>
+
+                                <br>
+
+                                {{ exam.institution.name }}
+                            </td>
+
+                            <td>
+                                {{ exam.get_exam_type_display }}
+                            </td>
+
+                            <td>
+                                {{ exam.academic_session }}
+
+                                {% if exam.semester %}
+                                    <br>
+                                    Semester {{ exam.semester }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ exam.start_date|date:"d M Y" }}
+                                -
+                                {{ exam.end_date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                <span class="badge">
+                                    {{ exam.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a
+                                    class="button"
+                                    href="{% url 'exam_date_sheet' exam.id %}"
+                                >
+                                    Date Sheet
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                Abhi koi exam create nahi hua.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

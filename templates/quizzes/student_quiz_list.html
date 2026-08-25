@@ -1,0 +1,250 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    Available Quizzes | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quiz-page {
+        padding: 4px 0 28px;
+    }
+
+    .quiz-page h1 {
+        margin: 0 0 6px;
+        color: #ffffff;
+    }
+
+    .quiz-page-subtitle {
+        margin: 0 0 24px;
+        color: #8fa7ca;
+    }
+
+    .quiz-alert {
+        padding: 13px 16px;
+        margin-bottom: 18px;
+        border: 1px solid #245d4b;
+        border-radius: 12px;
+        background: #123d34;
+        color: #9df4cf;
+    }
+
+    .quiz-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(300px, 1fr)
+        );
+        gap: 18px;
+    }
+
+    .quiz-card {
+        display: flex;
+        flex-direction: column;
+        padding: 22px;
+        border: 1px solid #263b59;
+        border-radius: 16px;
+        background: #142238;
+        color: #ffffff;
+    }
+
+    .quiz-card h2 {
+        margin: 0 0 14px;
+        color: #ffffff;
+        font-size: 20px;
+    }
+
+    .quiz-card p {
+        margin: 8px 0;
+        color: #b8c8df;
+    }
+
+    .quiz-card strong {
+        color: #ffffff;
+    }
+
+    .quiz-card-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 15px;
+    }
+
+    .quiz-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 9px;
+        background: #164e3d;
+        color: #9df4cf;
+        font-weight: 700;
+    }
+
+    .quiz-status.pending {
+        background: #594416;
+        color: #ffe59a;
+    }
+
+    .quiz-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border-radius: 10px;
+        background: linear-gradient(
+            135deg,
+            #7c3aed,
+            #4f46e5
+        );
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .quiz-action:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow:
+            0 8px 20px
+            rgba(99, 102, 241, 0.30);
+    }
+
+    .quiz-empty {
+        grid-column: 1 / -1;
+        padding: 40px;
+        border: 1px dashed #365170;
+        border-radius: 16px;
+        color: #9db0ca;
+        text-align: center;
+    }
+
+    @media (max-width: 700px) {
+        .quiz-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quiz-card-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .quiz-action,
+        .quiz-status {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="quiz-page">
+
+    <h1>Available Quizzes</h1>
+
+    <p class="quiz-page-subtitle">
+        Attempt published quizzes for your enrolled courses.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="quiz-alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="quiz-grid">
+
+        {% for item in quiz_data %}
+
+            <article class="quiz-card">
+
+                <h2>
+                    {{ item.quiz.title }}
+                </h2>
+
+                <p>
+                    <strong>Course:</strong>
+                    {{ item.quiz.course.code }}
+                    —
+                    {{ item.quiz.course.title }}
+                </p>
+
+                <p>
+                    <strong>Questions:</strong>
+                    {{ item.question_count }}
+                </p>
+
+                <p>
+                    <strong>Duration:</strong>
+                    {{ item.quiz.duration_minutes }}
+                    minutes
+                </p>
+
+                <p>
+                    <strong>Total Marks:</strong>
+                    {{ item.quiz.total_marks }}
+                </p>
+
+                <div class="quiz-card-actions">
+
+                    {% if item.attempt and item.attempt.is_submitted %}
+
+                        {% if not item.attempt.is_fully_graded %}
+
+                            <span class="quiz-status pending">
+                                Submitted — Pending Teacher Review
+                            </span>
+
+                        {% else %}
+
+                            <span class="quiz-status">
+                                Graded —
+                                {{ item.attempt.score }}/{{ item.attempt.total_marks }}
+                            </span>
+
+                            <a
+                                class="quiz-action"
+                                href="{% url 'student_quiz_result' item.attempt.id %}"
+                            >
+                                View Result &amp; Feedback
+                            </a>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <a
+                            class="quiz-action"
+                            href="{% url 'start_quiz' item.quiz.id %}"
+                        >
+                            Start Quiz
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="quiz-empty">
+                No published quizzes are available for your
+                enrolled courses.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+{% endblock %}

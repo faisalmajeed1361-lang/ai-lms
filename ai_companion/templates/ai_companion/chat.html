@@ -1,0 +1,917 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}ALI AI Companion | AI LMS{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{% static 'ai_companion/css/chat.css' %}?v=20260730-2"
+>
+{% endblock %}
+
+{% block content %}
+
+<!-- =====================================================
+     CSRF TOKEN
+===================================================== -->
+
+<form id="aliCsrfForm" hidden>
+    {% csrf_token %}
+</form>
+
+
+<!-- =====================================================
+     MAIN AI COMPANION PAGE
+===================================================== -->
+
+<section
+    class="ali-chat-page"
+
+    data-send-url="{% url 'ai_companion:send_message' %}"
+
+    data-upload-pdf-url="{% url 'ai_companion:upload_pdf' %}"
+
+    data-upload-image-url="{% url 'ai_companion:upload_image' %}"
+
+    data-conversation-url="{% url 'ai_companion:conversation_detail' 0 %}"
+
+    data-rename-url="{% url 'ai_companion:rename_conversation' 0 %}"
+
+    data-pin-url="{% url 'ai_companion:toggle_pin_conversation' 0 %}"
+
+    data-archive-url="{% url 'ai_companion:archive_conversation' 0 %}"
+
+    data-unarchive-url="{% url 'ai_companion:unarchive_conversation' 0 %}"
+
+    data-share-url="{% url 'ai_companion:share_conversation' 0 %}"
+
+    data-disable-share-url="{% url 'ai_companion:disable_share_conversation' 0 %}"
+
+    data-delete-url="{% url 'ai_companion:delete_conversation' 0 %}"
+>
+
+
+    <!-- =====================================================
+         LEFT SIDEBAR
+    ===================================================== -->
+
+    <aside
+        class="ali-history-sidebar"
+        id="aliHistorySidebar"
+    >
+
+        <!-- NEW CHAT -->
+
+        <button
+            type="button"
+            class="ali-new-chat-button"
+            id="aliNewChatButton"
+        >
+            <i class="bi bi-plus-lg"></i>
+            <span>New Conversation</span>
+        </button>
+
+
+        <!-- SEARCH -->
+
+        <div class="ali-history-search">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="search"
+                id="aliHistorySearch"
+                placeholder="Search conversations..."
+                aria-label="Search previous conversations"
+            >
+
+        </div>
+
+
+        <!-- RECENT CONVERSATIONS -->
+
+        <div
+            class="ali-history-section"
+            id="aliHistorySection"
+        >
+
+            <span class="ali-history-label">
+                Recent Conversations
+            </span>
+
+
+            <div
+                class="ali-history-list"
+                id="aliHistoryList"
+            >
+
+                {% for conversation in conversations %}
+
+                <div
+                    class="ali-history-row"
+                    data-conversation-id="{{ conversation.id }}"
+                    data-title="{{ conversation.title|escape }}"
+                    data-pinned="{{ conversation.is_pinned|yesno:'true,false' }}"
+                    data-archived="false"
+                    data-shared="{{ conversation.is_shared|yesno:'true,false' }}"
+                >
+
+                    <button
+                        type="button"
+                        class="ali-history-item"
+                        data-action="open-conversation"
+                    >
+
+                        <i
+                            class="bi {% if conversation.is_pinned %}bi-pin-angle-fill{% else %}bi-chat-left-text{% endif %}"
+                            data-role="conversation-icon"
+                        ></i>
+
+
+                        <span data-role="conversation-title">
+                            {{ conversation.title }}
+                        </span>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="ali-history-menu-button"
+                        data-action="open-menu"
+                        aria-label="Conversation options"
+                    >
+
+                        <i class="bi bi-three-dots"></i>
+
+                    </button>
+
+                </div>
+
+
+                {% empty %}
+
+                <div
+                    class="ali-empty-history"
+                    id="aliEmptyHistory"
+                >
+                    No conversations yet.
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             ARCHIVED CONVERSATIONS
+        ===================================================== -->
+
+        <div
+            class="ali-archived-section"
+            id="aliArchivedSection"
+        >
+
+            <button
+                type="button"
+                class="ali-archived-toggle"
+                id="aliArchivedToggle"
+            >
+
+                <span>
+
+                    <i class="bi bi-archive"></i>
+
+                    Archived
+
+                </span>
+
+
+                <span class="ali-archived-toggle-right">
+
+                    <span
+                        class="ali-archived-count"
+                        id="aliArchivedCount"
+                    >
+                        {{ archived_conversations|length }}
+                    </span>
+
+
+                    <i
+                        class="bi bi-chevron-down"
+                        id="aliArchivedChevron"
+                    ></i>
+
+                </span>
+
+            </button>
+
+
+            <div
+                class="ali-archived-list"
+                id="aliArchivedList"
+                hidden
+            >
+
+                {% for conversation in archived_conversations %}
+
+                <div
+                    class="ali-history-row ali-archived-row"
+                    data-conversation-id="{{ conversation.id }}"
+                    data-title="{{ conversation.title|escape }}"
+                    data-pinned="false"
+                    data-archived="true"
+                    data-shared="{{ conversation.is_shared|yesno:'true,false' }}"
+                >
+
+                    <button
+                        type="button"
+                        class="ali-history-item"
+                        data-action="open-archived-conversation"
+                    >
+
+                        <i
+                            class="bi bi-archive"
+                            data-role="conversation-icon"
+                        ></i>
+
+
+                        <span data-role="conversation-title">
+                            {{ conversation.title }}
+                        </span>
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="ali-history-menu-button"
+                        data-action="open-menu"
+                        aria-label="Archived conversation options"
+                    >
+
+                        <i class="bi bi-three-dots"></i>
+
+                    </button>
+
+                </div>
+
+
+                {% empty %}
+
+                <div
+                    class="ali-empty-history"
+                    id="aliEmptyArchivedHistory"
+                >
+                    No archived conversations.
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- TEACHING MODE -->
+
+        <div class="ali-learning-mode">
+
+            <span class="ali-learning-mode-label">
+                Teaching Mode
+            </span>
+
+
+            <button
+                type="button"
+                class="ali-mode-button"
+                id="aliModeButton"
+            >
+
+                <span class="ali-mode-icon">
+                    <i class="bi bi-people-fill"></i>
+                </span>
+
+
+                <span>
+                    Friendly Tutor
+                </span>
+
+
+                <i class="bi bi-chevron-down"></i>
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CHAT CONTAINER
+    ===================================================== -->
+
+    <section class="ali-chat-container">
+
+
+        <!-- HEADER -->
+
+        <header class="ali-chat-header">
+
+
+            <div class="ali-chat-heading">
+
+
+                <button
+                    type="button"
+                    class="ali-history-toggle"
+                    id="aliHistoryToggle"
+                    aria-label="Open conversation history"
+                >
+
+                    <i class="bi bi-layout-sidebar-inset"></i>
+
+                </button>
+
+
+                <div class="ali-avatar">
+
+                    <i class="bi bi-robot"></i>
+
+                    <span class="ali-online-dot"></span>
+
+                </div>
+
+
+                <div>
+
+                    <h1 id="aliConversationHeading">
+                        ALI
+                    </h1>
+
+
+                    <p>
+                        Your Artificial Learning Intelligence
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- HEADER ACTIONS -->
+
+            <div class="ali-chat-header-actions">
+
+                <!-- THEME -->
+
+                <button
+                    type="button"
+                    class="ali-header-button"
+                    id="aliThemeToggle"
+                    aria-label="Change theme"
+                    title="Dark / Light Theme"
+                >
+
+                    <i class="bi bi-moon-stars"></i>
+
+                </button>
+
+
+                <!-- SETTINGS -->
+
+                <button
+                    type="button"
+                    class="ali-header-button"
+                    id="aliChatSettingsButton"
+                    aria-label="Chat settings"
+                    title="Chat Settings"
+                >
+
+                    <i class="bi bi-sliders"></i>
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =====================================================
+             CHAT MESSAGES
+        ===================================================== -->
+
+        <div
+            class="ali-messages"
+            id="aliMessages"
+        >
+
+
+            <div class="ali-date-separator">
+
+                <span>
+                    Today
+                </span>
+
+            </div>
+
+
+
+            <!-- WELCOME MESSAGE -->
+
+            <article
+                class="ali-message ali-message-assistant"
+                id="aliWelcomeMessage"
+            >
+
+
+                <div class="ali-message-avatar">
+                    AI
+                </div>
+
+
+                <div class="ali-message-wrapper">
+
+
+                    <div class="ali-message-meta">
+
+                        <strong>
+                            ALI
+                        </strong>
+
+                        <span>
+                            Just now
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="ali-message-bubble">
+
+
+                        <p>
+                            Assalam-o-Alaikum {{ student_name }}! 👋
+                        </p>
+
+
+                        <p>
+                            Main tumhara friendly AI learning companion hoon.
+                            Aaj tum kya samajhna chahte ho?
+                        </p>
+
+
+
+                        <!-- SUGGESTIONS -->
+
+                        <div class="ali-suggested-prompts">
+
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Explain Database Normalization with a simple real-life example."
+                            >
+
+                                <i class="bi bi-lightbulb"></i>
+
+                                Explain Normalization
+
+                            </button>
+
+
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Teach me SQL JOINs like a friendly classmate."
+                            >
+
+                                <i class="bi bi-diagram-3"></i>
+
+                                Teach SQL JOINs
+
+                            </button>
+
+
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Create a short quiz about Primary and Foreign Keys."
+                            >
+
+                                <i class="bi bi-ui-checks-grid"></i>
+
+                                Create Practice Quiz
+
+                            </button>
+
+
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Help me revise my weak database concepts."
+                            >
+
+                                <i class="bi bi-arrow-repeat"></i>
+
+                                Revise Weak Concepts
+
+                            </button>
+
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+
+        <!-- =====================================================
+             COMPOSER / MESSAGE INPUT
+        ===================================================== -->
+
+        <footer class="ali-composer-section">
+
+
+            <!-- CONTEXT BAR -->
+
+            <div class="ali-context-bar">
+
+
+                <div class="ali-context-information">
+
+                    <i class="bi bi-stars"></i>
+
+                    <span>
+                        ALI remembers your weak concepts and learning style.
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="clearAliContext"
+                >
+                    Clear context
+                </button>
+
+            </div>
+
+
+
+            <!-- =====================================================
+                 COMPOSER
+            ===================================================== -->
+
+            <div class="ali-composer">
+
+
+                <!-- =================================================
+                     ATTACHMENT BUTTON
+                ================================================= -->
+
+                <button
+                    type="button"
+                    class="ali-composer-action"
+                    id="aliAttachmentButton"
+                    aria-label="Attach file"
+                    title="Upload PDF or Image"
+                >
+
+                    <i class="bi bi-paperclip"></i>
+
+                </button>
+
+
+
+                <!-- PDF aur image ke liye single native file picker -->
+
+                <input
+                    type="file"
+                    id="aliFileInput"
+                    accept="application/pdf,.pdf,image/png,image/jpeg,image/jpg,image/webp,image/*"
+                    hidden
+                >
+
+
+
+                <!-- =================================================
+                     FILE NAME / UPLOAD STATUS
+                ================================================= -->
+
+                <div
+                    id="aliAttachmentStatus"
+                    class="ali-attachment-status"
+                    hidden
+                >
+
+                    <span id="aliAttachmentName">
+                    </span>
+
+                    <button
+                        type="button"
+                        id="aliRemoveAttachment"
+                        aria-label="Remove attachment"
+                        title="Remove attachment"
+                    >
+
+                        <i class="bi bi-x-lg"></i>
+
+                    </button>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     MESSAGE INPUT
+                ================================================= -->
+
+                <textarea
+                    id="aliMessageInput"
+                    rows="1"
+                    placeholder="Ask ALI anything..."
+                ></textarea>
+
+
+
+                
+
+
+
+                <!-- =================================================
+                     SEND BUTTON
+                ================================================= -->
+
+                <button
+                    type="button"
+                    class="ali-send-button"
+                    id="aliSendButton"
+                    aria-label="Send message"
+                    title="Send message"
+                >
+
+                    <i class="bi bi-arrow-up"></i>
+
+                </button>
+
+            </div>
+
+
+
+            <!-- DISCLAIMER -->
+
+            <p class="ali-chat-disclaimer">
+
+                ALI can make mistakes.
+                Check important academic information.
+
+            </p>
+
+        </footer>
+
+    </section>
+
+</section>
+
+
+
+<!-- =====================================================
+     CONVERSATION MENU
+===================================================== -->
+
+<div
+    class="ali-conversation-menu"
+    id="aliConversationMenu"
+    hidden
+>
+
+
+    <button
+        type="button"
+        data-menu-action="rename"
+    >
+
+        <i class="bi bi-pencil"></i>
+
+        Rename
+
+    </button>
+
+
+
+    <button
+        type="button"
+        data-menu-action="pin"
+        id="aliPinMenuButton"
+    >
+
+        <i class="bi bi-pin-angle"></i>
+
+
+        <span data-role="pin-menu-text">
+            Pin
+        </span>
+
+    </button>
+
+
+
+    <div class="ali-menu-separator"></div>
+
+
+
+    <button
+        type="button"
+        data-menu-action="share"
+    >
+
+        <i class="bi bi-share"></i>
+
+        Share
+
+    </button>
+
+
+
+    <button
+        type="button"
+        data-menu-action="archive"
+        id="aliArchiveMenuButton"
+    >
+
+        <i class="bi bi-archive"></i>
+
+
+        <span data-role="archive-menu-text">
+            Archive
+        </span>
+
+    </button>
+
+
+
+    <div class="ali-menu-separator"></div>
+
+
+
+    <button
+        type="button"
+        class="danger"
+        data-menu-action="delete"
+    >
+
+        <i class="bi bi-trash3"></i>
+
+        Delete
+
+    </button>
+
+</div>
+
+
+
+<!-- =====================================================
+     SHARE MODAL
+===================================================== -->
+
+<div
+    class="ali-modal-backdrop"
+    id="aliShareModal"
+    hidden
+>
+
+
+    <div
+        class="ali-share-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="aliShareModalTitle"
+    >
+
+
+        <div class="ali-share-modal-header">
+
+
+            <div>
+
+                <h2 id="aliShareModalTitle">
+                    Share conversation
+                </h2>
+
+
+                <p>
+                    Anyone with this link can view this conversation.
+                </p>
+
+            </div>
+
+
+
+            <button
+                type="button"
+                class="ali-modal-close"
+                id="aliCloseShareModal"
+                aria-label="Close share dialog"
+            >
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+
+
+        <!-- SHARE LINK -->
+
+        <div class="ali-share-link-box">
+
+
+            <input
+                type="text"
+                id="aliShareLinkInput"
+                readonly
+                aria-label="Share link"
+            >
+
+
+            <button
+                type="button"
+                id="aliCopyShareLinkButton"
+            >
+
+                <i class="bi bi-copy"></i>
+
+                Copy link
+
+            </button>
+
+        </div>
+
+
+
+        <!-- SHARE ACTIONS -->
+
+        <div class="ali-share-modal-actions">
+
+
+            <button
+                type="button"
+                class="ali-disable-share-button"
+                id="aliDisableShareButton"
+            >
+
+                Disable link
+
+            </button>
+
+
+
+            <button
+                type="button"
+                class="ali-share-done-button"
+                id="aliShareDoneButton"
+            >
+
+                Done
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script
+    src="{% static 'ai_companion/js/chat.js' %}?v=20260730-12"
+></script>
+
+{% endblock %}

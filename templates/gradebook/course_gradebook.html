@@ -1,0 +1,705 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Gradebook - {{ course.code }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        .page-header,
+        .gradebook-panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: #0f172a;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 17px;
+        }
+
+        .stat-box span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .stat-box strong {
+            color: #0f172a;
+            font-size: 22px;
+        }
+
+        .topper-box {
+            margin-top: 18px;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 12px;
+            padding: 14px;
+            font-weight: 700;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 11px 15px;
+            border-radius: 9px;
+            background: #e2e8f0;
+            color: #172033;
+            text-decoration: none;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .primary-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .search-filter-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .search-input,
+        .filter-select {
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .search-input {
+            min-width: 280px;
+            flex: 1;
+        }
+
+        .gradebook-panel {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1350px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #0f2a6b;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .grade-badge,
+        .status-badge {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .grade-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .pass-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .fail-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .top-three-panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .top-three-panel h2 {
+            margin: 0 0 18px;
+            color: #0f172a;
+        }
+
+        .top-three-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .top-student-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .top-student-card h3 {
+            margin: 8px 0 5px;
+            color: #0f172a;
+        }
+
+        .top-student-card p {
+            color: #64748b;
+            margin: 0 0 10px;
+        }
+
+        .top-student-card strong {
+            display: block;
+            font-size: 24px;
+            color: #2563eb;
+            margin-bottom: 7px;
+        }
+
+        .top-student-card span {
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .rank-icon {
+            font-size: 35px;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            min-width: 42px;
+            padding: 7px 10px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .empty-row {
+            padding: 30px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media(max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .top-three-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filter-row {
+                flex-direction: column;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+        }
+
+        @media print {
+            .sidebar,
+            .action-row,
+            .search-filter-row {
+                display: none !important;
+            }
+
+            .main {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            .page-header,
+            .gradebook-panel {
+                border: none;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS Logo"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">
+        🏠 Teacher Dashboard
+    </a>
+
+    <a href="{% url 'teacher_class_workspace' course.id %}">
+        📘 Class Workspace
+    </a>
+
+    <a
+        class="active"
+        href="{% url 'course_gradebook' course.id %}"
+    >
+        🎓 Gradebook
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="page-header">
+
+        <h1>
+            🎓 {{ course.code }} Gradebook
+        </h1>
+
+        <p>
+            {{ course.title }}
+            |
+            Semester {{ course.semester }}
+        </p>
+
+        <div class="stats-grid">
+
+            <div class="stat-box">
+                <span>Total Students</span>
+                <strong>{{ total_students }}</strong>
+            </div>
+
+            <div class="stat-box">
+                <span>Class Average</span>
+                <strong>
+                    {{ class_average_percentage }}%
+                </strong>
+            </div>
+
+            <div class="stat-box">
+                <span>Highest Marks</span>
+                <strong>
+                    {{ highest_marks }}
+                    /
+                    {{ overall_max_marks }}
+                </strong>
+            </div>
+
+            <div class="stat-box">
+                <span>Passed</span>
+                <strong>{{ pass_count }}</strong>
+            </div>
+
+            <div class="stat-box">
+                <span>Failed</span>
+                <strong>{{ fail_count }}</strong>
+            </div>
+
+        </div>
+
+        {% if topper %}
+            <div class="topper-box">
+                🏆 Topper:
+
+                {% if topper.user.get_full_name %}
+                    {{ topper.user.get_full_name }}
+                {% else %}
+                    {{ topper.user.username }}
+                {% endif %}
+
+                |
+
+                Highest Percentage:
+                {{ highest_percentage }}%
+            </div>
+        {% endif %}
+
+        <div class="action-row">
+
+    <a
+        href="{% url 'teacher_class_workspace' course.id %}"
+        class="action-btn"
+    >
+        ← Back to Workspace
+    </a>
+
+    <a
+        href="{% url 'export_gradebook_excel' course.id %}"
+        class="action-btn"
+        style="
+            background:#16a34a;
+            color:white;
+        "
+    >
+        📊 Export Excel
+    </a>
+
+    <a
+        href="{% url 'export_gradebook_pdf' course.id %}"
+        class="action-btn"
+        style="
+            background:#dc2626;
+            color:white;
+        "
+    >
+        📄 Export PDF
+    </a>
+
+    <button
+        type="button"
+        class="action-btn primary-btn"
+        onclick="window.print()"
+    >
+        🖨 Print Gradebook
+    </button>
+
+</div>
+
+    </div>
+
+
+    {% if top_three_students %}
+        <div class="top-three-panel">
+
+            <h2>🏆 Top 3 Students</h2>
+
+            <div class="top-three-grid">
+
+                {% for row in top_three_students %}
+
+                    <div class="top-student-card">
+
+                        <div class="rank-icon">
+                            {% if row.rank == 1 %}
+                                🥇
+                            {% elif row.rank == 2 %}
+                                🥈
+                            {% elif row.rank == 3 %}
+                                🥉
+                            {% else %}
+                                🏅
+                            {% endif %}
+                        </div>
+
+                        <h3>
+                            {% if row.student.user.get_full_name %}
+                                {{ row.student.user.get_full_name }}
+                            {% else %}
+                                {{ row.student.user.username }}
+                            {% endif %}
+                        </h3>
+
+                        <p>
+                            {{ row.student.student_id }}
+                        </p>
+
+                        <strong>
+                            {{ row.percentage }}%
+                        </strong>
+
+                        <span>
+                            Grade {{ row.grade }} · {{ row.status }}
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+    {% endif %}
+
+
+    <div class="gradebook-panel">
+
+        <div class="search-filter-row">
+
+            <input
+                type="text"
+                id="studentSearch"
+                class="search-input"
+                placeholder="Search by student name or ID..."
+                onkeyup="filterGradebook()"
+            >
+
+            <select
+                id="statusFilter"
+                class="filter-select"
+                onchange="filterGradebook()"
+            >
+                <option value="all">
+                    All Students
+                </option>
+
+                <option value="pass">
+                    Pass
+                </option>
+
+                <option value="fail">
+                    Fail
+                </option>
+            </select>
+
+        </div>
+
+
+        <table id="gradebookTable">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Rank</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Quiz</th>
+                    <th>Assignment</th>
+                    <th>Presentation</th>
+                    <th>Attendance</th>
+                    <th>Total</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in gradebook_rows %}
+
+                    <tr
+                        data-status="{% if row.is_passed %}pass{% else %}fail{% endif %}"
+                    >
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td>
+                            <span class="rank-badge">
+                                {% if row.rank == 1 %}
+                                    🥇 1
+                                {% elif row.rank == 2 %}
+                                    🥈 2
+                                {% elif row.rank == 3 %}
+                                    🥉 3
+                                {% else %}
+                                    {{ row.rank }}
+                                {% endif %}
+                            </span>
+                        </td>
+
+                        <td class="student-search-value">
+                            {{ row.student.student_id }}
+                        </td>
+
+                        <td class="student-search-value">
+                            {% if row.student.user.get_full_name %}
+                                {{ row.student.user.get_full_name }}
+                            {% else %}
+                                {{ row.student.user.username }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ row.quiz_marks }}
+                            /
+                            {{ row.quiz_max_marks }}
+                        </td>
+
+                        <td>
+                            {{ row.assignment_marks }}
+                            /
+                            {{ row.assignment_max_marks }}
+                        </td>
+
+                        <td>
+                            {{ row.presentation_marks }}
+                            /
+                            {{ row.presentation_max_marks }}
+                        </td>
+
+                        <td>
+                            {{ row.attendance_percentage }}%
+
+                            <br>
+
+                            <small>
+                                {{ row.attendance_marks }}
+                                /
+                                {{ row.attendance_max_marks }}
+                            </small>
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ row.obtained_total }}
+                                /
+                                {{ row.overall_max_marks }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ row.percentage }}%
+                        </td>
+
+                        <td>
+                            <span class="grade-badge">
+                                {{ row.grade }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if row.is_passed %}
+                                <span class="status-badge pass-badge">
+                                    ✅ Pass
+                                </span>
+                            {% else %}
+                                <span class="status-badge fail-badge">
+                                    ❌ Fail
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td
+                            colspan="12"
+                            class="empty-row"
+                        >
+                            No enrolled students found for this course.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+    function filterGradebook() {
+        const searchValue =
+            document
+                .getElementById("studentSearch")
+                .value
+                .toLowerCase();
+
+        const statusValue =
+            document
+                .getElementById("statusFilter")
+                .value;
+
+        const rows =
+            document.querySelectorAll(
+                "#gradebookTable tbody tr[data-status]"
+            );
+
+        rows.forEach(function (row) {
+            const rowText =
+                row.innerText.toLowerCase();
+
+            const rowStatus =
+                row.dataset.status;
+
+            const matchesSearch =
+                rowText.includes(searchValue);
+
+            const matchesStatus =
+                (
+                    statusValue === "all"
+                    || rowStatus === statusValue
+                );
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

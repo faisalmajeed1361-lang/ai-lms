@@ -1,0 +1,282 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Results - AI LMS</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/student_dashboard.css' %}">
+
+    <style>
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .summary-card h2 {
+            margin-top: 8px;
+            color: #2563eb;
+        }
+
+        .semester-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .semester-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .sgpa-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-table th {
+            background: #f8fafc;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            min-width: 42px;
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .fail {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        @media(max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+        <img src="{% static 'images/logo.png' %}"
+             alt="AI LMS Logo">
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Learning Management System</p>
+        </div>
+    </div>
+
+    <a href="{% url 'student_dashboard' %}">
+        🏠 Dashboard
+    </a>
+
+    <a href="{% url 'my_courses' %}">
+        📚 My Courses
+    </a>
+
+    <a href="#">
+        📄 Notes
+    </a>
+
+    <a href="{% url 'student_assignments' %}">
+        📂 Assignments
+    </a>
+
+    <a href="{% url 'student_attendance' %}">
+        📊 Attendance
+    </a>
+
+    <a class="active"
+       href="{% url 'student_results' %}">
+        🎓 Results
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>🎓 My Results</h1>
+
+            <p>
+                Welcome,
+                <b>{{ request.user.username }}</b>.
+                View your published academic results.
+            </p>
+        </div>
+    </div>
+
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <p>Student ID</p>
+
+            <h2>
+                {% if student %}
+                    {{ student.student_id }}
+                {% else %}
+                    --
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Published Subjects</p>
+            <h2>{{ results|length }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Current CGPA</p>
+            <h2>{{ cgpa }}</h2>
+        </div>
+
+    </div>
+
+
+    {% for semester in semester_data %}
+
+        <div class="semester-card">
+
+            <div class="semester-header">
+
+                <h2>
+                    Semester {{ semester.semester }}
+                </h2>
+
+                <div class="sgpa-badge">
+                    SGPA: {{ semester.sgpa }}
+                </div>
+
+            </div>
+
+
+            <table class="result-table">
+
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course</th>
+                        <th>Credits</th>
+                        <th>Marks</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+                        <th>Grade Point</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for result in semester.results %}
+
+                        <tr>
+                            <td>
+                                {{ result.course.code }}
+                            </td>
+
+                            <td>
+                                {{ result.course.title }}
+                            </td>
+
+                            <td>
+                                {{ result.course.credits }}
+                            </td>
+
+                            <td>
+                                {{ result.obtained_marks }}
+                                /
+                                {{ result.total_marks }}
+                            </td>
+
+                            <td>
+                                {{ result.percentage }}%
+                            </td>
+
+                            <td>
+                                <span class="grade-badge {% if result.grade == 'F' %}fail{% endif %}">
+                                    {{ result.grade }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ result.grade_point }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-box">
+            <h2>Result Not Published Yet</h2>
+
+            <p>
+                Your teacher has not published any result.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!-- =========================================================
+     Today's AI Insight
+     Displays personalized learning analysis created by ALI.
+========================================================== -->
+
+<section class="dashboard-card ai-insight-card">
+
+    <!-- AI insight card header -->
+    <div class="card-header">
+
+        <div>
+            <h2>Today's AI Insight</h2>
+
+            <p class="ai-insight-subtitle">
+                Personalized from your recent learning activities
+            </p>
+        </div>
+
+        <a href="#">
+            View Details
+        </a>
+
+    </div>
+
+
+    <!-- Main AI analysis area -->
+    <div class="ai-insight-main">
+
+        <!-- Decorative AI brain visualization -->
+        <div class="ai-brain-visual">
+
+            <div class="ai-brain-orbit orbit-one"></div>
+            <div class="ai-brain-orbit orbit-two"></div>
+
+            <div class="ai-brain-core">
+                <i class="bi bi-cpu-fill"></i>
+            </div>
+
+            <span class="brain-particle particle-one"></span>
+            <span class="brain-particle particle-two"></span>
+            <span class="brain-particle particle-three"></span>
+
+        </div>
+
+
+        <!-- Personalized student insight -->
+        <div class="ai-insight-message">
+
+            <span class="ai-analysis-badge">
+                <i class="bi bi-stars"></i>
+                ALI Analysis
+            </span>
+
+            <h3>
+                {{ student_name }}, your consistency in
+                <span>Database Normalization</span>
+                is improving steadily.
+            </h3>
+
+            <p>
+                You understand practical examples better than long
+                theoretical explanations. Focus a little more on
+                SQL JOINs and ER Diagrams today.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Student learning indicators -->
+    <div class="ai-insight-indicators">
+
+        <div class="insight-indicator">
+
+            <div class="indicator-icon indicator-green">
+                <i class="bi bi-lightning-charge-fill"></i>
+            </div>
+
+            <div>
+                <span>Focus Level</span>
+                <strong class="text-green">High</strong>
+            </div>
+
+        </div>
+
+
+        <div class="insight-indicator">
+
+            <div class="indicator-icon indicator-yellow">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <div>
+                <span>Confidence</span>
+                <strong class="text-orange">75%</strong>
+            </div>
+
+        </div>
+
+
+        <div class="insight-indicator">
+
+            <div class="indicator-icon indicator-blue">
+                <i class="bi bi-memory"></i>
+            </div>
+
+            <div>
+                <span>Memory Status</span>
+                <strong class="text-green">Good</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALI recommendation -->
+    <div class="ai-recommendation-box">
+
+        <div class="recommendation-icon">
+            <i class="bi bi-lightbulb-fill"></i>
+        </div>
+
+        <div class="recommendation-content">
+
+            <span>Today's Recommendation</span>
+
+            <p>
+                Complete a 15-minute Normalization review, then take
+                the SQL JOINs practice quiz.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="primary-button"
+            id="viewDetailedInsight"
+        >
+            View Insight
+
+            <i class="bi bi-arrow-right"></i>
+        </button>
+
+    </div>
+
+
+    <!-- Recommended focus topics -->
+    <div class="recommended-focus">
+
+        <span class="focus-title">
+            Recommended Focus:
+        </span>
+
+        <div class="focus-tags">
+
+            <span>Database Normalization</span>
+            <span>SQL JOINs</span>
+            <span>ER Diagrams</span>
+
+        </div>
+
+    </div>
+
+</section>

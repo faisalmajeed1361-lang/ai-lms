@@ -1,0 +1,593 @@
+{% load static %}
+
+<style>
+    .navbar-notifications {
+        position: relative;
+    }
+
+    .navbar-notifications summary {
+        list-style: none;
+    }
+
+    .navbar-notifications summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .navbar-notification-button {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .notification-badge[hidden] {
+        display: none;
+    }
+
+    .navbar-notification-menu {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        z-index: 1200;
+        width: min(360px, calc(100vw - 32px));
+        overflow: hidden;
+        border: 1px solid #d8e2f0;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 18px 45px rgba(15, 35, 75, 0.18);
+    }
+
+    .navbar-notification-heading,
+    .navbar-notification-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .navbar-notification-heading {
+        border-bottom: 1px solid #e5edf7;
+        color: #10234c;
+    }
+
+    .navbar-notification-heading strong {
+        font-size: 14px;
+    }
+
+    .navbar-notification-heading form {
+        margin: 0;
+    }
+
+    .navbar-mark-read-button {
+        padding: 0;
+        border: 0;
+        color: #2857bd;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .navbar-notification-list {
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    .navbar-notification-item {
+        display: flex;
+        gap: 10px;
+        padding: 13px 16px;
+        border-bottom: 1px solid #edf2f8;
+        color: #10234c;
+        text-decoration: none;
+    }
+
+    .navbar-notification-item:hover {
+        background: #f4f8ff;
+    }
+
+    .navbar-notification-item.unread {
+        background: #edf5ff;
+    }
+
+    .navbar-notification-icon {
+        display: grid;
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 50%;
+        color: #2857bd;
+        background: #dfeaff;
+    }
+
+    .navbar-notification-copy {
+        min-width: 0;
+    }
+
+    .navbar-notification-copy strong,
+    .navbar-notification-copy span,
+    .navbar-notification-copy small {
+        display: block;
+    }
+
+    .navbar-notification-copy strong {
+        margin-bottom: 4px;
+        font-size: 13px;
+    }
+
+    .navbar-notification-copy span {
+        overflow: hidden;
+        color: #5f708e;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .navbar-notification-copy small {
+        margin-top: 5px;
+        color: #8493aa;
+        font-size: 11px;
+    }
+
+    .navbar-notification-empty {
+        padding: 25px 16px;
+        color: #71809a;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .navbar-notification-footer {
+        justify-content: center;
+        background: #f8fbff;
+    }
+
+    .navbar-notification-footer a {
+        color: #2857bd;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+</style>
+
+<!-- =========================================================
+     AI LMS Responsive Navbar
+     Developed by: Faisal Majeed
+
+     Purpose:
+     Provides mobile menu, search, notifications
+     and logged-in student information.
+========================================================== -->
+
+<header class="dashboard-navbar">
+
+    <!-- =====================================================
+         Mobile Sidebar Toggle Button
+    ====================================================== -->
+    <button
+        type="button"
+        id="sidebarToggle"
+        class="navbar-menu-button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+    >
+        <i class="bi bi-list"></i>
+    </button>
+
+
+    <!-- =====================================================
+         Search Bar
+    ====================================================== -->
+    <!-- =====================================================
+     Working Dashboard Search
+====================================================== -->
+<div class="navbar-search dashboard-global-search">
+
+    <i class="bi bi-search"></i>
+
+    <input
+        type="search"
+        id="dashboardSearchInput"
+        placeholder="Search courses, notes or anything..."
+        aria-label="Search dashboard"
+        autocomplete="off"
+    >
+
+    <button
+        type="button"
+        id="dashboardSearchClear"
+        class="dashboard-search-clear"
+        aria-label="Clear search"
+        hidden
+    >
+        <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div
+        id="dashboardSearchResults"
+        class="dashboard-search-results"
+        hidden
+    >
+        <a
+            href="{% url 'student_dashboard' %}"
+            data-dashboard-search-item
+            data-search-title="Dashboard"
+            data-search-keywords="home overview student dashboard"
+        >
+            <i class="bi bi-house-door-fill"></i>
+
+            <span>
+                <strong>Dashboard</strong>
+                <small>Open dashboard overview</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'my_courses' %}"
+            data-dashboard-search-item
+            data-search-title="My Courses"
+            data-search-keywords="course courses subjects classes enrolled"
+        >
+            <i class="bi bi-journal-bookmark-fill"></i>
+
+            <span>
+                <strong>My Courses</strong>
+                <small>View enrolled courses</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'student_assignments' %}"
+            data-dashboard-search-item
+            data-search-title="Assignments"
+            data-search-keywords="assignment assignments homework task submission"
+        >
+            <i class="bi bi-clipboard-check"></i>
+
+            <span>
+                <strong>Assignments</strong>
+                <small>View student assignments</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'student_quiz_list' %}"
+            data-dashboard-search-item
+            data-search-title="Quizzes"
+            data-search-keywords="quiz quizzes test exam questions"
+        >
+            <i class="bi bi-ui-checks-grid"></i>
+
+            <span>
+                <strong>Quizzes</strong>
+                <small>Open available quizzes</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'student_results' %}"
+            data-dashboard-search-item
+            data-search-title="Results"
+            data-search-keywords="result results marks grade transcript"
+        >
+            <i class="bi bi-graph-up-arrow"></i>
+
+            <span>
+                <strong>Results</strong>
+                <small>View academic results</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'student_attendance' %}"
+            data-dashboard-search-item
+            data-search-title="Attendance"
+            data-search-keywords="attendance present absent classes"
+        >
+            <i class="bi bi-calendar2-check"></i>
+
+            <span>
+                <strong>Attendance</strong>
+                <small>View attendance record</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'fee_voucher' %}"
+            data-dashboard-search-item
+            data-search-title="Fee Voucher"
+            data-search-keywords="fee voucher payment receipt bank"
+        >
+            <i class="bi bi-receipt"></i>
+
+            <span>
+                <strong>Fee Voucher</strong>
+                <small>Open fee voucher</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'ai_companion:chat' %}"
+            data-dashboard-search-item
+            data-search-title="AI Assistant ALI"
+            data-search-keywords="ali assistant chat artificial intelligence tutor"
+        >
+            <i class="bi bi-robot"></i>
+
+            <span>
+                <strong>AI Assistant (ALI)</strong>
+                <small>Ask ALI anything</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'ai_companion:chat' %}?action=generate-notes"
+            data-dashboard-search-item
+            data-search-title="AI Notes"
+            data-search-keywords="notes generate notes summary study notes"
+        >
+            <i class="bi bi-file-earmark-text"></i>
+
+            <span>
+                <strong>AI Notes</strong>
+                <small>Generate learning notes</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'ai_companion:chat' %}?action=create-quiz"
+            data-dashboard-search-item
+            data-search-title="AI Quiz Generator"
+            data-search-keywords="ai quiz generator create questions test"
+        >
+            <i class="bi bi-stars"></i>
+
+            <span>
+                <strong>AI Quiz Generator</strong>
+                <small>Create an AI quiz</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:study_planner' %}"
+            data-dashboard-search-item
+            data-search-title="Study Planner"
+            data-search-keywords="study planner plan schedule tasks"
+        >
+            <i class="bi bi-calendar-check"></i>
+
+            <span>
+                <strong>Study Planner</strong>
+                <small>Open your study plan</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:learning_analytics' %}"
+            data-dashboard-search-item
+            data-search-title="Learning Analytics"
+            data-search-keywords="analytics analysis progress study time activities"
+        >
+            <i class="bi bi-bar-chart-line"></i>
+
+            <span>
+                <strong>Learning Analytics</strong>
+                <small>View learning statistics</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:learning_dna' %}"
+            data-dashboard-search-item
+            data-search-title="Learning DNA"
+            data-search-keywords="learning dna style strengths performance"
+        >
+            <i class="bi bi-diagram-3"></i>
+
+            <span>
+                <strong>Learning DNA</strong>
+                <small>View your learning profile</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:misconceptions' %}"
+            data-dashboard-search-item
+            data-search-title="Misconceptions"
+            data-search-keywords="misconceptions mistakes weak concepts errors"
+        >
+            <i class="bi bi-exclamation-diamond"></i>
+
+            <span>
+                <strong>Misconceptions</strong>
+                <small>Review learning mistakes</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:skill_passport' %}"
+            data-dashboard-search-item
+            data-search-title="Skill Passport"
+            data-search-keywords="skill passport badges achievements progress"
+        >
+            <i class="bi bi-award"></i>
+
+            <span>
+                <strong>Skill Passport</strong>
+                <small>View skills and achievements</small>
+            </span>
+        </a>
+
+        <a
+            href="{% url 'dashboard:student_settings' %}"
+            data-dashboard-search-item
+            data-search-title="Settings"
+            data-search-keywords="settings profile account password preferences"
+        >
+            <i class="bi bi-gear"></i>
+
+            <span>
+                <strong>Settings</strong>
+                <small>Manage account settings</small>
+            </span>
+        </a>
+
+        <div
+            class="dashboard-search-empty"
+            hidden
+        >
+            <i class="bi bi-search"></i>
+            <strong>No matching page found</strong>
+            <small>Try courses, assignments, notes or quizzes.</small>
+        </div>
+    </div>
+
+</div>
+
+
+    <!-- =====================================================
+         Navbar Right Actions
+    ====================================================== -->
+    <div class="navbar-actions">
+
+        <!-- Mobile search button -->
+        <button
+            type="button"
+            class="navbar-icon-button mobile-search-button"
+            id="mobileSearchButton"
+            aria-label="Open search"
+        >
+            <i class="bi bi-search"></i>
+        </button>
+
+
+        <!-- Notifications -->
+        <details class="navbar-notifications">
+            <summary
+                class="navbar-icon-button navbar-notification-button"
+                aria-label="View notifications"
+            >
+                <i class="bi bi-bell"></i>
+
+                <span
+                    class="notification-badge"
+                    {% if not unread_notification_count %}hidden{% endif %}
+                >
+                    {{ unread_notification_count }}
+                </span>
+            </summary>
+
+            <div class="navbar-notification-menu">
+                <div class="navbar-notification-heading">
+                    <strong>Notifications</strong>
+
+                    {% if unread_notification_count %}
+                        <form
+                            method="post"
+                            action="{% url 'notifications:mark_all_read' %}"
+                        >
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="navbar-mark-read-button"
+                            >
+                                Mark all as read
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="navbar-notification-list">
+                    {% for notification in navbar_notifications %}
+                        <a
+                            href="{% url 'notifications:open_notification' notification.id %}"
+                            class="navbar-notification-item {% if not notification.is_read %}unread{% endif %}"
+                        >
+                            <span class="navbar-notification-icon">
+                                {% if notification.notification_type == "result" %}
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                {% elif notification.notification_type == "exam" %}
+                                    <i class="bi bi-calendar2-week"></i>
+                                {% else %}
+                                    <i class="bi bi-bell"></i>
+                                {% endif %}
+                            </span>
+
+                            <span class="navbar-notification-copy">
+                                <strong>{{ notification.title }}</strong>
+                                <span>{{ notification.message }}</span>
+                                <small>{{ notification.created_at|date:"d M Y, h:i A" }}</small>
+                            </span>
+                        </a>
+                    {% empty %}
+                        <div class="navbar-notification-empty">
+                            Abhi koi notification nahi hai.
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="navbar-notification-footer">
+                    <a href="{% url 'notifications:notification_list' %}">
+                        View all notifications
+                    </a>
+                </div>
+            </div>
+        </details>
+
+
+        <!-- Logged-in User -->
+        <div class="navbar-user">
+
+            <div class="navbar-user-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="navbar-user-information">
+
+                <strong>
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </strong>
+
+                <span>
+                    Student
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =========================================================
+     Mobile Search Panel
+========================================================== -->
+<div
+    class="mobile-search-panel"
+    id="mobileSearchPanel"
+>
+
+    <div class="mobile-search-inner">
+
+        <i class="bi bi-search"></i>
+
+        <input
+            type="search"
+            id="mobileSearchInput"
+            placeholder="Search courses, notes or anything..."
+            aria-label="Mobile dashboard search"
+        >
+
+        <button
+            type="button"
+            id="closeMobileSearch"
+            aria-label="Close search"
+        >
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+    </div>
+
+</div>

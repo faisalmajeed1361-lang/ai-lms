@@ -1,0 +1,452 @@
+{% extends "dashboard/base.html" %}
+
+{% load static %}
+
+
+{% block title %}
+    ALI AI Companion | AI LMS
+{% endblock %}
+
+
+{% block extra_css %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'ai_companion/css/chat.css' %}"
+>
+
+{% endblock %}
+
+
+{% block content %}
+<form id="aliCsrfForm" hidden>
+    {% csrf_token %}
+</form>
+<!-- =========================================================
+     ALI AI Learning Companion Page
+
+     Purpose:
+     Provides a friendly, personalised AI chat environment
+     where students can learn without leaving the AI LMS.
+========================================================== -->
+
+<section
+    class="ali-chat-page"
+    data-send-url="{% url 'ai_companion:send_message' %}"
+>
+
+    <!-- =====================================================
+         Left Chat History Sidebar
+    ====================================================== -->
+    <aside
+        class="ali-history-sidebar"
+        id="aliHistorySidebar"
+    >
+
+        <!-- New conversation button -->
+        <button
+            type="button"
+            class="ali-new-chat-button"
+            id="aliNewChatButton"
+        >
+            <i class="bi bi-plus-lg"></i>
+
+            <span>
+                New Conversation
+            </span>
+        </button>
+
+
+        <!-- Search previous conversations -->
+        <div class="ali-history-search">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="search"
+                id="aliHistorySearch"
+                placeholder="Search conversations..."
+                aria-label="Search previous conversations"
+            >
+
+        </div>
+
+
+        <!-- Conversation history -->
+        <div class="ali-history-section">
+
+    <span class="ali-history-label">
+        Recent Conversations
+    </span>
+
+    {% if conversations %}
+
+        {% for conversation in conversations %}
+
+            <button
+                type="button"
+                class="ali-history-item"
+                data-conversation-id="{{ conversation.id }}"
+            >
+
+                <i class="bi bi-chat-left-text"></i>
+
+                <span>
+                    {{ conversation.title }}
+                </span>
+
+                <i class="bi bi-three-dots"></i>
+
+            </button>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="ali-empty-history">
+
+            No conversations yet.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+        <!-- Learning mode selector -->
+        <div class="ali-learning-mode">
+
+            <span class="ali-learning-mode-label">
+                Teaching Mode
+            </span>
+
+            <button
+                type="button"
+                class="ali-mode-button"
+                id="aliModeButton"
+            >
+                <span class="ali-mode-icon">
+                    <i class="bi bi-people-fill"></i>
+                </span>
+
+                <span>
+                    Friendly Tutor
+                </span>
+
+                <i class="bi bi-chevron-down"></i>
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         Main Chat Area
+    ====================================================== -->
+    <section class="ali-chat-container">
+
+        <!-- Chat header -->
+        <header class="ali-chat-header">
+
+            <div class="ali-chat-heading">
+
+                <!-- Mobile history button -->
+                <button
+                    type="button"
+                    class="ali-history-toggle"
+                    id="aliHistoryToggle"
+                    aria-label="Open conversation history"
+                >
+                    <i class="bi bi-layout-sidebar-inset"></i>
+                </button>
+
+
+                <!-- ALI avatar -->
+                <div class="ali-avatar">
+
+                    <i class="bi bi-robot"></i>
+
+                    <span class="ali-online-dot"></span>
+
+                </div>
+
+
+                <div>
+                    <h1>
+                        ALI
+                    </h1>
+
+                    <p>
+                        Your Artificial Learning Intelligence
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="ali-chat-header-actions">
+
+                <button
+                    type="button"
+                    class="ali-header-button"
+                    id="aliVoiceButton"
+                    aria-label="Start voice conversation"
+                >
+                    <i class="bi bi-mic"></i>
+                </button>
+
+
+                <button
+                    type="button"
+                    class="ali-header-button"
+                    id="aliThemeToggle"
+                    aria-label="Switch colour theme"
+                    title="Switch colour theme"
+                >
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+
+                <button
+                    type="button"
+                    class="ali-header-button"
+                    id="aliChatSettingsButton"
+                    aria-label="Open AI settings"
+                >
+                    <i class="bi bi-sliders"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================================
+             Chat Messages
+        ================================================== -->
+        <div
+            class="ali-messages"
+            id="aliMessages"
+        >
+
+            <!-- Date separator -->
+            <div class="ali-date-separator">
+
+                <span>
+                    Today
+                </span>
+
+            </div>
+
+
+            <!-- ALI welcome message -->
+            <article class="ali-message ali-message-assistant">
+
+                <div class="ali-message-avatar">
+                    <i class="bi bi-robot"></i>
+                </div>
+
+
+                <div class="ali-message-wrapper">
+
+                    <div class="ali-message-meta">
+
+                        <strong>
+                            ALI
+                        </strong>
+
+                        <span>
+                            Just now
+                        </span>
+
+                    </div>
+
+
+                    <div class="ali-message-bubble">
+
+                        <p>
+                            Assalam-o-Alaikum {{ student_name }}! 👋
+                        </p>
+
+                        <p>
+                            Main tumhara friendly AI learning companion hoon.
+                            Aaj tum kya samajhna chahte ho?
+                        </p>
+
+
+                        <!-- Suggested prompts -->
+                        <div class="ali-suggested-prompts">
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Explain Database Normalization with a simple real-life example."
+                            >
+                                <i class="bi bi-lightbulb"></i>
+
+                                Explain Normalization
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Teach me SQL JOINs like a friendly classmate."
+                            >
+                                <i class="bi bi-diagram-3"></i>
+
+                                Teach SQL JOINs
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Create a short quiz about Primary and Foreign Keys."
+                            >
+                                <i class="bi bi-ui-checks-grid"></i>
+
+                                Create Practice Quiz
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ali-suggestion"
+                                data-prompt="Help me revise my weak database concepts."
+                            >
+                                <i class="bi bi-arrow-repeat"></i>
+
+                                Revise Weak Concepts
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Message actions -->
+                    <div class="ali-message-actions">
+
+                        <button
+                            type="button"
+                            aria-label="Copy response"
+                        >
+                            <i class="bi bi-copy"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Like response"
+                        >
+                            <i class="bi bi-hand-thumbs-up"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Dislike response"
+                        >
+                            <i class="bi bi-hand-thumbs-down"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- =================================================
+             Message Composer
+        ================================================== -->
+        <footer class="ali-composer-section">
+
+            <!-- Selected learning context -->
+            <div class="ali-context-bar">
+
+                <div class="ali-context-information">
+
+                    <i class="bi bi-stars"></i>
+
+                    <span>
+                        ALI remembers your weak concepts and learning style.
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="clearAliContext"
+                >
+                    Clear context
+                </button>
+
+            </div>
+
+
+            <!-- Chat input -->
+            <div class="ali-composer">
+
+                <button
+                    type="button"
+                    class="ali-composer-action"
+                    id="aliAttachmentButton"
+                    aria-label="Attach a file"
+                >
+                    <i class="bi bi-paperclip"></i>
+                </button>
+
+
+                <textarea
+                    id="aliMessageInput"
+                    rows="1"
+                    placeholder="Ask ALI anything..."
+                    aria-label="Message ALI"
+                ></textarea>
+
+
+                <button
+                    type="button"
+                    class="ali-composer-action"
+                    id="aliComposerVoiceButton"
+                    aria-label="Use voice input"
+                >
+                    <i class="bi bi-mic"></i>
+                </button>
+
+
+                <button
+                    type="button"
+                    class="ali-send-button"
+                    id="aliSendButton"
+                    aria-label="Send message"
+                >
+                    <i class="bi bi-arrow-up"></i>
+                </button>
+
+            </div>
+
+
+            <p class="ali-chat-disclaimer">
+                ALI can make mistakes. Check important academic information.
+            </p>
+
+        </footer>
+
+    </section>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script
+    src="{% static 'ai_companion/js/chat.js' %}?v=20260726-3"
+></script>
+
+{% endblock %}

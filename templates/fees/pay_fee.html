@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Submit Fee Payment | AI LMS</title>
+    <style>
+        *{box-sizing:border-box}:root{--navy:#08245f;--blue:#214d9b;--gold:#dfa91f;--ink:#10234c;--muted:#637491;--line:#ccd8e8;--page:#eaf0f8}body{margin:0;padding:28px 15px;background:linear-gradient(135deg,#edf3fb,#e6edf7);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}.shell{max-width:850px;margin:auto;overflow:hidden;border:1px solid #c4d1e2;border-top:4px solid var(--gold);border-radius:8px;background:#fff;box-shadow:0 18px 50px rgba(31,55,92,.14)}.header{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:23px;background:linear-gradient(110deg,var(--navy),var(--blue));color:#fff}.header h1{margin:0 0 6px;font-family:Georgia,"Times New Roman",serif;font-size:28px}.header p{margin:0;font-size:13px}.secure{padding:7px 11px;border:1px solid rgba(255,255,255,.45);border-radius:20px;font-size:12px;font-weight:800}.body{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;padding:22px}.panel{padding:19px;border:1px solid var(--line);border-radius:9px}.panel h2{margin:0 0 16px;font-family:Georgia,"Times New Roman",serif;font-size:21px}.row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}.row span:first-child{color:var(--muted)}.total{padding:16px;margin-top:14px;border:1px solid #e7b536;border-radius:9px;background:#fff6d9}.total small{display:block;color:#725000;font-weight:800;text-transform:uppercase}.total strong{display:block;margin-top:6px;font-family:Georgia,"Times New Roman",serif;font-size:27px}.field{margin-bottom:15px}.field label{display:block;margin-bottom:7px;font-size:13px;font-weight:800}.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #c5d2e3;border-radius:7px;background:#fff;color:var(--ink);font:inherit}.field textarea{min-height:90px;resize:vertical}.help{margin-top:6px;color:var(--muted);font-size:11px}.bank{padding:13px;margin-bottom:15px;border-left:4px solid var(--gold);background:#f3f6fb;font-size:12px;line-height:1.7}.message{padding:11px 13px;margin-bottom:14px;border:1px solid #e2b84b;border-radius:7px;background:#fff5d6;color:#735200;font-size:13px}.actions{display:flex;justify-content:flex-end;gap:9px}.button{padding:11px 15px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font-weight:800;text-decoration:none;cursor:pointer}.submit{border-color:var(--navy);background:var(--navy);color:#fff}@media(max-width:720px){body{padding:0}.shell{border-radius:0}.body{grid-template-columns:1fr;padding:16px}.header{align-items:flex-start}.secure{display:none}}
+    </style>
+</head>
+<body>
+<main class="shell">
+    <header class="header">
+        <div><h1>Submit Fee Payment</h1><p>Bank transfer complete karne ke baad transaction details aur proof submit karein.</p></div>
+        <span class="secure">Admin Verification</span>
+    </header>
+
+    <div class="body">
+        <section class="panel">
+            <h2>Voucher Summary</h2>
+            <div class="row"><span>Student</span><strong>{% firstof student.user.get_full_name student.user.username %}</strong></div>
+            <div class="row"><span>Student ID</span><strong>{{ student.student_id }}</strong></div>
+            <div class="row"><span>Voucher No.</span><strong>{{ voucher.voucher_no }}</strong></div>
+            <div class="row"><span>Semester</span><strong>{{ voucher.semester }}</strong></div>
+            <div class="row"><span>Due Date</span><strong>{{ voucher.due_date|date:"d M Y" }}</strong></div>
+            <div class="row"><span>Status</span><strong>{{ voucher.status }}</strong></div>
+            <div class="total"><small>Total Payable</small><strong>Rs. {{ voucher.total_amount }}</strong></div>
+        </section>
+
+        <section class="panel">
+            <h2>Payment Details</h2>
+            {% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}
+
+            {% if pending_payment %}
+                <div class="message">Transaction <strong>{{ pending_payment.transaction_id }}</strong> pehle se admin verification ke liye pending hai.</div>
+                <div class="actions"><a class="button" href="{% url 'fee_voucher' %}">Back to Voucher</a></div>
+            {% else %}
+                <div class="bank">
+                    <strong>Bank:</strong> {{ voucher.bank_name }}<br>
+                    <strong>Branch:</strong> {{ voucher.branch_name }}<br>
+                    <strong>Account Title:</strong> {{ voucher.account_title }}<br>
+                    <strong>Account Number:</strong> {{ voucher.account_number }}
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="transaction_id">Transaction ID</label>
+                        <input id="transaction_id" name="transaction_id" type="text" minlength="5" maxlength="100" required placeholder="Example: TXN-2026-00125" value="{{ request.POST.transaction_id }}">
+                        <div class="help">Bank app/receipt par mojood unique reference number enter karein.</div>
+                    </div>
+                    <div class="field">
+                        <label for="payment_proof">Payment Proof</label>
+                        <input id="payment_proof" name="payment_proof" type="file" accept="image/jpeg,image/png,image/webp" required>
+                        <div class="help">JPG, PNG ya WEBP screenshot upload karein; maximum size 5 MB.</div>
+                    </div>
+                    <div class="field">
+                        <label for="remarks">Remarks (optional)</label>
+                        <textarea id="remarks" name="remarks" maxlength="500" placeholder="Payment ki additional information">{{ request.POST.remarks }}</textarea>
+                    </div>
+                    <div class="actions">
+                        <a class="button" href="{% url 'fee_voucher' %}">Back</a>
+                        <button class="button submit" type="submit">Submit Payment Proof</button>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+    </div>
+</main>
+</body>
+</html>

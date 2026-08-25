@@ -1,0 +1,264 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notifications | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 36px 18px;
+            color: #10234c;
+            background: #edf3fb;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #092866;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            margin: 7px 0 0;
+            color: #667895;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 15px;
+            border: 1px solid #c8d5e6;
+            border-radius: 8px;
+            color: #10234c;
+            background: #ffffff;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .primary {
+            border-color: #2857bd;
+            color: #ffffff;
+            background: #2857bd;
+        }
+
+        .filter-bar,
+        .notification-panel {
+            border: 1px solid #d5e1ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+            padding: 16px;
+        }
+
+        .filter-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-links a {
+            padding: 8px 11px;
+            border-radius: 7px;
+            color: #38537e;
+            background: #f2f6fc;
+            font-size: 13px;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .filter-links a.active {
+            color: #ffffff;
+            background: #2857bd;
+        }
+
+        .unread-count {
+            color: #b26d00;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .notification-panel {
+            overflow: hidden;
+        }
+
+        .notification-item {
+            display: flex;
+            gap: 14px;
+            padding: 18px;
+            border-bottom: 1px solid #e2eaf4;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .notification-item:last-child {
+            border-bottom: 0;
+        }
+
+        .notification-item:hover {
+            background: #f5f9ff;
+        }
+
+        .notification-item.unread {
+            background: #eef6ff;
+        }
+
+        .notification-icon {
+            display: grid;
+            flex: 0 0 43px;
+            width: 43px;
+            height: 43px;
+            place-items: center;
+            border-radius: 50%;
+            color: #2857bd;
+            background: #dfeaff;
+            font-size: 19px;
+        }
+
+        .notification-copy {
+            min-width: 0;
+        }
+
+        .notification-copy h2 {
+            margin: 0 0 5px;
+            font-size: 16px;
+        }
+
+        .notification-copy p {
+            margin: 0;
+            color: #5f708c;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .notification-copy small {
+            display: block;
+            margin-top: 8px;
+            color: #8795aa;
+            font-size: 12px;
+        }
+
+        .empty {
+            padding: 44px 20px;
+            color: #71809a;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .top,
+            .filter-bar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="top">
+            <div>
+                <h1>My Notifications</h1>
+                <p class="subtitle">
+                    Exam, result, date sheet aur LMS updates yahan show hoti hain.
+                </p>
+            </div>
+
+            <a
+                class="button"
+                href="{% url 'student_dashboard' %}"
+            >
+                Back to Dashboard
+            </a>
+        </div>
+
+        <section class="filter-bar">
+            <div class="filter-links">
+                <a
+                    href="{% url 'notifications:notification_list' %}"
+                    class="{% if not selected_type %}active{% endif %}"
+                >
+                    All
+                </a>
+
+                {% for value, label in notification_types %}
+                    <a
+                        href="{% url 'notifications:notification_list' %}?type={{ value }}"
+                        class="{% if selected_type == value %}active{% endif %}"
+                    >
+                        {{ label }}
+                    </a>
+                {% endfor %}
+            </div>
+
+            <span class="unread-count">
+                {{ unread_count }} unread
+            </span>
+        </section>
+
+        <section class="notification-panel">
+            {% for notification in notifications %}
+                <a
+                    href="{% url 'notifications:open_notification' notification.id %}"
+                    class="notification-item {% if not notification.is_read %}unread{% endif %}"
+                >
+                    <span class="notification-icon">
+                        {% if notification.notification_type == "result" %}
+                            📊
+                        {% elif notification.notification_type == "exam" %}
+                            🗓️
+                        {% else %}
+                            🔔
+                        {% endif %}
+                    </span>
+
+                    <span class="notification-copy">
+                        <h2>{{ notification.title }}</h2>
+                        <p>{{ notification.message }}</p>
+                        <small>
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                        </small>
+                    </span>
+                </a>
+            {% empty %}
+                <div class="empty">
+                    Is filter ke liye abhi koi notification nahi hai.
+                </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

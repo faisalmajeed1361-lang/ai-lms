@@ -1,0 +1,635 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Presentations | AI LMS</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #172033;
+            font-family:
+                Inter,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+        }
+
+        .page-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            min-height: 100vh;
+            padding: 25px 20px;
+            background:
+                linear-gradient(
+                    180deg,
+                    #071735,
+                    #0b1e46
+                );
+            color: white;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 24px;
+            margin-bottom: 24px;
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .logo-section img {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            object-fit: cover;
+            background: white;
+        }
+
+        .logo-text h2 {
+            margin: 0 0 5px;
+            font-size: 26px;
+        }
+
+        .logo-text p {
+            margin: 0;
+            color: #aebddd;
+            font-size: 13px;
+        }
+
+        .sidebar-navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-navigation a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        .sidebar-navigation a:hover {
+            transform: translateX(3px);
+            background:
+                rgba(255, 255, 255, 0.09);
+        }
+
+        .sidebar-navigation a.active {
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+            box-shadow:
+                0 8px 20px
+                rgba(37, 99, 235, 0.3);
+        }
+
+        .main {
+            flex: 1;
+            padding: 34px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            margin: 0 0 8px;
+            color: #0f2454;
+            font-size: 34px;
+        }
+
+        .topbar p {
+            margin: 0;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .course-heading {
+            color: #1d4ed8;
+        }
+
+        .presentation-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: white;
+            color: #172554;
+            font-weight: 700;
+        }
+
+        .presentation-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(310px, 1fr)
+                );
+            gap: 20px;
+        }
+
+        .presentation-card {
+            position: relative;
+            overflow: hidden;
+            padding: 23px;
+            border: 1px solid #d8e1ee;
+            border-radius: 16px;
+            background: white;
+            box-shadow:
+                0 10px 30px
+                rgba(15, 35, 75, 0.07);
+        }
+
+        .presentation-card::before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            content: "";
+            background:
+                linear-gradient(
+                    90deg,
+                    #2563eb,
+                    #7c3aed,
+                    #06b6d4
+                );
+        }
+
+        .presentation-card h3 {
+            margin: 7px 0 15px;
+            color: #10245b;
+            font-size: 22px;
+        }
+
+        .course-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e8edff;
+            color: #4338ca;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .meta {
+            margin: 10px 0;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        .meta strong {
+            color: #172554;
+        }
+
+        .instruction-box {
+            margin-top: 14px;
+            padding: 13px;
+            border-left: 4px solid #7c3aed;
+            border-radius: 8px;
+            background: #f8f7ff;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .submitted {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .late {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .marks-box {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .submit-btn,
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 15px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 800;
+            transition:
+                transform 0.2s ease,
+                opacity 0.2s ease;
+        }
+
+        .submit-btn {
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+            color: white;
+        }
+
+        .secondary-btn {
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: #172554;
+        }
+
+        .submit-btn:hover,
+        .secondary-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.92;
+        }
+
+        .message {
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 55px 25px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            background: white;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 42px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: #172554;
+        }
+
+        .empty-state p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        @media (max-width: 850px) {
+            .page-layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .topbar {
+                display: block;
+            }
+
+            .presentation-count {
+                margin-top: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-layout">
+
+    <aside class="sidebar">
+
+        <div class="logo-section">
+
+            <img
+                src="{% static 'images/logo.png' %}"
+                alt="AI LMS"
+            >
+
+            <div class="logo-text">
+                <h2>AI LMS</h2>
+                <p>Student Portal</p>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-navigation">
+
+            <a href="{% url 'student_dashboard' %}">
+                <span>🏠</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'my_courses' %}">
+                <span>📚</span>
+                <span>My Courses</span>
+            </a>
+
+            <a href="{% url 'student_quiz_list' %}">
+                <span>🧠</span>
+                <span>Quizzes</span>
+            </a>
+
+            <a
+                class="active"
+                href="{% url 'student_presentations' %}"
+            >
+                <span>📊</span>
+                <span>Presentations</span>
+            </a>
+
+            <a href="{% url 'student_attendance' %}">
+                <span>📈</span>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{% url 'student_results' %}">
+                <span>🎓</span>
+                <span>Results</span>
+            </a>
+
+            <a href="{% url 'logout' %}">
+                <span>🚪</span>
+                <span>Logout</span>
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <h1>📊 My Presentations</h1>
+
+                {% if selected_course %}
+                    <p>
+                        Published presentations for
+                        <strong class="course-heading">
+                            {{ selected_course.code }} -
+                            {{ selected_course.title }}
+                        </strong>
+                    </p>
+                {% else %}
+                    <p>
+                        View and submit published presentations
+                        for your enrolled courses.
+                    </p>
+                {% endif %}
+            </div>
+
+            <div>
+                <span class="presentation-count">
+                    Presentations:
+                    {{ presentations_count|default:"0" }}
+                </span>
+
+                {% if selected_course %}
+                    <a
+                        href="{% url 'student_presentations' %}"
+                        class="secondary-btn"
+                    >
+                        View All Courses
+                    </a>
+                {% endif %}
+            </div>
+
+        </header>
+
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <section class="presentation-grid">
+
+            {% for item in presentation_data %}
+
+                <article class="presentation-card">
+
+                    <span class="course-badge">
+                        {{ item.presentation.course.code }}
+                    </span>
+
+                    <h3>
+                        {{ item.presentation.title }}
+                    </h3>
+
+                    <p class="meta">
+                        <strong>Course:</strong>
+                        {{ item.presentation.course.title }}
+                    </p>
+
+                    <p class="meta">
+                        <strong>Teacher:</strong>
+                        {% firstof item.presentation.teacher.get_full_name item.presentation.teacher.username %}
+                    </p>
+
+                    <p class="meta">
+                        <strong>Total Marks:</strong>
+                        {{ item.presentation.total_marks }}
+                    </p>
+
+                    <p class="meta">
+                        <strong>Due Date:</strong>
+                        {{ item.presentation.effective_due_date|date:"d M Y, h:i A" }}
+                    </p>
+
+                    {% if item.presentation.description %}
+
+                        <div class="instruction-box">
+                            <strong>Topic / Instructions</strong>
+
+                            <p>
+                                {{ item.presentation.description }}
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if item.submission %}
+
+                        {% if item.submission.is_late %}
+
+                            <span class="status late">
+                                Late Submission
+                            </span>
+
+                        {% else %}
+
+                            <span class="status submitted">
+                                Submitted
+                            </span>
+
+                        {% endif %}
+
+
+                        {% if item.submission.marks is not None %}
+
+                            <div class="marks-box">
+
+                                <strong>
+                                    Marks:
+                                    {{ item.submission.marks }}
+                                    /
+                                    {{ item.presentation.total_marks }}
+                                </strong>
+
+                                <p>
+                                    Remarks:
+                                    {{ item.submission.remarks|default:"No remarks" }}
+                                </p>
+
+                            </div>
+
+                        {% else %}
+
+                            <span class="status pending">
+                                Marks Pending
+                            </span>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <span class="status pending">
+                            Not Submitted
+                        </span>
+
+                    {% endif %}
+
+
+                    <div class="action-row">
+
+                        <a
+                            href="{% url 'submit_presentation' item.presentation.id %}"
+                            class="submit-btn"
+                        >
+                            {% if item.submission %}
+                                Update Presentation
+                            {% else %}
+                                Upload Presentation
+                            {% endif %}
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="empty-state">
+
+                    <span class="empty-state-icon">
+                        📭
+                    </span>
+
+                    <h3>
+                        No presentation available
+                    </h3>
+
+                    <p>
+                        Is selected course ke liye abhi koi
+                        published presentation nahi mili.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

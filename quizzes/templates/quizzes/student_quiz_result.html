@@ -1,0 +1,1045 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    {{ quiz.title }} Result | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ==========================================================
+   Animated AI Network Background
+========================================================== */
+
+#animated-network-background {
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-width, 342px);
+    width: calc(100vw - var(--sidebar-width, 342px));
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 25% 40%,
+            rgba(0, 102, 255, 0.16),
+            transparent 38%
+        ),
+        radial-gradient(
+            circle at 80% 70%,
+            rgba(168, 37, 255, 0.16),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #020817 0%,
+            #040b21 45%,
+            #09072a 100%
+        );
+}
+
+/* Result content canvas se upar rahega */
+.result-page {
+    position: relative;
+    z-index: 2;
+}
+
+/* Result question cards */
+.result-header,
+.answer-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(7, 15, 45, 0.88);
+    border: 1px solid rgba(125, 105, 255, 0.45);
+    color: #ffffff;
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.38),
+        0 0 22px rgba(74, 80, 255, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Very light moving glow on cards */
+.answer-card::before,
+.result-header::before {
+    content: "";
+    position: absolute;
+    top: -80%;
+    left: -40%;
+    width: 35%;
+    height: 260%;
+    pointer-events: none;
+    transform: rotate(25deg);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(111, 86, 255, 0.08),
+        transparent
+    );
+    animation: cardLightSweep 9s linear infinite;
+}
+
+.answer-card > *,
+.result-header > * {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes cardLightSweep {
+    from {
+        left: -50%;
+    }
+
+    to {
+        left: 130%;
+    }
+}
+
+/* Readable light answer boxes */
+.answer-box {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(210, 220, 235, 0.9);
+    border-left: 4px solid #3384ff;
+    color: #111827;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.12);
+}
+
+.answer-box strong {
+    color: #0f172a;
+}
+
+.answer-box.correct {
+    background: rgba(242, 255, 247, 0.97);
+    border-color: #b6f0c9;
+    border-left-color: #16c65b;
+}
+
+.answer-box.feedback {
+    background: rgba(255, 247, 255, 0.97);
+    border-color: #efc7f4;
+    border-left-color: #d72ae7;
+}
+
+.answer-box.ali {
+    background: rgba(239, 253, 255, 0.97);
+    border-color: #a5f3fc;
+    border-left-color: #06b6d4;
+}
+
+.answer-box.explanation {
+    background: rgba(255, 251, 235, 0.97);
+    border-color: #fde68a;
+    border-left-color: #f59e0b;
+}
+
+.answer-heading h2,
+.result-header h1 {
+    color: #ffffff !important;
+}
+
+/* Mobile par canvas complete screen cover kare */
+@media (max-width: 900px) {
+    #animated-network-background {
+        left: 0;
+        width: 100vw;
+    }
+}
+
+/* Motion sensitivity support */
+@media (prefers-reduced-motion: reduce) {
+    .answer-card::before,
+    .result-header::before {
+        animation: none;
+    }
+}
+    .result-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 5px 0 35px;
+    }
+
+    .result-header,
+    .answer-card {
+        border: 1px solid #293e5c;
+        border-radius: 16px;
+        background: #142238;
+        color: #ffffff;
+    }
+
+    .result-header {
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .result-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .result-header h1 {
+        margin: 0 0 8px;
+        color: #ffffff;
+    }
+
+    .result-meta {
+        margin: 6px 0;
+        color: #9eb1cc;
+    }
+
+    .result-meta strong {
+        color: #ffffff;
+    }
+
+    .score-box {
+        min-width: 190px;
+        padding: 18px;
+        border: 1px solid #5744b8;
+        border-radius: 14px;
+        background: #211b4d;
+        text-align: center;
+    }
+
+    .score-label {
+        color: #b8c8df;
+    }
+
+    .score-value {
+        display: block;
+        margin: 7px 0;
+        color: #c4b5fd;
+        font-size: 31px;
+        font-weight: 800;
+    }
+
+    .score-percentage {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .performance {
+        display: inline-flex;
+        margin-top: 10px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .performance.excellent {
+        background: #14532d;
+        color: #86efac;
+    }
+
+    .performance.good {
+        background: #164e63;
+        color: #67e8f9;
+    }
+
+    .performance.passed {
+        background: #713f12;
+        color: #fde68a;
+    }
+
+    .performance.improve {
+        background: #7f1d1d;
+        color: #fca5a5;
+    }
+
+    .pending-message {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid #7c5a18;
+        border-radius: 12px;
+        background: #4d3914;
+        color: #fde68a;
+    }
+
+    .answer-card {
+        padding: 22px;
+        margin-bottom: 17px;
+    }
+
+    .answer-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .answer-heading h2 {
+        margin: 0 0 16px;
+        color: #f33535;
+        font-size: 18px;
+        line-height: 1.5;
+    }
+
+    .question-type {
+        display: inline-flex;
+        flex-shrink: 0;
+        padding: 6px 10px;
+        border-radius: 20px;
+        background: #2d235b;
+        color: #c4b5fd;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .answer-box {
+        padding: 15px;
+        margin-top: 12px;
+        border-left: 4px solid #3b82f6;
+        border-radius: 11px;
+        background: #101d30;
+        color: #d7e2f2;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .answer-box.correct {
+        border-left-color: #22c55e;
+    }
+
+    .answer-box.feedback {
+        border-left-color: #a855f7;
+        background: #20183d;
+    }
+
+    .answer-box.ali {
+        border-left-color: #06b6d4;
+        background: #102d38;
+    }
+
+    .answer-box.explanation {
+        border-left-color: #f59e0b;
+    }
+
+    .answer-box strong {
+        display: block;
+        margin-bottom: 7px;
+        color: #ffffff;
+    }
+
+    .answer-file {
+        color: #93c5fd;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .answer-file:hover {
+        text-decoration: underline;
+    }
+
+    .result-badge {
+        display: inline-flex;
+        margin-top: 13px;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .result-badge.correct {
+        background: #14532d;
+        color: #86efac;
+    }
+
+    .result-badge.incorrect {
+        background: #7f1d1d;
+        color: #fca5a5;
+    }
+
+    .result-badge.pending {
+        background: #713f12;
+        color: #fde68a;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 7px;
+        padding: 12px 17px;
+        border-radius: 10px;
+        background: linear-gradient(
+            135deg,
+            #7c3aed,
+            #4f46e5
+        );
+        color: #ffffff;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .back-button:hover {
+        color: #ffffff;
+    }
+
+    @media (max-width: 700px) {
+        .result-title-row,
+        .answer-heading {
+            display: block;
+        }
+
+        .score-box {
+            width: 100%;
+            margin-top: 17px;
+            box-sizing: border-box;
+        }
+
+        .question-type {
+            margin-bottom: 12px;
+        }
+    }
+    /* Main result cards */
+.result-header,
+.answer-card {
+    background: #142238;
+    border: 1px solid #293e5c;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+/* Headings */
+.result-header h1,
+.answer-heading h2 {
+    color: #ffffff !important;
+}
+
+.result-meta {
+    color: #a9bad3;
+}
+
+.result-meta strong {
+    color: #ffffff;
+}
+
+/* Score box */
+.score-box {
+    background: #21194d;
+    border-color: #7c3aed;
+}
+
+.score-label {
+    color: #c4b5fd;
+}
+
+.score-value {
+    color: #a78bfa;
+}
+
+.score-percentage {
+    color: #ffffff;
+}
+
+/* Answer boxes */
+.answer-box {
+    background: #f8fafc;
+    border: 1px solid #dbe3ee;
+    border-left: 4px solid #3b82f6;
+    color: #111827;
+}
+
+.answer-box strong {
+    color: #111827;
+}
+
+.answer-box.correct {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    border-left-color: #22c55e;
+}
+
+.answer-box.feedback {
+    background: #faf5ff;
+    border-color: #e9d5ff;
+    border-left-color: #a855f7;
+}
+
+.answer-box.ali {
+    background: #ecfeff;
+    border-color: #a5f3fc;
+    border-left-color: #06b6d4;
+}
+
+.answer-box.explanation {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #f59e0b;
+}
+
+.question-type {
+    background: #2d235b;
+    color: #c4b5fd;
+}
+
+.answer-file {
+    color: #2563eb;
+}
+
+/* Final animated glass-card overrides */
+.result-header,
+.answer-card {
+    background: rgba(7, 15, 45, 0.86);
+    border: 1px solid rgba(125, 105, 255, 0.48);
+    color: #ffffff;
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.38),
+        0 0 22px rgba(74, 80, 255, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.answer-heading h2,
+.result-header h1 {
+    color: #ffffff !important;
+}
+
+.answer-box {
+    background: rgba(255, 255, 255, 0.97);
+    color: #111827;
+}
+
+.answer-box strong {
+    color: #111827;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<canvas
+    id="animated-network-background"
+    aria-hidden="true"
+></canvas>
+
+<section class="result-page">
+
+    <header class="result-header">
+        <div class="result-title-row">
+
+            <div>
+                <h1>
+                    {{ quiz.title }} — Result
+                </h1>
+
+                <p class="result-meta">
+                    <strong>Course:</strong>
+                    {{ quiz.course.code }}
+                    —
+                    {{ quiz.course.title }}
+                </p>
+
+                <p class="result-meta">
+                    <strong>Submitted:</strong>
+                    {{ attempt.submitted_at|date:"d M Y, h:i A" }}
+                </p>
+
+                {% if attempt.is_fully_graded %}
+                    <p class="result-meta">
+                        <strong>Status:</strong>
+                        Grading completed
+                    </p>
+                {% else %}
+                    <p class="result-meta">
+                        <strong>Status:</strong>
+                        Pending teacher review
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="score-box">
+                <span class="score-label">
+                    {% if is_result_final %}
+                        Final Score
+                    {% else %}
+                        Current Score
+                    {% endif %}
+                </span>
+
+                <span class="score-value">
+                    {{ attempt.score }}/{{ attempt.total_marks }}
+                </span>
+
+                <div class="score-percentage">
+                    {{ percentage }}%
+                </div>
+
+                <span class="performance {{ performance_class }}">
+                    {{ performance_label }}
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+    {% if not is_result_final %}
+        <div class="pending-message">
+            This result is not final yet.
+            {{ pending_answer_count }}
+            answer{{ pending_answer_count|pluralize }}
+            require teacher grading.
+        </div>
+    {% endif %}
+
+    {% for answer in answers %}
+
+        <article class="answer-card">
+
+            <div class="answer-heading">
+                <h2>
+                    Q{{ forloop.counter }}.
+                    {{ answer.question.question }}
+                    ({{ answer.question.marks }} marks)
+                </h2>
+
+                <span class="question-type">
+                    {{ answer.question.get_question_type_display }}
+                </span>
+            </div>
+
+            {% if answer.question.question_type == "mcq" or answer.question.question_type == "true_false" %}
+
+                <div class="answer-box">
+                    <strong>Your Answer</strong>
+
+                    {% if answer.selected_answer == "A" %}
+                        A. {{ answer.question.option_a }}
+                    {% elif answer.selected_answer == "B" %}
+                        B. {{ answer.question.option_b }}
+                    {% elif answer.selected_answer == "C" %}
+                        C. {{ answer.question.option_c }}
+                    {% elif answer.selected_answer == "D" %}
+                        D. {{ answer.question.option_d }}
+                    {% else %}
+                        Not answered
+                    {% endif %}
+                </div>
+
+                <div class="answer-box correct">
+                    <strong>Correct Answer</strong>
+
+                    {% if answer.question.correct_answer == "A" %}
+                        A. {{ answer.question.option_a }}
+                    {% elif answer.question.correct_answer == "B" %}
+                        B. {{ answer.question.option_b }}
+                    {% elif answer.question.correct_answer == "C" %}
+                        C. {{ answer.question.option_c }}
+                    {% elif answer.question.correct_answer == "D" %}
+                        D. {{ answer.question.option_d }}
+                    {% else %}
+                        Correct answer not available
+                    {% endif %}
+                </div>
+
+                {% if answer.is_correct %}
+                    <span class="result-badge correct">
+                        Correct —
+                        {{ answer.marks_awarded }}/{{ answer.question.marks }}
+                    </span>
+                {% else %}
+                    <span class="result-badge incorrect">
+                        Incorrect —
+                        {{ answer.marks_awarded }}/{{ answer.question.marks }}
+                    </span>
+                {% endif %}
+
+            {% elif answer.question.question_type == "file_upload" %}
+
+                <div class="answer-box">
+                    <strong>Your Uploaded Answer</strong>
+
+                    {% if answer.uploaded_answer %}
+                        <a
+                            class="answer-file"
+                            href="{{ answer.uploaded_answer.url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Open uploaded answer
+                        </a>
+                    {% else %}
+                        No file was uploaded.
+                    {% endif %}
+                </div>
+
+            {% else %}
+
+                <div class="answer-box">
+                    <strong>Your Answer</strong>
+
+                    {% if answer.written_answer %}
+                        {{ answer.written_answer }}
+                    {% else %}
+                        Not answered
+                    {% endif %}
+                </div>
+
+                {% if is_result_final and answer.question.model_answer %}
+                    <div class="answer-box correct">
+                        <strong>Expected / Model Answer</strong>
+                        {{ answer.question.model_answer }}
+                    </div>
+                {% endif %}
+
+                {% if is_result_final and answer.question.grading_rubric %}
+                    <div class="answer-box explanation">
+                        <strong>Teacher Grading Rubric</strong>
+                        {{ answer.question.grading_rubric }}
+                    </div>
+                {% endif %}
+
+            {% endif %}
+
+            {% if answer.is_graded %}
+                <div class="answer-box correct">
+                    <strong>Awarded Marks</strong>
+                    {{ answer.marks_awarded }}/{{ answer.question.marks }}
+                </div>
+            {% else %}
+                <span class="result-badge pending">
+                    Pending teacher review
+                </span>
+            {% endif %}
+
+            {% if answer.teacher_feedback %}
+                <div class="answer-box feedback">
+                    <strong>Teacher Feedback</strong>
+                    {{ answer.teacher_feedback }}
+                </div>
+            {% endif %}
+
+            {% if answer.ali_feedback %}
+                <div class="answer-box ali">
+                    <strong>ALI Feedback</strong>
+                    {{ answer.ali_feedback }}
+                </div>
+            {% endif %}
+
+            {% if answer.question.answer_explanation %}
+                <div class="answer-box explanation">
+                    <strong>Answer Explanation</strong>
+                    {{ answer.question.answer_explanation }}
+                </div>
+            {% endif %}
+
+            {% if answer.question.concept %}
+                <div class="answer-box ali">
+                    <strong>Learning Concept</strong>
+                    {{ answer.question.concept }}
+                </div>
+            {% endif %}
+
+        </article>
+
+    {% empty %}
+
+        <article class="answer-card">
+            No saved answers were found for this attempt.
+        </article>
+
+    {% endfor %}
+
+    <a
+        class="back-button"
+        href="{% url 'student_quiz_list' %}"
+    >
+        ← Back to Quizzes
+    </a>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const canvas = document.getElementById(
+        "animated-network-background"
+    );
+
+    if (!canvas) {
+        return;
+    }
+
+    const context = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let width = 0;
+    let height = 0;
+    let animationFrame = null;
+    let particles = [];
+    let waves = [];
+
+    const colors = [
+        "66, 133, 255",
+        "0, 217, 255",
+        "111, 69, 255",
+        "198, 49, 255"
+    ];
+
+    function resizeCanvas() {
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
+        const bounds = canvas.getBoundingClientRect();
+
+        width = bounds.width;
+        height = bounds.height;
+        canvas.width = Math.floor(width * ratio);
+        canvas.height = Math.floor(height * ratio);
+
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        createParticles();
+        createWaves();
+    }
+
+    function createParticles() {
+        const particleCount = Math.min(
+            90,
+            Math.max(42, Math.floor(width / 18))
+        );
+
+        particles = Array.from(
+            { length: particleCount },
+            function (_, index) {
+                return {
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 2.2 + 1,
+                    velocityX: (Math.random() - 0.5) * 0.78,
+                    velocityY: (Math.random() - 0.5) * 0.58,
+                    pulse: Math.random() * Math.PI * 2,
+                    pulseSpeed: Math.random() * 0.026 + 0.015,
+                    color: colors[index % colors.length]
+                };
+            }
+        );
+    }
+
+    function createWaves() {
+        waves = [
+            {
+                baseY: height * 0.57,
+                amplitude: 48,
+                frequency: 0.010,
+                speed: 0.024,
+                phase: 0,
+                color: "0, 145, 255"
+            },
+            {
+                baseY: height * 0.64,
+                amplitude: 62,
+                frequency: 0.012,
+                speed: -0.020,
+                phase: 1.5,
+                color: "0, 225, 255"
+            },
+            {
+                baseY: height * 0.72,
+                amplitude: 72,
+                frequency: 0.009,
+                speed: 0.018,
+                phase: 3,
+                color: "172, 40, 255"
+            },
+            {
+                baseY: height * 0.79,
+                amplitude: 45,
+                frequency: 0.014,
+                speed: -0.026,
+                phase: 4.2,
+                color: "105, 45, 255"
+            }
+        ];
+    }
+
+    function drawBackgroundGlow() {
+        const gradient = context.createRadialGradient(
+            width * 0.50,
+            height * 0.62,
+            0,
+            width * 0.50,
+            height * 0.62,
+            Math.max(width, height) * 0.72
+        );
+
+        gradient.addColorStop(0, "rgba(32, 45, 155, 0.10)");
+        gradient.addColorStop(0.55, "rgba(12, 22, 76, 0.06)");
+        gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, width, height);
+    }
+
+    function updateParticles() {
+        particles.forEach(function (particle) {
+            if (!reducedMotion) {
+                particle.x += particle.velocityX;
+                particle.y += particle.velocityY;
+                particle.pulse += particle.pulseSpeed;
+            }
+
+            if (particle.x < -10) particle.x = width + 10;
+            if (particle.x > width + 10) particle.x = -10;
+            if (particle.y < -10) particle.y = height + 10;
+            if (particle.y > height + 10) particle.y = -10;
+        });
+    }
+
+    function drawNetworkLines() {
+        const maximumDistance = 150;
+
+        for (let firstIndex = 0;
+            firstIndex < particles.length;
+            firstIndex += 1) {
+            for (let secondIndex = firstIndex + 1;
+                secondIndex < particles.length;
+                secondIndex += 1) {
+                const first = particles[firstIndex];
+                const second = particles[secondIndex];
+                const differenceX = first.x - second.x;
+                const differenceY = first.y - second.y;
+                const distance = Math.sqrt(
+                    differenceX * differenceX +
+                    differenceY * differenceY
+                );
+
+                if (distance > maximumDistance) continue;
+
+                const opacity =
+                    (1 - distance / maximumDistance) * 0.38;
+                const lineGradient = context.createLinearGradient(
+                    first.x,
+                    first.y,
+                    second.x,
+                    second.y
+                );
+
+                lineGradient.addColorStop(
+                    0,
+                    `rgba(${first.color}, ${opacity})`
+                );
+                lineGradient.addColorStop(
+                    1,
+                    `rgba(${second.color}, ${opacity})`
+                );
+
+                context.beginPath();
+                context.moveTo(first.x, first.y);
+                context.lineTo(second.x, second.y);
+                context.strokeStyle = lineGradient;
+                context.lineWidth = 0.9;
+                context.stroke();
+            }
+        }
+    }
+
+    function drawParticles() {
+        particles.forEach(function (particle) {
+            const pulseSize =
+                particle.radius + Math.sin(particle.pulse) * 0.7;
+
+            context.beginPath();
+            context.arc(
+                particle.x,
+                particle.y,
+                Math.max(0.8, pulseSize),
+                0,
+                Math.PI * 2
+            );
+            context.fillStyle = `rgba(${particle.color}, 0.95)`;
+            context.shadowBlur = 16;
+            context.shadowColor = `rgba(${particle.color}, 0.9)`;
+            context.fill();
+            context.shadowBlur = 0;
+        });
+    }
+
+    function drawWaves() {
+        waves.forEach(function (wave) {
+            if (!reducedMotion) {
+                wave.phase += wave.speed;
+            }
+
+            for (let lineIndex = 0;
+                lineIndex < 13;
+                lineIndex += 1) {
+                context.beginPath();
+
+                for (let x = -20; x <= width + 20; x += 8) {
+                    const spread = (lineIndex - 6) * 5;
+                    const y =
+                        wave.baseY +
+                        spread +
+                        Math.sin(
+                            x * wave.frequency +
+                            wave.phase +
+                            lineIndex * 0.10
+                        ) *
+                        (
+                            wave.amplitude +
+                            Math.sin(x * 0.002 + wave.phase) * 22
+                        );
+
+                    if (x === -20) {
+                        context.moveTo(x, y);
+                    } else {
+                        context.lineTo(x, y);
+                    }
+                }
+
+                const centerDistance = Math.abs(lineIndex - 6);
+                const opacity = Math.max(
+                    0.05,
+                    0.28 - centerDistance * 0.025
+                );
+
+                context.strokeStyle =
+                    `rgba(${wave.color}, ${opacity})`;
+                context.lineWidth = lineIndex === 6 ? 1.6 : 0.75;
+                context.shadowBlur = lineIndex === 6 ? 12 : 4;
+                context.shadowColor = `rgba(${wave.color}, 0.7)`;
+                context.stroke();
+                context.shadowBlur = 0;
+            }
+        });
+    }
+
+    function animate() {
+        context.clearRect(0, 0, width, height);
+        drawBackgroundGlow();
+        updateParticles();
+        drawNetworkLines();
+        drawWaves();
+        drawParticles();
+        animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function startAnimation() {
+        if (animationFrame !== null) {
+            window.cancelAnimationFrame(animationFrame);
+        }
+        animate();
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            if (animationFrame !== null) {
+                window.cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+        } else {
+            startAnimation();
+        }
+    });
+
+    resizeCanvas();
+    startAnimation();
+});
+</script>
+{% endblock %}

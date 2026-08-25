@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Code Generator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #111827;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font-family: inherit;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: #172033;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            line-height: 1.3;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            margin-bottom: 9px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            background: #26324a;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: #34415d;
+        }
+
+        .nav-link.active {
+            background: #2563eb;
+        }
+
+        .sidebar-title {
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin: 25px 0 12px;
+        }
+
+        .code-history-item {
+            margin-bottom: 9px;
+        }
+
+        .code-history-link {
+            display: block;
+            padding: 10px;
+            background: #26324a;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .code-history-link:hover {
+            background: #34415d;
+        }
+
+        .code-title {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .code-meta {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #b7c0d1;
+        }
+
+        .empty-history {
+            color: #b7c0d1;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            min-width: 0;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 20px 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .page-content {
+            padding: 30px;
+        }
+
+        .content-grid {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .card-title {
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .card-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group input,
+        .form-group select {
+            height: 48px;
+        }
+
+        .form-group textarea {
+            min-height: 180px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .generate-button {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .generate-button:hover {
+            background: #1d4ed8;
+        }
+
+        .generate-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .form-errors {
+            margin-top: 7px;
+            color: #b91c1c;
+            font-size: 13px;
+        }
+
+        .form-errors ul {
+            margin-left: 18px;
+        }
+
+        /* =========================
+           FEATURES
+        ========================= */
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 14px 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-icon {
+            display: inline-block;
+            width: 30px;
+            font-size: 18px;
+        }
+
+        /* =========================
+           MESSAGES
+        ========================= */
+
+        .messages-container {
+            max-width: 1100px;
+            margin: 0 auto 20px;
+        }
+
+        .message-box {
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message-box.success {
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .message-box.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .message-box.warning {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .message-box.info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        /* =========================
+           OUTPUT
+        ========================= */
+
+        .output-card {
+            max-width: 1100px;
+            margin: 25px auto 0;
+            padding: 25px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .output-title {
+            font-size: 21px;
+            margin-bottom: 5px;
+        }
+
+        .output-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .copy-button {
+            min-height: 40px;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .copy-button:hover {
+            background: #1d4ed8;
+        }
+
+        .generated-output {
+            max-height: 650px;
+            padding: 20px;
+            overflow: auto;
+            background: #111827;
+            color: #f9fafb;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            tab-size: 4;
+        }
+
+        .generated-output code {
+            font-family: Consolas, Monaco, monospace;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* =========================
+           LOADING
+        ========================= */
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 9999;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-box {
+            width: 90%;
+            max-width: 370px;
+            padding: 28px;
+            border-radius: 14px;
+            background: white;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 18px;
+            border: 5px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-box h3 {
+            margin-bottom: 8px;
+        }
+
+        .loading-box p {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 220px;
+                min-width: 220px;
+            }
+
+            .main-content {
+                margin-left: 220px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .app-container {
+                display: block;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header,
+            .page-content {
+                padding: 18px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .output-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            💻 AI Code Generator
+        </div>
+
+        <a
+            href="{% url 'ai_code:code_home' %}"
+            class="nav-link active"
+        >
+            ✨ Generate Code
+        </a>
+
+        <a
+            href="{% url 'ai_assignment:assignment_home' %}"
+            class="nav-link"
+        >
+            🥉 AI Assignment Generator
+        </a>
+
+        <a
+            href="{% url 'ai_notes:notes_home' %}"
+            class="nav-link"
+        >
+            📚 AI Notes Generator
+        </a>
+
+        <a
+            href="{% url 'ai_quiz:quiz_home' %}"
+            class="nav-link"
+        >
+            🧠 AI Quiz Generator
+        </a>
+
+        <a
+            href="{% url 'ai_tutor:chat_home' %}"
+            class="nav-link"
+        >
+            🤖 AI Tutor
+        </a>
+
+        <div class="sidebar-title">
+            Recent Codes
+        </div>
+
+        {% for code in recent_codes %}
+
+            <div class="code-history-item">
+
+                <div class="code-history-link">
+
+                    <span class="code-title">
+                        {{ code.title }}
+                    </span>
+
+                    <span class="code-meta">
+                        {{ code.get_programming_language_display }}
+                        ·
+                        {{ code.get_mode_display }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-history">
+                Abhi koi code generate nahi hua.
+            </p>
+
+        {% endfor %}
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <h1>
+                AI Code Generator
+            </h1>
+
+            <p>
+                Apni coding requirement likhein. AI code generate,
+                explain, debug ya optimize karega.
+            </p>
+
+        </header>
+
+        <section class="page-content">
+
+            {% if messages %}
+
+                <div class="messages-container">
+
+                    {% for message in messages %}
+
+                        <div class="message-box {{ message.tags }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+            <div class="content-grid">
+
+                <div class="card">
+
+                    <h2 class="card-title">
+                        Generate New Code
+                    </h2>
+
+                    <p class="card-subtitle">
+                        Language aur mode select karke apni requirement
+                        detail mein likhein.
+                    </p>
+
+                    <form
+                        method="post"
+                        id="code-generator-form"
+                    >
+
+                        {% csrf_token %}
+
+                        <div class="form-group">
+
+                            <label for="{{ form.title.id_for_label }}">
+                                Task Title
+                            </label>
+
+                            {{ form.title }}
+
+                            {% if form.title.errors %}
+
+                                <div class="form-errors">
+                                    {{ form.title.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="{{ form.programming_language.id_for_label }}">
+                                    Programming Language
+                                </label>
+
+                                {{ form.programming_language }}
+
+                                {% if form.programming_language.errors %}
+
+                                    <div class="form-errors">
+                                        {{ form.programming_language.errors }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="{{ form.mode.id_for_label }}">
+                                    Mode
+                                </label>
+
+                                {{ form.mode }}
+
+                                {% if form.mode.errors %}
+
+                                    <div class="form-errors">
+                                        {{ form.mode.errors }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="{{ form.prompt.id_for_label }}">
+                                Code Requirement
+                            </label>
+
+                            {{ form.prompt }}
+
+                            {% if form.prompt.errors %}
+
+                                <div class="form-errors">
+                                    {{ form.prompt.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if form.non_field_errors %}
+
+                            <div class="form-errors">
+                                {{ form.non_field_errors }}
+                            </div>
+
+                        {% endif %}
+
+                        <button
+                            type="submit"
+                            class="generate-button"
+                            id="generate-button"
+                        >
+                            ✨ Generate Code
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="card">
+
+                    <h2 class="card-title">
+                        Code Features
+                    </h2>
+
+                    <p class="card-subtitle">
+                        AI Code Generator mein ye features available hain.
+                    </p>
+
+                    <ul class="feature-list">
+
+                        <li>
+                            <span class="feature-icon">💻</span>
+                            Multiple programming languages
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">✨</span>
+                            Generate complete code
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">🐞</span>
+                            Debug code and fix errors
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">📖</span>
+                            Explain code step-by-step
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">⚡</span>
+                            Optimize and improve code
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">🔄</span>
+                            Convert between languages
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+            {% if generated_output %}
+
+                <div class="output-card">
+
+                    <div class="output-header">
+
+                        <div>
+
+                            <h2 class="output-title">
+                                💻 Generated Output
+                            </h2>
+
+                            <p class="output-subtitle">
+                                AI Code Generator ka complete response
+                            </p>
+
+                        </div>
+
+                        <div class="output-actions">
+
+                            <button
+                                type="button"
+                                class="copy-button"
+                                id="copy-output-button"
+                            >
+                                📋 Copy Output
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <pre
+                        class="generated-output"
+                        id="generated-output"
+                    ><code>{{ generated_output }}</code></pre>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<div
+    class="loading-overlay"
+    id="loading-overlay"
+>
+
+    <div class="loading-box">
+
+        <div class="spinner"></div>
+
+        <h3>
+            Code generate ho raha hai
+        </h3>
+
+        <p>
+            AI aapki requirement analyze karke code prepare kar raha hai.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const codeForm =
+            document.getElementById("code-generator-form");
+
+        const generateButton =
+            document.getElementById("generate-button");
+
+        const loadingOverlay =
+            document.getElementById("loading-overlay");
+
+        const copyOutputButton =
+            document.getElementById("copy-output-button");
+
+        const generatedOutput =
+            document.getElementById("generated-output");
+
+
+        if (codeForm) {
+
+            codeForm.addEventListener(
+                "submit",
+                function () {
+
+                    generateButton.disabled = true;
+
+                    generateButton.textContent =
+                        "⏳ Generating...";
+
+                    loadingOverlay.classList.add("show");
+                }
+            );
+
+        }
+
+
+        if (
+            copyOutputButton &&
+            generatedOutput
+        ) {
+
+            copyOutputButton.addEventListener(
+                "click",
+                async function () {
+
+                    const outputText =
+                        generatedOutput.innerText.trim();
+
+                    const oldButtonText =
+                        copyOutputButton.textContent;
+
+                    try {
+
+                        if (
+                            navigator.clipboard &&
+                            window.isSecureContext
+                        ) {
+
+                            await navigator.clipboard.writeText(
+                                outputText
+                            );
+
+                        } else {
+
+                            const temporaryTextarea =
+                                document.createElement("textarea");
+
+                            temporaryTextarea.value =
+                                outputText;
+
+                            temporaryTextarea.style.position =
+                                "fixed";
+
+                            temporaryTextarea.style.opacity =
+                                "0";
+
+                            document.body.appendChild(
+                                temporaryTextarea
+                            );
+
+                            temporaryTextarea.focus();
+                            temporaryTextarea.select();
+
+                            document.execCommand("copy");
+
+                            temporaryTextarea.remove();
+
+                        }
+
+                        copyOutputButton.textContent =
+                            "✅ Copied";
+
+                    } catch (error) {
+
+                        console.error(
+                            "Copy Error:",
+                            error
+                        );
+
+                        copyOutputButton.textContent =
+                            "❌ Failed";
+
+                    } finally {
+
+                        setTimeout(
+                            function () {
+
+                                copyOutputButton.textContent =
+                                    oldButtonText;
+
+                            },
+                            1500
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        if (generatedOutput) {
+
+            window.setTimeout(
+                function () {
+
+                    generatedOutput.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+                },
+                250
+            );
+
+        }
+
+    }
+);
+</script>
+
+</body>
+</html>

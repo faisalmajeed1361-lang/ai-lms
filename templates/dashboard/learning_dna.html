@@ -1,0 +1,274 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+Learning DNA | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dna-page {
+        padding: 28px;
+        color: #ffffff;
+    }
+
+    .dna-header {
+        margin-bottom: 24px;
+    }
+
+    .dna-header h1 {
+        margin: 0 0 8px;
+        font-size: 34px;
+    }
+
+    .dna-header p {
+        margin: 0;
+        color: #8fb5ea;
+    }
+
+    .dna-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .dna-card,
+    .dna-panel {
+        padding: 22px;
+        border: 1px solid #294467;
+        border-radius: 16px;
+        background: #14253d;
+    }
+
+    .dna-card span {
+        display: block;
+        margin-bottom: 12px;
+        color: #8fb5ea;
+    }
+
+    .dna-card strong {
+        display: block;
+        color: #ffffff;
+        font-size: 30px;
+    }
+
+    .dna-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .dna-panel h2 {
+        margin: 0 0 18px;
+    }
+
+    .dna-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #294467;
+    }
+
+    .dna-detail:last-child {
+        border-bottom: 0;
+    }
+
+    .dna-detail span {
+        color: #8fb5ea;
+    }
+
+    .subject-item {
+        padding: 14px;
+        margin-top: 12px;
+        border: 1px solid #294467;
+        border-radius: 12px;
+        background: #102036;
+    }
+
+    .subject-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 10px;
+    }
+
+    .progress-track {
+        height: 9px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: #263d5d;
+    }
+
+    .progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(
+            90deg,
+            #7c3aed,
+            #22d3ee
+        );
+        transition: width 0.8s ease;
+    }
+
+    .empty-message {
+        padding: 35px 15px;
+        text-align: center;
+        color: #8fb5ea;
+    }
+
+    @media (max-width: 950px) {
+        .dna-summary {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .dna-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .dna-page {
+            padding: 18px;
+        }
+
+        .dna-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="dna-page">
+
+    <header class="dna-header">
+        <h1>Learning DNA</h1>
+        <p>
+            Your personalized learning behaviour and performance profile.
+        </p>
+    </header>
+
+    <section class="dna-summary">
+
+        <article class="dna-card">
+            <span>Learning Style</span>
+            <strong>{{ learning_style }}</strong>
+        </article>
+
+        <article class="dna-card">
+            <span>Quiz Accuracy</span>
+            <strong>{{ quiz_accuracy }}%</strong>
+        </article>
+
+        <article class="dna-card">
+            <span>Completed Quizzes</span>
+            <strong>{{ completed_quizzes }}</strong>
+        </article>
+
+        <article class="dna-card">
+            <span>Total Study Time</span>
+            <strong>{{ total_minutes }} min</strong>
+        </article>
+
+    </section>
+
+    <div class="dna-layout">
+
+        <section class="dna-panel">
+            <h2>Learning Profile</h2>
+
+            <div class="dna-detail">
+                <span>Student ID</span>
+                <strong>{{ profile.student_id }}</strong>
+            </div>
+
+            <div class="dna-detail">
+                <span>Learning Style</span>
+                <strong>{{ learning_style }}</strong>
+            </div>
+
+            <div class="dna-detail">
+                <span>Total Activities</span>
+                <strong>{{ total_activities }}</strong>
+            </div>
+
+            <div class="dna-detail">
+                <span>Strongest Subject</span>
+                <strong>
+                    {% if strongest_subject %}
+                        {{ strongest_subject.subject.name }}
+                    {% else %}
+                        Not available yet
+                    {% endif %}
+                </strong>
+            </div>
+        </section>
+
+        <section class="dna-panel">
+            <h2>Subject DNA</h2>
+
+            {% for item in subjects %}
+                <article class="subject-item">
+
+                    <div class="subject-heading">
+                        <strong>{{ item.subject.name }}</strong>
+                        <span>
+                            {{ item.progress_percentage|default:0 }}%
+                        </span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill"
+                            data-progress="{{ item.progress_percentage|default:0 }}"
+                        ></div>
+                    </div>
+
+                </article>
+            {% empty %}
+                <div class="empty-message">
+                    Abhi koi learning subject add nahi hua.
+                </div>
+            {% endfor %}
+        </section>
+
+    </div>
+
+</section>
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            document
+                .querySelectorAll(
+                    ".progress-fill[data-progress]"
+                )
+                .forEach(function (bar) {
+                    const value = Number(
+                        bar.dataset.progress
+                    );
+
+                    const safeValue = Math.min(
+                        100,
+                        Math.max(
+                            0,
+                            Number.isFinite(value)
+                                ? value
+                                : 0
+                        )
+                    );
+
+                    window.requestAnimationFrame(
+                        function () {
+                            bar.style.width =
+                                safeValue + "%";
+                        }
+                    );
+                });
+        }
+    );
+</script>
+{% endblock %}

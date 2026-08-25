@@ -1,0 +1,390 @@
+<!-- =========================================================
+     Continue Learning Module
+
+     Purpose:
+     Displays the student's recently opened courses and allows
+     learning to continue from the saved topic and progress.
+========================================================== -->
+
+<section class="dashboard-card continue-learning-card">
+
+    <!-- =====================================================
+         Continue Learning Header
+    ====================================================== -->
+    <div class="card-header">
+
+        <div>
+            <h2>Continue Learning</h2>
+
+            <p class="continue-learning-subtitle">
+                Resume your recent courses and topics
+            </p>
+        </div>
+
+        <a href="#">
+            View All
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         Continue Learning Course Grid
+    ====================================================== -->
+    <div class="continue-learning-grid">
+
+        <!-- =================================================
+             Course 1: Database Systems
+        ================================================== -->
+        <article class="continue-course-card">
+
+            <!-- Course thumbnail -->
+            <div class="continue-course-thumbnail course-thumbnail-blue">
+
+                <i class="bi bi-database-fill"></i>
+
+                <span class="continue-course-category">
+                    Database Systems
+                </span>
+
+            </div>
+
+
+            <!-- Course content -->
+            <div class="continue-course-content">
+
+                <div class="continue-course-heading">
+
+                    <div>
+                        <span class="continue-course-label">
+                            Current Topic
+                        </span>
+
+                        <h3>
+                            Database Normalization
+                        </h3>
+                    </div>
+
+                    <!-- Circular course progress -->
+                    <div
+                        class="continue-progress-ring"
+                        style="--course-progress: 72;"
+                        aria-label="72 percent complete"
+                    >
+                        <span>72%</span>
+                    </div>
+
+                </div>
+
+
+                <p class="continue-course-description">
+                    Continue learning 2NF, 3NF and dependency concepts.
+                </p>
+
+
+                <!-- Linear progress bar -->
+                <div class="continue-progress-track">
+
+                    <span
+                        class="continue-progress-fill continue-progress-purple"
+                        data-course-progress="72"
+                    ></span>
+
+                </div>
+
+
+                <!-- Course activity information -->
+                <div class="continue-course-meta">
+
+                    <span>
+                        <i class="bi bi-clock-history"></i>
+                        Last opened today
+                    </span>
+
+                    <span>
+                        <i class="bi bi-hourglass-split"></i>
+                        18 min remaining
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="continue-course-button"
+                    data-course="Database Systems"
+                    data-topic="Database Normalization"
+                >
+                    Continue
+
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </article>
+
+
+        <!-- =================================================
+             Course 2: Data Structures
+        ================================================== -->
+        <article class="continue-course-card">
+
+            <div class="continue-course-thumbnail course-thumbnail-purple">
+
+                <i class="bi bi-diagram-3-fill"></i>
+
+                <span class="continue-course-category">
+                    Data Structures
+                </span>
+
+            </div>
+
+
+            <div class="continue-course-content">
+
+                <div class="continue-course-heading">
+
+                    <div>
+                        <span class="continue-course-label">
+                            Current Topic
+                        </span>
+
+                        <h3>
+                            Linked Lists
+                        </h3>
+                    </div>
+
+                    <div
+                        class="continue-progress-ring"
+                        style="--course-progress: 60;"
+                        aria-label="60 percent complete"
+                    >
+                        <span>60%</span>
+                    </div>
+
+                </div>
+
+
+                <p class="continue-course-description">
+                    Resume singly linked list operations and traversal.
+                </p>
+
+
+                <div class="continue-progress-track">
+
+                    <span
+                        class="continue-progress-fill continue-progress-green"
+                        data-course-progress="60"
+                    ></span>
+
+                </div>
+
+
+                <div class="continue-course-meta">
+
+                    <span>
+                        <i class="bi bi-clock-history"></i>
+                        Last opened yesterday
+                    </span>
+
+                    <span>
+                        <i class="bi bi-hourglass-split"></i>
+                        24 min remaining
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="continue-course-button"
+                    data-course="Data Structures"
+                    data-topic="Linked Lists"
+                >
+                    Continue
+
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </article>
+
+
+        <!-- =================================================
+             Course 3: Operating Systems
+        ================================================== -->
+        <article class="continue-course-card">
+
+            <div class="continue-course-thumbnail course-thumbnail-orange">
+
+                <i class="bi bi-cpu-fill"></i>
+
+                <span class="continue-course-category">
+                    Operating Systems
+                </span>
+
+            </div>
+
+
+            <div class="continue-course-content">
+
+                <div class="continue-course-heading">
+
+                    <div>
+                        <span class="continue-course-label">
+                            Current Topic
+                        </span>
+
+                        <h3>
+                            Processes
+                        </h3>
+                    </div>
+
+                    <div
+                        class="continue-progress-ring"
+                        style="--course-progress: 30;"
+                        aria-label="30 percent complete"
+                    >
+                        <span>30%</span>
+                    </div>
+
+                </div>
+
+
+                <p class="continue-course-description">
+                    Continue process states, scheduling and context switching.
+                </p>
+
+
+                <div class="continue-progress-track">
+
+                    <span
+                        class="continue-progress-fill continue-progress-orange"
+                        data-course-progress="30"
+                    ></span>
+
+                </div>
+
+
+                <div class="continue-course-meta">
+
+                    <span>
+                        <i class="bi bi-clock-history"></i>
+                        Last opened 3 days ago
+                    </span>
+
+                    <span>
+                        <i class="bi bi-hourglass-split"></i>
+                        35 min remaining
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="continue-course-button"
+                    data-course="Operating Systems"
+                    data-topic="Processes"
+                >
+                    Continue
+
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </article>
+
+
+        <!-- =================================================
+             Course 4: Web Development
+        ================================================== -->
+        <article class="continue-course-card">
+
+            <div class="continue-course-thumbnail course-thumbnail-cyan">
+
+                <i class="bi bi-code-slash"></i>
+
+                <span class="continue-course-category">
+                    Web Development
+                </span>
+
+            </div>
+
+
+            <div class="continue-course-content">
+
+                <div class="continue-course-heading">
+
+                    <div>
+                        <span class="continue-course-label">
+                            Current Topic
+                        </span>
+
+                        <h3>
+                            Django Basics
+                        </h3>
+                    </div>
+
+                    <div
+                        class="continue-progress-ring"
+                        style="--course-progress: 70;"
+                        aria-label="70 percent complete"
+                    >
+                        <span>70%</span>
+                    </div>
+
+                </div>
+
+
+                <p class="continue-course-description">
+                    Resume Django views, URLs and template integration.
+                </p>
+
+
+                <div class="continue-progress-track">
+
+                    <span
+                        class="continue-progress-fill continue-progress-cyan"
+                        data-course-progress="70"
+                    ></span>
+
+                </div>
+
+
+                <div class="continue-course-meta">
+
+                    <span>
+                        <i class="bi bi-clock-history"></i>
+                        Last opened today
+                    </span>
+
+                    <span>
+                        <i class="bi bi-hourglass-split"></i>
+                        15 min remaining
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="continue-course-button"
+                    data-course="Web Development"
+                    data-topic="Django Basics"
+                >
+                    Continue
+
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>

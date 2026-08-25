@@ -1,0 +1,759 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Grade Quiz Attempt | AI LMS</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #0f172a;
+        }
+
+        .main {
+            margin-left: 300px;
+            padding: 35px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 18px;
+            padding: 10px 16px;
+            border-radius: 9px;
+            background: #e2e8f0;
+            color: #0f172a;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .back-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .page-header,
+        .answer-card {
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 16px;
+        }
+
+        .quiz-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 25px;
+            color: #64748b;
+        }
+
+        .quiz-meta span {
+            display: inline-block;
+        }
+
+        .answer-card {
+            margin-bottom: 20px;
+        }
+
+        .question-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .question-heading h3 {
+            margin: 0 0 15px;
+            line-height: 1.5;
+        }
+
+        .question-heading small {
+            color: #64748b;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #ede9fe;
+            color: #6d28d9;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .concept-text {
+            margin: 4px 0 15px;
+            color: #475569;
+        }
+
+        .content-box {
+            margin-top: 12px;
+            padding: 16px;
+            border: 1px solid #dbe4f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            line-height: 1.6;
+        }
+
+        .content-box h4 {
+            margin: 0 0 8px;
+        }
+
+        .content-box p {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .student-answer {
+            border-left: 5px solid #2563eb;
+        }
+
+        .model-answer {
+            border-left: 5px solid #16a34a;
+        }
+
+        .rubric-box {
+            border-left: 5px solid #f59e0b;
+        }
+
+        .ali-box {
+            border-left: 5px solid #8b5cf6;
+            background: #f5f3ff;
+        }
+
+        .file-link {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .file-link:hover {
+            background: #1d4ed8;
+        }
+
+        .objective-result {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .correct {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .grading-fields {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .field-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+
+        .marks-input,
+        .feedback-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #0f172a;
+            font: inherit;
+        }
+
+        .marks-input:focus,
+        .feedback-input:focus {
+            border-color: #7c3aed;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+        }
+
+        .feedback-input {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .field-help {
+            display: block;
+            margin-top: 7px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .submit-area {
+            position: sticky;
+            bottom: 15px;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 16px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(8px);
+        }
+
+        .submit-note {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .submit-btn {
+            padding: 14px 24px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(
+                135deg,
+                #7c3aed,
+                #4f46e5
+            );
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .submit-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .submit-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .message.success {
+            border: 1px solid #86efac;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.error {
+            border: 1px solid #fca5a5;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.warning {
+            border: 1px solid #fcd34d;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+        }
+
+        .empty-state p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        @media (max-width: 900px) {
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .grading-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .question-heading {
+                flex-direction: column;
+            }
+
+            .submit-area {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Teacher Sidebar -->
+    <div class="sidebar">
+
+        <div class="logo-section">
+
+            <img
+                src="{% static 'images/logo.png' %}"
+                alt="AI LMS Logo"
+            >
+
+            <div class="logo-text">
+                <h2>AI LMS</h2>
+                <p>Teacher Portal</p>
+            </div>
+
+        </div>
+
+        <a href="{% url 'teacher_dashboard' %}">
+            🏠 Teacher Dashboard
+        </a>
+
+        <a href="{% url 'teacher_my_courses' %}">
+            📚 My Courses
+        </a>
+
+        <a href="{% url 'teacher_quiz_list' %}">
+            🧠 Quiz Generator
+        </a>
+
+        <a
+            href="{% url 'pending_quiz_grading' %}"
+            class="active"
+        >
+            ✍️ Pending Grading
+        </a>
+
+        <a href="{% url 'logout' %}">
+            🚪 Logout
+        </a>
+
+    </div>
+
+
+    <!-- Main Page -->
+    <main class="main">
+
+        <a
+            href="{% url 'pending_quiz_grading' %}"
+            class="back-btn"
+        >
+            ← Back to Pending Grading
+        </a>
+
+
+        <!-- Django Messages -->
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- Quiz Attempt Header -->
+        <header class="page-header">
+
+            <h1>✍️ Grade Quiz Attempt</h1>
+
+            <div class="quiz-meta">
+
+                <span>
+                    <strong>Student:</strong>
+
+                    {% if attempt.student.get_full_name %}
+                        {{ attempt.student.get_full_name }}
+                    {% else %}
+                        {{ attempt.student.username }}
+                    {% endif %}
+                </span>
+
+                <span>
+                    <strong>Quiz:</strong>
+                    {{ attempt.quiz.title }}
+                </span>
+
+                <span>
+                    <strong>Course:</strong>
+                    {{ attempt.quiz.course.code }}
+                </span>
+
+                <span>
+                    <strong>Current Score:</strong>
+                    {{ attempt.score }}/{{ attempt.total_marks }}
+                </span>
+
+                <span>
+                    <strong>Submitted:</strong>
+                    {{ attempt.submitted_at|date:"d M Y, h:i A" }}
+                </span>
+
+            </div>
+
+        </header>
+
+
+        <!-- Grading Form -->
+        <form
+            method="post"
+            action="{% url 'grade_quiz_attempt' attempt.id %}"
+            id="grading-form"
+        >
+
+            {% csrf_token %}
+
+
+            {% for answer in answers %}
+
+                <article class="answer-card">
+
+                    <div class="question-heading">
+
+                        <h3>
+                            Q{{ forloop.counter }}.
+                            {{ answer.question.question }}
+
+                            <small>
+                                ({{ answer.question.marks }} marks)
+                            </small>
+                        </h3>
+
+                        <span class="type-badge">
+                            {{ answer.question.get_question_type_display }}
+                        </span>
+
+                    </div>
+
+
+                    {% if answer.question.concept %}
+
+                        <p class="concept-text">
+                            <strong>Learning Concept:</strong>
+                            {{ answer.question.concept.name }}
+                        </p>
+
+                    {% endif %}
+
+
+                    <!-- Objective Questions -->
+                    {% if answer.question.question_type == "mcq" or answer.question.question_type == "true_false" %}
+
+                        <div class="content-box student-answer">
+
+                            <h4>Student Selection</h4>
+
+                            <p>
+                                {{ answer.selected_answer|default:"No answer submitted" }}
+                            </p>
+
+                        </div>
+
+
+                        <div class="content-box model-answer">
+
+                            <h4>Correct Answer</h4>
+
+                            <p>
+                                {{ answer.question.correct_answer }}
+                            </p>
+
+                        </div>
+
+
+                        {% if answer.is_correct %}
+
+                            <span class="objective-result correct">
+                                ✅ Correct —
+                                {{ answer.marks_awarded }}/{{ answer.question.marks }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="objective-result incorrect">
+                                ❌ Incorrect —
+                                {{ answer.marks_awarded }}/{{ answer.question.marks }}
+                            </span>
+
+                        {% endif %}
+
+
+                    <!-- Manual Grading Questions -->
+                    {% else %}
+
+                        <div class="content-box student-answer">
+
+                            <h4>Student Answer</h4>
+
+
+                            {% if answer.question.question_type == "file_upload" %}
+
+                                {% if answer.uploaded_answer %}
+
+                                    <a
+                                        href="{{ answer.uploaded_answer.url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="file-link"
+                                    >
+                                        📎 Open Submitted File
+                                    </a>
+
+                                {% else %}
+
+                                    <p>No file was submitted.</p>
+
+                                {% endif %}
+
+
+                            {% else %}
+
+                                <p>
+                                    {{ answer.written_answer|default:"No answer submitted"|linebreaksbr }}
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if answer.question.model_answer %}
+
+                            <div class="content-box model-answer">
+
+                                <h4>Expected / Model Answer</h4>
+
+                                <p>
+                                    {{ answer.question.model_answer|linebreaksbr }}
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if answer.question.grading_rubric %}
+
+                            <div class="content-box rubric-box">
+
+                                <h4>Teacher Grading Rubric</h4>
+
+                                <p>
+                                    {{ answer.question.grading_rubric|linebreaksbr }}
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if answer.ali_feedback or answer.ali_suggested_marks %}
+
+                            <div class="content-box ali-box">
+
+                                <h4>🤖 ALI Grading Suggestion</h4>
+
+                                {% if answer.ali_suggested_marks %}
+
+                                    <p>
+                                        <strong>Suggested Marks:</strong>
+                                        {{ answer.ali_suggested_marks }}
+                                        /
+                                        {{ answer.question.marks }}
+                                    </p>
+
+                                {% endif %}
+
+
+                                {% if answer.ali_feedback %}
+
+                                    <p>
+                                        {{ answer.ali_feedback|linebreaksbr }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- Teacher Marks and Feedback -->
+                        <div class="grading-fields">
+
+                            <div class="field-group">
+
+                                <label for="marks_{{ answer.id }}">
+                                    Awarded Marks
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="marks_{{ answer.id }}"
+                                    name="marks_{{ answer.id }}"
+                                    class="marks-input"
+                                    value="{{ answer.marks_awarded|default:0 }}"
+                                    min="0"
+                                    max="{{ answer.question.marks }}"
+                                    step="1"
+                                    required
+                                >
+
+                                <small class="field-help">
+                                    Maximum marks:
+                                    {{ answer.question.marks }}
+                                </small>
+
+                            </div>
+
+
+                            <div class="field-group">
+
+                                <label for="feedback_{{ answer.id }}">
+                                    Teacher Feedback
+                                </label>
+
+                                <textarea
+                                    id="feedback_{{ answer.id }}"
+                                    name="feedback_{{ answer.id }}"
+                                    class="feedback-input"
+                                    placeholder="Write useful feedback for the student..."
+                                >{{ answer.teacher_feedback|default:"" }}</textarea>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+
+            {% empty %}
+
+                <article class="answer-card empty-state">
+
+                    <h3>No pending answers found</h3>
+
+                    <p>
+                        This quiz attempt has no answers waiting
+                        for manual grading.
+                    </p>
+
+                </article>
+
+            {% endfor %}
+
+
+            {% if answers %}
+
+                <div class="submit-area">
+
+                    <p class="submit-note">
+                        Check all awarded marks before completing
+                        the grading process.
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="submit-btn"
+                        id="submit-grading"
+                    >
+                        ✅ Save Marks & Complete Grading
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </form>
+
+    </main>
+
+
+    <script>
+
+        const gradingForm =
+            document.getElementById("grading-form");
+
+        const submitButton =
+            document.getElementById("submit-grading");
+
+
+        if (gradingForm && submitButton) {
+
+            gradingForm.addEventListener(
+                "submit",
+                function () {
+
+                    submitButton.disabled = true;
+
+                    submitButton.textContent =
+                        "Saving Grading...";
+
+                }
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>

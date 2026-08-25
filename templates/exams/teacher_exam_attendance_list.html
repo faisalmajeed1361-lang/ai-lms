@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Exam Attendance | AI LMS</title>
+        <style>
+            * {
+            box-sizing:border-box
+            }
+            body {
+            margin:0;
+            background:#f1f5fb;
+            color:#10234c;
+            font-family:Inter,Arial,sans-serif
+            }
+            .page {
+            max-width:1120px;
+            margin:auto;
+            padding:36px 22px
+            }
+            .top {
+            display:flex;
+            justify-content:space-between;
+            gap:18px;
+            align-items:start
+            }
+            .top h1 {
+            margin:0;
+            color:#0a2563
+            }
+            .top p {
+            color:#657592
+            }
+            .button {
+            display:inline-block;
+            padding:11px 15px;
+            border:0;
+            border-radius:8px;
+            background:#2857bd;
+            color:white;
+            font-weight:800;
+            text-decoration:none
+            }
+            .secondary {
+            background:white;
+            border:1px solid #c5d3e6;
+            color:#10234c
+            }
+            .card {
+            margin-top:22px;
+            overflow:hidden;
+            border:1px solid #d4dfed;
+            border-radius:12px;
+            background:white
+            }
+            table {
+            width:100%;
+            border-collapse:collapse
+            }
+            th,td {
+            padding:14px;
+            border-bottom:1px solid #dce5f0;
+            text-align:left;
+            font-size:13px
+            }
+            th {
+            background:#f3f7fc;
+            color:#405577;
+            font-size:10px;
+            text-transform:uppercase
+            }
+            .empty {
+            padding:34px;
+            text-align:center;
+            color:#657592
+            }
+            @media(max-width:700px) {
+            .top {
+            flex-direction:column
+            }
+            .card {
+            overflow:auto
+            }
+            }
+        </style>
+    </head>
+    <body>
+        <main class="page">
+            <header class="top">
+                <div>
+                    <h1>Exam Attendance</h1>
+                    <p>Apne assigned exam subjects ki present/absent attendance mark karein.</p>
+                </div>
+                <a class="button secondary" href="{% url 'teacher_dashboard' %}">Back to Teacher Dashboard</a>
+            </header>
+            <section class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th>Course</th>
+                            <th>Date Sheet</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for subject in subjects %}<tr>
+                    <td>{{ subject.exam.title }}<br>{{ subject.exam.academic_session }}</td>
+                    <td>
+                        <strong>{{ subject.course.code }}</strong>
+                        <br>{{ subject.course.title }}</td>
+                        <td>{{ subject.exam_date|date:"d M Y" }}<br>{{ subject.start_time|time:"h:i A" }} - {{ subject.end_time|time:"h:i A" }}</td>
+                        <td>
+                            <a class="button" href="{% url 'mark_exam_attendance' subject.id %}">Mark Attendance</a>
+                        </td>
+                    </tr>{% empty %}<tr>
+                    <td colspan="4" class="empty">Aap ke paas koi assigned exam subject nahi hai.</td>
+                </tr>{% endfor %}</tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

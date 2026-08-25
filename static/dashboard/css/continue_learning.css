@@ -1,0 +1,528 @@
+/* ============================================================
+   AI LMS - Continue Learning Module
+   Developed by: Faisal Majeed
+
+   Purpose:
+   Controls the course cards, progress indicators,
+   readable typography and responsive layout.
+============================================================ */
+
+/* ============================================================
+   Main Continue Learning Card
+============================================================ */
+
+.continue-learning-card {
+    width: 100%;
+    margin-top: 18px;
+    padding: 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(124, 58, 237, 0.09),
+            transparent 32%
+        ),
+        linear-gradient(
+            145deg,
+            #101d31,
+            #0d192b
+        );
+
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.18);
+}
+
+/* ============================================================
+   Continue Learning Header
+============================================================ */
+
+.continue-learning-card .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 18px;
+}
+
+.continue-learning-card .card-header h2 {
+    margin: 0 0 5px;
+
+    color: #f8fafc;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.continue-learning-subtitle {
+    margin: 0;
+
+    color: #8492a6;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.continue-learning-card .card-header > a {
+    flex-shrink: 0;
+
+    color: #a873ff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ============================================================
+   Course Cards Grid
+============================================================ */
+
+.continue-learning-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+
+    width: 100%;
+}
+
+/* ============================================================
+   Individual Course Card
+============================================================ */
+
+.continue-course-card {
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+    flex-direction: column;
+
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.035),
+            rgba(255, 255, 255, 0.012)
+        ),
+        #122036;
+
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.14);
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.continue-course-card:hover {
+    transform: translateY(-4px);
+
+    border-color: rgba(139, 92, 246, 0.42);
+
+    box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.22),
+        0 0 22px rgba(124, 58, 237, 0.08);
+}
+
+/* ============================================================
+   Course Thumbnail
+============================================================ */
+
+.continue-course-thumbnail {
+    position: relative;
+
+    display: flex;
+    width: 100%;
+    min-height: 95px;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    font-size: 34px;
+}
+
+.continue-course-thumbnail::before {
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            rgba(255, 255, 255, 0.18),
+            transparent 45%
+        );
+
+    content: "";
+}
+
+.continue-course-thumbnail::after {
+    position: absolute;
+    right: -25px;
+    bottom: -30px;
+
+    width: 90px;
+    height: 90px;
+
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.045);
+
+    content: "";
+}
+
+.continue-course-thumbnail > i {
+    position: relative;
+    z-index: 2;
+}
+
+/* Thumbnail themes */
+.course-thumbnail-blue {
+    background:
+        linear-gradient(
+            135deg,
+            #123b70,
+            #172554
+        );
+
+    color: #60a5fa;
+}
+
+.course-thumbnail-purple {
+    background:
+        linear-gradient(
+            135deg,
+            #492076,
+            #25164f
+        );
+
+    color: #c084fc;
+}
+
+.course-thumbnail-orange {
+    background:
+        linear-gradient(
+            135deg,
+            #7c3215,
+            #461a0b
+        );
+
+    color: #fb923c;
+}
+
+.course-thumbnail-cyan {
+    background:
+        linear-gradient(
+            135deg,
+            #15536a,
+            #0b3545
+        );
+
+    color: #67e8f9;
+}
+
+/* Course category displayed inside thumbnail */
+.continue-course-category {
+    position: absolute;
+    right: 11px;
+    bottom: 9px;
+    left: 11px;
+    z-index: 3;
+
+    overflow: hidden;
+
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 11px;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ============================================================
+   Course Content Area
+============================================================ */
+
+.continue-course-content {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+
+    padding: 14px;
+}
+
+.continue-course-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 10px;
+}
+
+.continue-course-heading > div:first-child {
+    min-width: 0;
+    flex: 1;
+}
+
+.continue-course-label {
+    display: block;
+    margin-bottom: 5px;
+
+    color: #7f8da2;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.continue-course-heading h3 {
+    margin: 0;
+
+    overflow: hidden;
+
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.continue-course-description {
+    min-height: 52px;
+    margin: 0 0 12px;
+
+    color: #a8b4c5;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ============================================================
+   Circular Progress Indicator
+============================================================ */
+
+.continue-progress-ring {
+    position: relative;
+
+    display: grid;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background:
+        conic-gradient(
+            #9f67ff calc(var(--course-progress) * 1%),
+            rgba(255, 255, 255, 0.09) 0
+        );
+
+    box-shadow:
+        0 0 16px rgba(124, 58, 237, 0.14);
+}
+
+.continue-progress-ring::before {
+    position: absolute;
+    inset: 5px;
+
+    border-radius: 50%;
+    background: #122036;
+
+    content: "";
+}
+
+.continue-progress-ring > span {
+    position: relative;
+    z-index: 2;
+
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ============================================================
+   Linear Progress Bar
+============================================================ */
+
+.continue-progress-track {
+    width: 100%;
+    height: 7px;
+
+    margin-bottom: 12px;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.075);
+}
+
+.continue-progress-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width 1.1s ease;
+}
+
+.continue-progress-purple {
+    background:
+        linear-gradient(
+            90deg,
+            #7c3aed,
+            #c084fc
+        );
+}
+
+.continue-progress-green {
+    background:
+        linear-gradient(
+            90deg,
+            #059669,
+            #34d399
+        );
+}
+
+.continue-progress-orange {
+    background:
+        linear-gradient(
+            90deg,
+            #ea580c,
+            #fb923c
+        );
+}
+
+.continue-progress-cyan {
+    background:
+        linear-gradient(
+            90deg,
+            #0891b2,
+            #67e8f9
+        );
+}
+
+/* ============================================================
+   Course Metadata
+============================================================ */
+
+.continue-course-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-bottom: 13px;
+}
+
+.continue-course-meta > span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #8997aa;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.continue-course-meta i {
+    flex-shrink: 0;
+    color: #a873ff;
+    font-size: 12px;
+}
+
+/* ============================================================
+   Continue Course Button
+============================================================ */
+
+.continue-course-button {
+    display: flex;
+    width: 100%;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: auto;
+    padding: 9px 12px;
+
+    border: 1px solid rgba(139, 92, 246, 0.26);
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.16),
+            rgba(79, 70, 229, 0.09)
+        );
+
+    color: #bd94ff;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        gap 0.25s ease,
+        color 0.25s ease,
+        background 0.25s ease,
+        transform 0.25s ease;
+}
+
+.continue-course-button:hover {
+    gap: 12px;
+    transform: translateY(-1px);
+
+    background:
+        linear-gradient(
+            135deg,
+            #7c3aed,
+            #4f46e5
+        );
+
+    color: #ffffff;
+}
+
+/* ============================================================
+   Tablet and Small Laptop Responsive Design
+============================================================ */
+
+@media (max-width: 1450px) {
+    .continue-learning-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ============================================================
+   Mobile Responsive Design
+============================================================ */
+
+@media (max-width: 720px) {
+    .continue-learning-card {
+        padding: 14px;
+    }
+
+    .continue-learning-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .continue-course-thumbnail {
+        min-height: 110px;
+    }
+
+    .continue-course-description {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 430px) {
+    .continue-learning-card .card-header {
+        flex-direction: column;
+    }
+
+    .continue-course-heading h3 {
+        white-space: normal;
+    }
+}

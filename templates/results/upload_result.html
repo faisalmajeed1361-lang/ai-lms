@@ -1,0 +1,184 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Result - AI LMS</title>
+    <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
+
+    <style>
+        .result-box {
+            background: white;
+            padding: 26px;
+            border-radius: 18px;
+            max-width: 760px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            margin-bottom: 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        .save-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo-section">
+        <img src="{% static 'images/logo.png' %}" alt="AI LMS Logo">
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">🏠 Teacher Dashboard</a>
+    <a href="{% url 'teacher_my_courses' %}">📚 My Courses</a>
+    <a href="{% url 'upload_notes' %}">📄 Upload Notes</a>
+    <a href="{% url 'create_assignment' %}">📂 Create Assignment</a>
+    <a href="{% url 'review_submissions' %}">📥 Submissions</a>
+    <a href="{% url 'take_attendance' %}">✅ Attendance</a>
+    <a href="#">🧠 Quiz Generator</a>
+    <a class="active" href="{% url 'upload_result' %}">📊 Results</a>
+    <a href="#">🤖 AI Tools</a>
+    <a href="{% url 'logout' %}">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>📊 Upload Student Result</h1>
+            <p>Select a course and upload marks for enrolled students.</p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="result-box">
+
+        <form method="GET">
+            <label><b>Select Course</b></label>
+
+            <select name="course_id" class="form-control" required>
+                <option value="">Select Course</option>
+
+                {% for course in teacher_courses %}
+                    <option
+                        value="{{ course.id }}"
+                        {% if selected_course and selected_course.id == course.id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ course.code }} - {{ course.title }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="save-btn">
+                Load Students
+            </button>
+        </form>
+
+        {% if selected_course %}
+            <hr style="margin: 28px 0;">
+
+            <h3>
+                {{ selected_course.code }} -
+                {{ selected_course.title }}
+            </h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="course_id"
+                    value="{{ selected_course.id }}"
+                >
+
+                <label><b>Select Student</b></label>
+
+                <select name="student_id" class="form-control" required>
+                    <option value="">Select Student</option>
+
+                    {% for student in students %}
+                        <option value="{{ student.id }}">
+                            {{ student.student_id }} -
+                            {{ student.user.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label><b>Total Marks</b></label>
+
+                <input
+                    type="number"
+                    name="total_marks"
+                    value="100"
+                    min="1"
+                    class="form-control"
+                    required
+                >
+
+                <label><b>Obtained Marks</b></label>
+
+                <input
+                    type="number"
+                    name="obtained_marks"
+                    min="0"
+                    step="0.01"
+                    class="form-control"
+                    required
+                >
+
+                <label style="display:block; margin-bottom:20px;">
+                    <input type="checkbox" name="published">
+                    Publish result for student
+                </label>
+
+                {% if students %}
+                    <button type="submit" class="save-btn">
+                        Save Result
+                    </button>
+                {% else %}
+                    <p>No students enrolled in this course.</p>
+                {% endif %}
+            </form>
+        {% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>

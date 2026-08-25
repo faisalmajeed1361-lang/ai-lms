@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Presentation - AI LMS</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        .review-card {
+            max-width: 850px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 26px;
+        }
+
+        .submission-info {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .submission-info p {
+            margin: 8px 0;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .error {
+            margin-top: 6px;
+            color: #dc2626;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .save-btn,
+        .back-btn,
+        .download-btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .save-btn {
+            border: none;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            background: #e2e8f0;
+            color: #172033;
+        }
+
+        .download-btn {
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">
+        🏠 Teacher Dashboard
+    </a>
+
+    <a
+        href="{% url 'presentation_submissions' presentation.id %}"
+    >
+        📥 Submissions
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>📝 Review Presentation</h1>
+
+            <p>
+                Give marks and remarks to the student.
+            </p>
+        </div>
+    </div>
+
+    <div class="review-card">
+
+        <div class="submission-info">
+
+            <h2>
+                {{ presentation.title }}
+            </h2>
+
+            <p>
+                <b>Student:</b>
+                {{ submission.student.username }}
+            </p>
+
+            <p>
+                <b>Course:</b>
+                {{ course.code }}
+                -
+                {{ course.title }}
+            </p>
+
+            <p>
+                <b>Submitted At:</b>
+                {{ submission.submitted_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <b>Status:</b>
+
+                {% if submission.is_late %}
+                    Late Submission
+                {% else %}
+                    On Time
+                {% endif %}
+            </p>
+
+            <a
+                href="{{ submission.file.url }}"
+                class="download-btn"
+                target="_blank"
+            >
+                Download Student File
+            </a>
+
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label>
+                    Marks
+                    (Maximum {{ presentation.total_marks }})
+                </label>
+
+                {{ form.marks }}
+
+                {% for error in form.marks.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Remarks / Feedback
+                </label>
+
+                {{ form.remarks }}
+
+                {% for error in form.remarks.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="button-row">
+
+                <button
+                    type="submit"
+                    class="save-btn"
+                >
+                    Save Marks & Remarks
+                </button>
+
+                <a
+                    href="{% url 'presentation_submissions' presentation.id %}"
+                    class="back-btn"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

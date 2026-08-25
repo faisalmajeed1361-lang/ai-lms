@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Backup & Restore | AI LMS</title>
+
+    <style>
+        :root {
+            --background: #eff5ff;
+            --panel: #ffffff;
+            --text: #09265d;
+            --muted: #64748b;
+            --border: #cddbf0;
+            --blue: #2d5ec8;
+            --green: #07875a;
+            --red: #c2293d;
+            --yellow: #9a6300;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            background: var(--background);
+            font-family:
+                Inter,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+        }
+
+        .page {
+            width: min(1160px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 42px 0 60px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 34px;
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 9px;
+            color: #ffffff;
+            background: var(--blue);
+            font: inherit;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.secondary {
+            border: 1px solid var(--border);
+            color: var(--text);
+            background: #ffffff;
+        }
+
+        .button.download {
+            background: var(--green);
+        }
+
+        .button.restore {
+            background: var(--red);
+        }
+
+        .card {
+            margin-bottom: 22px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: var(--panel);
+            box-shadow: 0 12px 30px rgba(21, 55, 112, 0.08);
+        }
+
+        .card h2 {
+            margin: 0 0 10px;
+            font-size: 21px;
+        }
+
+        .card p {
+            margin: 0 0 18px;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .notice {
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .notice.success {
+            color: #07613f;
+            background: #dcfce7;
+        }
+
+        .notice.warning {
+            color: #845300;
+            background: #fff4cf;
+        }
+
+        .warning-box {
+            margin-top: 18px;
+            padding: 15px;
+            border-left: 4px solid #d89a08;
+            border-radius: 8px;
+            color: var(--yellow);
+            background: #fff8df;
+            line-height: 1.6;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        th {
+            color: #36527f;
+            background: #f2f6fc;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .inline-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .empty {
+            padding: 28px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 650px) {
+            .page {
+                width: min(100% - 24px, 1160px);
+                padding-top: 25px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="topbar">
+            <div>
+                <h1>Database Backup & Restore</h1>
+
+                <p class="subtitle">
+                    AI LMS database ka secure admin-only backup system.
+                </p>
+            </div>
+
+            <a
+                href="{% url 'admin_dashboard' %}"
+                class="button secondary"
+            >
+                Back to Admin
+            </a>
+        </div>
+
+        {% for message in messages %}
+            <div
+                class="notice
+                {% if message.tags == 'warning' %}
+                    warning
+                {% else %}
+                    success
+                {% endif %}"
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="card">
+            <h2>Create New Backup</h2>
+
+            <p>
+                Is button se current AI LMS SQLite database ki copy
+                <strong>backups</strong> folder mein save hogi.
+                Isse pehle koi existing data delete nahi hoga.
+            </p>
+
+            <form
+                method="post"
+                action="{% url 'create_backup' %}"
+            >
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="button"
+                >
+                    Create Database Backup
+                </button>
+            </form>
+
+            <div class="warning-box">
+                Restore sirf emergency mein use karein. Restore ke baad
+                selected backup ke baad wala current database data replace
+                ho jayega. System automatically restore se pehle ek
+                safety backup bhi banata hai.
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Available Backups</h2>
+
+            <p>
+                Backup ko download karke USB, Google Drive ya kisi safe
+                location par rakh sakte hain.
+            </p>
+
+            <div class="table-wrap">
+                {% if backup_files %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Backup File</th>
+                                <th>Created</th>
+                                <th>Size</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for backup in backup_files %}
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            {{ backup.name }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {{ backup.stat.mtime }}
+                                    </td>
+
+                                    <td>
+                                        {{ backup.stat.st_size|filesizeformat }}
+                                    </td>
+
+                                    <td>
+                                        <div class="actions">
+                                            <a
+                                                href="{% url 'download_backup' backup.name %}"
+                                                class="button download"
+                                            >
+                                                Download
+                                            </a>
+
+                                            <form
+                                                method="post"
+                                                class="inline-form"
+                                                action="{% url 'restore_backup' backup.name %}"
+                                                onsubmit="return confirm('Is backup ko restore karna hai? Current database replace ho jayega.');"
+                                            >
+                                                {% csrf_token %}
+
+                                                <button
+                                                    type="submit"
+                                                    class="button restore"
+                                                >
+                                                    Restore
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty">
+                        Abhi koi database backup available nahi hai.
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

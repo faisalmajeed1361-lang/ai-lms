@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Tutor</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: #172033;
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .new-chat-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .session-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .session-link {
+            flex: 1;
+            display: block;
+            padding: 11px;
+            color: white;
+            text-decoration: none;
+            background: #26324a;
+            border-radius: 7px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .session-link:hover {
+            background: #34415d;
+        }
+
+        .session-link.active {
+            background: #2563eb;
+        }
+
+        .delete-form {
+            margin: 0;
+        }
+
+        .delete-form button {
+            border: none;
+            background: #dc2626;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .delete-form button:hover {
+            background: #b91c1c;
+        }
+
+        .empty-history {
+            color: #b7c0d1;
+            font-size: 14px;
+            padding: 10px 0;
+        }
+
+        /* =========================
+           CHAT SECTION
+        ========================= */
+
+        .chat-section {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: white;
+            padding: 18px 25px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .chat-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .chat-subtitle {
+            margin-top: 5px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* =========================
+           MESSAGES
+        ========================= */
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f4f7fb;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .message.user {
+            margin-left: auto;
+            background: #2563eb;
+            color: white;
+            border-bottom-right-radius: 4px;
+            white-space: pre-wrap;
+        }
+
+        .message.assistant {
+            margin-right: auto;
+            background: white;
+            color: #222;
+            border: 1px solid #ddd;
+            border-bottom-left-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .message.assistant p {
+            margin: 0 0 12px;
+        }
+
+        .message.assistant p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message.assistant h1,
+        .message.assistant h2,
+        .message.assistant h3,
+        .message.assistant h4 {
+            margin: 18px 0 10px;
+            color: #111827;
+            line-height: 1.3;
+        }
+
+        .message.assistant h1 {
+            font-size: 24px;
+        }
+
+        .message.assistant h2 {
+            font-size: 21px;
+        }
+
+        .message.assistant h3 {
+            font-size: 18px;
+        }
+
+        .message.assistant ul,
+        .message.assistant ol {
+            margin: 10px 0 14px 24px;
+        }
+
+        .message.assistant li {
+            margin-bottom: 6px;
+        }
+
+        .message.assistant blockquote {
+            margin: 14px 0;
+            padding: 12px 16px;
+            border-left: 4px solid #2563eb;
+            background: #eff6ff;
+            color: #334155;
+        }
+
+        .message.assistant pre {
+            margin: 14px 0;
+            padding: 16px;
+            background: #111827;
+            color: #f9fafb;
+            border-radius: 10px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .message.assistant pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message.assistant code {
+            background: #e5e7eb;
+            color: #be123c;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 14px;
+        }
+
+        .message.assistant table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            min-width: 500px;
+        }
+
+        .message.assistant th,
+        .message.assistant td {
+            border: 1px solid #d1d5db;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .message.assistant th {
+            background: #f3f4f6;
+            font-weight: 700;
+        }
+
+        .message.assistant a {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .message.assistant hr {
+            border: 0;
+            border-top: 1px solid #d1d5db;
+            margin: 18px 0;
+        }
+
+        .empty-chat {
+            text-align: center;
+            color: #777;
+            margin-top: 100px;
+        }
+
+        .empty-chat h2 {
+            color: #172033;
+            margin-bottom: 10px;
+        }
+
+        .typing-message {
+            display: none;
+            max-width: 300px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            border-bottom-left-radius: 4px;
+            background: white;
+            border: 1px solid #ddd;
+            color: #6b7280;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            animation: blink 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            0%,
+            80%,
+            100% {
+                opacity: 0.2;
+            }
+
+            40% {
+                opacity: 1;
+            }
+        }
+
+        /* =========================
+           ERROR
+        ========================= */
+
+        .error-message {
+            display: none;
+            margin: 12px 25px 0;
+            padding: 12px 15px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* =========================
+           INPUT
+        ========================= */
+
+        .input-area {
+            background: white;
+            border-top: 1px solid #ddd;
+            padding: 20px;
+        }
+
+        .input-form {
+            display: flex;
+            gap: 12px;
+            max-width: 1000px;
+            margin: auto;
+            align-items: flex-end;
+        }
+
+        .input-form textarea {
+            flex: 1;
+            resize: none;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 16px;
+            min-height: 55px;
+            max-height: 160px;
+            outline: none;
+            font-family: Arial, sans-serif;
+        }
+
+        .input-form textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .input-form textarea:disabled {
+            background: #f3f4f6;
+            cursor: not-allowed;
+        }
+
+        .input-form button {
+            width: 110px;
+            height: 55px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .input-form button:hover {
+            background: #1d4ed8;
+        }
+
+        .input-form button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .start-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .start-area a {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 9px;
+        }
+
+
+
+        /* =========================
+           MESSAGE ACTION BUTTONS
+        ========================= */
+
+        .assistant-message-wrapper {
+            max-width: 75%;
+            margin-right: auto;
+            margin-bottom: 18px;
+        }
+
+        .assistant-message-wrapper .message.assistant {
+            max-width: 100%;
+            margin-bottom: 6px;
+        }
+
+        .message-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-left: 4px;
+        }
+
+        .message-action-btn {
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .message-action-btn:hover {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .message-action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .regenerate-response-btn.loading {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        #send-button.stop-mode {
+            background: #dc2626;
+        }
+
+        #send-button.stop-mode:hover {
+            background: #b91c1c;
+        }
+
+        .copy-toast {
+            position: fixed;
+            right: 25px;
+            bottom: 90px;
+            background: #172033;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(15px);
+            transition: 0.25s;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .copy-toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+
+        /* CHAT EXPORT ACTIONS */
+        .chat-header-content { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+        .chat-heading-area { min-width:0; }
+        .chat-header-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+        .header-action-btn { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:8px 12px; border:1px solid #d1d5db; border-radius:8px; background:white; color:#374151; text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
+        .clear-chat-btn { background:#fff1f2; border-color:#fecaca; color:#b91c1c; }
+        .pdf-download-btn { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+        .txt-download-btn { background:#f0fdf4; border-color:#bbf7d0; color:#15803d; }
+        .clear-chat-modal { position:fixed; inset:0; z-index:10000; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.55); }
+        .clear-chat-modal.show { display:flex; }
+        .clear-chat-modal-content { width:100%; max-width:430px; padding:25px; background:white; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.25); text-align:center; }
+        .clear-chat-modal-icon { width:55px; height:55px; margin:0 auto 16px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#fee2e2; font-size:26px; }
+        .clear-chat-modal-content h3 { margin-bottom:9px; color:#111827; }
+        .clear-chat-modal-content p { color:#6b7280; line-height:1.5; }
+        .clear-chat-modal-actions { display:flex; justify-content:center; gap:10px; margin-top:22px; }
+        .modal-cancel-btn,.modal-confirm-btn { min-width:120px; padding:11px 16px; border:0; border-radius:8px; font-weight:600; cursor:pointer; }
+        .modal-cancel-btn { background:#e5e7eb; color:#374151; }
+        .modal-confirm-btn { background:#dc2626; color:white; }
+        @media (max-width:900px) { .chat-header-content { align-items:flex-start; flex-direction:column; } .chat-header-actions { width:100%; justify-content:flex-start; } }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 210px;
+                min-width: 210px;
+                padding: 14px;
+            }
+
+            .messages {
+                padding: 18px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .input-area {
+                padding: 12px;
+            }
+
+            .input-form button {
+                width: 80px;
+            }
+
+            .assistant-message-wrapper {
+                max-width: 90%;
+            }
+
+            .copy-toast {
+                right: 15px;
+                bottom: 85px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🤖 AI Tutor
+        </div>
+
+        <a
+            href="{% url 'ai_tutor:new_chat' %}"
+            class="new-chat-btn"
+        >
+            + New Chat
+        </a>
+
+        {% for session in chat_sessions %}
+
+            <div class="session-item">
+
+                <a
+                    href="{% url 'ai_tutor:chat_session' session.id %}"
+                    id="session-link-{{ session.id }}"
+                    class="session-link {% if active_session.id == session.id %}active{% endif %}"
+                >
+                    {{ session.title }}
+                </a>
+
+                <form
+                    method="post"
+                    action="{% url 'ai_tutor:delete_chat' session.id %}"
+                    class="delete-form"
+                    onsubmit="return confirm('Kya aap ye chat delete karna chahte hain?');"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        title="Delete Chat"
+                    >
+                        🗑
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-history">
+                No chat history yet.
+            </p>
+
+        {% endfor %}
+
+    </aside>
+
+    <main class="chat-section">
+
+        {% if active_session %}
+
+            <header class="chat-header">
+                <div class="chat-header-content">
+                    <div class="chat-heading-area">
+                        <div class="chat-title" id="session-title">{{ active_session.title }}</div>
+                        <div class="chat-subtitle">Apna question likhein. AI Tutor step-by-step jawab dega.</div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <button type="button" class="header-action-btn clear-chat-btn" id="clear-chat-button">🗑 Clear Chat</button>
+                        <a href="{% url 'ai_tutor:download_chat_pdf' active_session.id %}" class="header-action-btn pdf-download-btn" id="download-pdf-button">📄 PDF</a>
+                        <a href="{% url 'ai_tutor:export_chat_txt' active_session.id %}" class="header-action-btn txt-download-btn" id="export-txt-button">📝 TXT</a>
+                    </div>
+                </div>
+            </header>
+
+            <div
+                id="error-message"
+                class="error-message"
+            ></div>
+
+            <section
+                class="messages"
+                id="messages-container"
+            >
+
+                {% for item in chat_messages %}
+
+                    {% if item.role == "assistant" %}
+
+                        <div class="assistant-message-wrapper" data-message-id="{{ item.id }}">
+
+                            <div class="message assistant">
+                                {{ item.html|safe }}
+                            </div>
+
+                            <div class="message-actions">
+                                <button
+                                    type="button"
+                                    class="message-action-btn copy-response-btn"
+                                    title="Copy Response"
+                                >
+                                    📋 Copy
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="message-action-btn regenerate-response-btn"
+                                    title="Regenerate Response"
+                                >
+                                    🔄 Regenerate
+                                </button>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="message user">
+                            {{ item.message }}
+                        </div>
+
+                    {% endif %}
+
+                {% empty %}
+
+                    <div
+                        class="empty-chat"
+                        id="empty-chat"
+                    >
+                        <h2>
+                            How can I help you today?
+                        </h2>
+
+                        <p>
+                            Apna question neeche likhein.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+                <div
+                    class="typing-message"
+                    id="typing-message"
+                >
+                    AI Tutor jawab likh raha hai
+
+                    <span class="typing-dots">
+                        <span>.</span>
+                        <span>.</span>
+                        <span>.</span>
+                    </span>
+                </div>
+
+            </section>
+
+            <footer class="input-area">
+
+                <form
+                    id="chat-form"
+                    class="input-form"
+                    onsubmit="return false;"
+                >
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        id="session-id"
+                        value="{{ active_session.id }}"
+                    >
+
+                    <textarea
+                        id="message-input"
+                        placeholder="Ask anything..."
+                        required
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        id="send-button"
+                    >
+                        Send
+                    </button>
+
+                </form>
+
+            </footer>
+
+        {% else %}
+
+            <div class="start-area">
+
+                <a href="{% url 'ai_tutor:new_chat' %}">
+                    Start New Chat
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+{% if active_session %}
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const chatForm =
+            document.getElementById("chat-form");
+
+        const messageInput =
+            document.getElementById("message-input");
+
+        const sendButton =
+            document.getElementById("send-button");
+
+        const sessionIdInput =
+            document.getElementById("session-id");
+
+        const messagesContainer =
+            document.getElementById("messages-container");
+
+        const typingMessage =
+            document.getElementById("typing-message");
+
+        const sessionTitle =
+            document.getElementById("session-title");
+
+        const errorMessage =
+            document.getElementById("error-message");
+
+        const copyToast =
+            document.getElementById("copy-toast");
+
+        const sendMessageUrl =
+            "{% url 'ai_tutor:send_message' %}";
+
+        const regenerateUrlTemplate =
+            "{% url 'ai_tutor:regenerate_response' 0 %}";
+
+        const clearChatButton = document.getElementById("clear-chat-button");
+        const clearChatModal = document.getElementById("clear-chat-modal");
+        const cancelClearChatButton = document.getElementById("cancel-clear-chat");
+        const confirmClearChatButton = document.getElementById("confirm-clear-chat");
+        const clearChatUrl = "{% url 'ai_tutor:clear_chat' active_session.id %}";
+
+        let activeRequestController = null;
+
+
+        function getCsrfToken() {
+            const csrfInput =
+                document.querySelector(
+                    'input[name="csrfmiddlewaretoken"]'
+                );
+
+            return csrfInput
+                ? csrfInput.value
+                : "";
+        }
+
+
+        function scrollToBottom() {
+            messagesContainer.scrollTop =
+                messagesContainer.scrollHeight;
+        }
+
+
+        function removeEmptyChat() {
+            const emptyChat =
+                document.getElementById("empty-chat");
+
+            if (emptyChat) {
+                emptyChat.remove();
+            }
+        }
+
+
+        function addMessage(
+            role,
+            message,
+            html = null,
+            messageId = null
+        ) {
+            removeEmptyChat();
+
+            if (role === "assistant") {
+                const wrapper =
+                    document.createElement("div");
+
+                wrapper.classList.add(
+                    "assistant-message-wrapper"
+                );
+
+                if (messageId) {
+                    wrapper.dataset.messageId = messageId;
+                }
+
+                const messageDiv =
+                    document.createElement("div");
+
+                messageDiv.classList.add(
+                    "message",
+                    "assistant"
+                );
+
+                if (html) {
+                    messageDiv.innerHTML = html;
+                } else {
+                    messageDiv.textContent = message;
+                }
+
+                const actionsDiv =
+                    document.createElement("div");
+
+                actionsDiv.classList.add(
+                    "message-actions"
+                );
+
+                const copyButton =
+                    document.createElement("button");
+
+                copyButton.type = "button";
+                copyButton.classList.add(
+                    "message-action-btn",
+                    "copy-response-btn"
+                );
+                copyButton.title = "Copy Response";
+                copyButton.textContent = "📋 Copy";
+
+                const regenerateButton =
+                    document.createElement("button");
+
+                regenerateButton.type = "button";
+                regenerateButton.classList.add(
+                    "message-action-btn",
+                    "regenerate-response-btn"
+                );
+                regenerateButton.title = "Regenerate Response";
+                regenerateButton.textContent = "🔄 Regenerate";
+
+                actionsDiv.appendChild(copyButton);
+                actionsDiv.appendChild(regenerateButton);
+                wrapper.appendChild(messageDiv);
+                wrapper.appendChild(actionsDiv);
+
+                messagesContainer.insertBefore(
+                    wrapper,
+                    typingMessage
+                );
+            } else {
+                const messageDiv =
+                    document.createElement("div");
+
+                messageDiv.classList.add(
+                    "message",
+                    "user"
+                );
+
+                messageDiv.textContent = message;
+
+                messagesContainer.insertBefore(
+                    messageDiv,
+                    typingMessage
+                );
+            }
+
+            scrollToBottom();
+        }
+
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = "block";
+        }
+
+
+        function hideError() {
+            errorMessage.textContent = "";
+            errorMessage.style.display = "none";
+        }
+
+
+        function showCopyToast(message = "Response copied!") {
+            if (!copyToast) {
+                return;
+            }
+
+            copyToast.textContent = message;
+            copyToast.classList.add("show");
+
+            window.clearTimeout(window.copyToastTimeout);
+
+            window.copyToastTimeout = window.setTimeout(
+                function () {
+                    copyToast.classList.remove("show");
+                },
+                1800
+            );
+        }
+
+
+        async function copyResponse(button) {
+            const wrapper = button.closest(
+                ".assistant-message-wrapper"
+            );
+
+            if (!wrapper) {
+                return;
+            }
+
+            const assistantMessage = wrapper.querySelector(
+                ".message.assistant"
+            );
+
+            if (!assistantMessage) {
+                return;
+            }
+
+            const responseText =
+                assistantMessage.innerText.trim();
+
+            if (!responseText) {
+                showCopyToast(
+                    "Copy karne ke liye response nahi mila."
+                );
+                return;
+            }
+
+            const originalText = button.textContent;
+            button.disabled = true;
+
+            try {
+                if (
+                    navigator.clipboard &&
+                    window.isSecureContext
+                ) {
+                    await navigator.clipboard.writeText(
+                        responseText
+                    );
+                } else {
+                    const temporaryTextarea =
+                        document.createElement("textarea");
+
+                    temporaryTextarea.value = responseText;
+                    temporaryTextarea.style.position = "fixed";
+                    temporaryTextarea.style.opacity = "0";
+
+                    document.body.appendChild(
+                        temporaryTextarea
+                    );
+
+                    temporaryTextarea.focus();
+                    temporaryTextarea.select();
+                    document.execCommand("copy");
+                    temporaryTextarea.remove();
+                }
+
+                button.textContent = "✅ Copied";
+                showCopyToast(
+                    "Response clipboard mein copy ho gaya."
+                );
+            } catch (error) {
+                console.error("Copy Error:", error);
+                button.textContent = "❌ Failed";
+                showCopyToast(
+                    "Response copy nahi ho saka."
+                );
+            } finally {
+                window.setTimeout(
+                    function () {
+                        button.textContent = originalText;
+                        button.disabled = false;
+                    },
+                    1500
+                );
+            }
+        }
+
+
+        async function regenerateResponse(button) {
+            const wrapper = button.closest(
+                ".assistant-message-wrapper"
+            );
+
+            if (!wrapper) {
+                return;
+            }
+
+            const messageId = wrapper.dataset.messageId;
+            const assistantMessage = wrapper.querySelector(
+                ".message.assistant"
+            );
+
+            if (!messageId || !assistantMessage) {
+                showCopyToast("Message ID nahi mila.");
+                return;
+            }
+
+            if (activeRequestController) {
+                showCopyToast("Pehle current generation stop karo.");
+                return;
+            }
+
+            const originalButtonText = button.textContent;
+            const oldHtml = assistantMessage.innerHTML;
+
+            button.disabled = true;
+            button.classList.add("loading");
+            button.textContent = "⏳ Regenerating...";
+            assistantMessage.innerHTML = "<p>AI Tutor naya response generate kar raha hai...</p>";
+
+            activeRequestController = new AbortController();
+            sendButton.textContent = "⏹ Stop";
+            sendButton.classList.add("stop-mode");
+            messageInput.disabled = true;
+
+            try {
+                const regenerateUrl = regenerateUrlTemplate.replace(
+                    "/0/",
+                    `/${messageId}/`
+                );
+
+                const response = await fetch(regenerateUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": getCsrfToken(),
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    signal: activeRequestController.signal
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || data.success !== true) {
+                    throw new Error(
+                        data.error || "Response regenerate nahi ho saka."
+                    );
+                }
+
+                assistantMessage.innerHTML =
+                    data.assistant_message.html;
+
+                wrapper.dataset.messageId =
+                    data.assistant_message.id;
+
+                showCopyToast("Response regenerate ho gaya.");
+            } catch (error) {
+                if (error.name === "AbortError") {
+                    assistantMessage.innerHTML = oldHtml;
+                    showCopyToast("Generation stop kar di gayi.");
+                } else {
+                    assistantMessage.innerHTML = oldHtml;
+                    showError(error.message);
+                }
+            } finally {
+                activeRequestController = null;
+                button.disabled = false;
+                button.classList.remove("loading");
+                button.textContent = originalButtonText;
+                sendButton.textContent = "Send";
+                sendButton.classList.remove("stop-mode");
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+
+        messagesContainer.addEventListener(
+            "click",
+            function (event) {
+                const copyButton = event.target.closest(
+                    ".copy-response-btn"
+                );
+
+                if (copyButton) {
+                    copyResponse(copyButton);
+                    return;
+                }
+
+                const regenerateButton = event.target.closest(
+                    ".regenerate-response-btn"
+                );
+
+                if (regenerateButton) {
+                    regenerateResponse(regenerateButton);
+                }
+            }
+        );
+
+
+        function openClearChatModal() {
+            if (activeRequestController) { showCopyToast("Pehle current generation stop karo."); return; }
+            clearChatModal.classList.add("show");
+        }
+
+        function closeClearChatModal() {
+            clearChatModal.classList.remove("show");
+        }
+
+        async function clearCurrentChat() {
+            confirmClearChatButton.disabled = true;
+            confirmClearChatButton.textContent = "Clearing...";
+            try {
+                const response = await fetch(clearChatUrl, {
+                    method: "POST",
+                    headers: { "X-CSRFToken": getCsrfToken(), "X-Requested-With": "XMLHttpRequest" }
+                });
+                const data = await response.json();
+                if (!response.ok || data.success !== true) throw new Error(data.error || "Chat clear nahi ho saki.");
+                messagesContainer.querySelectorAll(".message.user, .assistant-message-wrapper").forEach(el => el.remove());
+                const emptyChat = document.createElement("div");
+                emptyChat.className = "empty-chat"; emptyChat.id = "empty-chat";
+                emptyChat.innerHTML = "<h2>How can I help you today?</h2><p>Apna question neeche likhein.</p>";
+                messagesContainer.insertBefore(emptyChat, typingMessage);
+                sessionTitle.textContent = data.session_title;
+                const sidebarLink = document.getElementById(`session-link-${data.session_id}`);
+                if (sidebarLink) sidebarLink.textContent = data.session_title;
+                closeClearChatModal();
+                showCopyToast("Chat successfully clear ho gayi.");
+            } catch (error) { showError(error.message); }
+            finally { confirmClearChatButton.disabled = false; confirmClearChatButton.textContent = "Yes, Clear Chat"; }
+        }
+
+        clearChatButton.addEventListener("click", openClearChatModal);
+        cancelClearChatButton.addEventListener("click", closeClearChatModal);
+        confirmClearChatButton.addEventListener("click", clearCurrentChat);
+        clearChatModal.addEventListener("click", function(event) { if (event.target === clearChatModal) closeClearChatModal(); });
+
+        messageInput.addEventListener(
+            "input",
+            function () {
+                this.style.height = "55px";
+
+                this.style.height =
+                    Math.min(
+                        this.scrollHeight,
+                        160
+                    ) + "px";
+            }
+        );
+
+
+        chatForm.addEventListener(
+            "submit",
+            async function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (activeRequestController) {
+                    activeRequestController.abort();
+                    return false;
+                }
+
+                const userMessage =
+                    messageInput.value.trim();
+
+                const sessionId =
+                    sessionIdInput.value;
+
+                if (!userMessage) {
+                    return false;
+                }
+
+                hideError();
+
+                addMessage(
+                    "user",
+                    userMessage
+                );
+
+                messageInput.value = "";
+                messageInput.style.height = "55px";
+                messageInput.disabled = true;
+
+                activeRequestController = new AbortController();
+                sendButton.disabled = false;
+                sendButton.textContent = "⏹ Stop";
+                sendButton.classList.add("stop-mode");
+
+                typingMessage.style.display = "block";
+
+                scrollToBottom();
+
+                try {
+                    const response = await fetch(
+                        sendMessageUrl,
+                        {
+                            method: "POST",
+                            signal: activeRequestController.signal,
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json",
+
+                                "X-CSRFToken":
+                                    getCsrfToken(),
+
+                                "X-Requested-With":
+                                    "XMLHttpRequest"
+                            },
+
+                            body: JSON.stringify({
+                                session_id: sessionId,
+                                message: userMessage
+                            })
+                        }
+                    );
+
+                    let data;
+
+                    try {
+                        data = await response.json();
+                    } catch (jsonError) {
+                        throw new Error(
+                            "Server se invalid response receive hua."
+                        );
+                    }
+
+                    if (
+                        !response.ok ||
+                        data.success !== true
+                    ) {
+                        throw new Error(
+                            data.error ||
+                            "AI Tutor response generate nahi kar saka."
+                        );
+                    }
+
+                    addMessage(
+                        "assistant",
+                        data.assistant_message.message,
+                        data.assistant_message.html,
+                        data.assistant_message.id
+                    );
+
+                    if (data.session_title) {
+
+                        if (sessionTitle) {
+                            sessionTitle.textContent =
+                                data.session_title;
+                        }
+
+                        const sidebarSessionLink =
+                            document.getElementById(
+                                `session-link-${data.session_id}`
+                            );
+
+                        if (sidebarSessionLink) {
+                            sidebarSessionLink.textContent =
+                                data.session_title;
+                        }
+                    }
+
+                    if (data.session_url) {
+                        window.history.replaceState(
+                            {},
+                            "",
+                            data.session_url
+                        );
+                    }
+
+                } catch (error) {
+                    if (error.name === "AbortError") {
+                        showCopyToast("Generation stop kar di gayi.");
+                    } else {
+                        console.error(
+                            "AI Tutor Error:",
+                            error
+                        );
+
+                        showError(
+                            error.message ||
+                            "Message send karte waqt error aaya."
+                        );
+                    }
+
+                } finally {
+                    typingMessage.style.display = "none";
+                    activeRequestController = null;
+
+                    messageInput.disabled = false;
+                    sendButton.disabled = false;
+                    sendButton.textContent = "Send";
+                    sendButton.classList.remove("stop-mode");
+
+                    messageInput.focus();
+
+                    scrollToBottom();
+                }
+
+                return false;
+            }
+        );
+
+
+        messageInput.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Enter" &&
+                    !event.shiftKey
+                ) {
+                    event.preventDefault();
+                    chatForm.requestSubmit();
+                }
+            }
+        );
+
+
+        scrollToBottom();
+        messageInput.focus();
+    }
+);
+</script>
+
+{% endif %}
+
+{% if active_session %}
+<div class="clear-chat-modal" id="clear-chat-modal">
+    <div class="clear-chat-modal-content">
+        <div class="clear-chat-modal-icon">🗑</div>
+        <h3>Clear this chat?</h3>
+        <p>Current chat ke tamam messages permanently delete ho jayenge. Chat session sidebar mein rahega.</p>
+        <div class="clear-chat-modal-actions">
+            <button type="button" class="modal-cancel-btn" id="cancel-clear-chat">Cancel</button>
+            <button type="button" class="modal-confirm-btn" id="confirm-clear-chat">Yes, Clear Chat</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div
+    id="copy-toast"
+    class="copy-toast"
+>
+    Response copied!
+</div>
+
+</body>
+</html>

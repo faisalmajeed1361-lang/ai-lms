@@ -1,0 +1,493 @@
+* {
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+}
+
+
+body {
+
+    font-family:
+        Arial,
+        sans-serif;
+
+    background:
+        #ffffff;
+
+    color:
+        #222;
+
+    transition:
+        0.3s;
+
+}
+
+
+body.dark {
+
+    background:
+        #171717;
+
+    color:
+        #ffffff;
+
+}
+
+
+.app {
+
+    display:
+        flex;
+
+    height:
+        100vh;
+
+}
+
+
+/* SIDEBAR */
+
+.sidebar {
+
+    width:
+        250px;
+
+    background:
+        #f5f5f5;
+
+    padding:
+        20px;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        10px;
+
+}
+
+
+.dark .sidebar {
+
+    background:
+        #202020;
+
+}
+
+
+.sidebar h2 {
+
+    margin-bottom:
+        20px;
+
+}
+
+
+.sidebar button {
+
+    border:
+        none;
+
+    padding:
+        12px;
+
+    border-radius:
+        8px;
+
+    cursor:
+        pointer;
+
+    background:
+        #dddddd;
+
+    font-size:
+        14px;
+
+}
+
+
+.sidebar button:hover {
+
+    background:
+        #cccccc;
+
+}
+
+
+.dark .sidebar button {
+
+    background:
+        #333333;
+
+    color:
+        white;
+
+}
+
+
+.sidebar hr {
+
+    border:
+        none;
+
+    border-top:
+        1px solid #ccc;
+
+    margin:
+        10px 0;
+
+}
+
+
+.sidebar-bottom {
+
+    margin-top:
+        auto;
+
+}
+
+
+/* MAIN */
+
+.main {
+
+    flex:
+        1;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    min-width:
+        0;
+
+}
+
+
+/* HEADER */
+
+.header {
+
+    height:
+        60px;
+
+    padding:
+        0 25px;
+
+    border-bottom:
+        1px solid #ddd;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+}
+
+
+.dark .header {
+
+    border-color:
+        #444;
+
+}
+
+
+.header button {
+
+    padding:
+        8px 15px;
+
+    border:
+        none;
+
+    border-radius:
+        7px;
+
+    cursor:
+        pointer;
+
+}
+
+
+/* CHAT */
+
+.chat-box {
+
+    flex:
+        1;
+
+    overflow-y:
+        auto;
+
+    padding:
+        30px;
+
+}
+
+
+.welcome {
+
+    text-align:
+        center;
+
+    margin-top:
+        100px;
+
+}
+
+
+/* MESSAGES */
+
+.message {
+
+    max-width:
+        850px;
+
+    margin:
+        20px auto;
+
+    padding:
+        15px 20px;
+
+    border-radius:
+        12px;
+
+    line-height:
+        1.6;
+
+}
+
+
+.user {
+
+    background:
+        #e9e9e9;
+
+}
+
+
+.dark .user {
+
+    background:
+        #303030;
+
+}
+
+
+.assistant {
+
+    background:
+        transparent;
+
+}
+
+
+/* CODE */
+
+pre {
+
+    position:
+        relative;
+
+    background:
+        #1e1e1e;
+
+    color:
+        white;
+
+    padding:
+        18px;
+
+    border-radius:
+        10px;
+
+    overflow-x:
+        auto;
+
+    margin:
+        15px 0;
+
+}
+
+
+code {
+
+    font-family:
+        Consolas,
+        monospace;
+
+}
+
+
+.copy-btn {
+
+    position:
+        absolute;
+
+    right:
+        10px;
+
+    top:
+        10px;
+
+    padding:
+        6px 10px;
+
+    cursor:
+        pointer;
+
+    border:
+        none;
+
+    border-radius:
+        5px;
+
+}
+
+
+/* INPUT */
+
+.input-area {
+
+    max-width:
+        850px;
+
+    width:
+        90%;
+
+    margin:
+        15px auto 25px;
+
+    display:
+        flex;
+
+    gap:
+        10px;
+
+}
+
+
+textarea {
+
+    flex:
+        1;
+
+    resize:
+        none;
+
+    padding:
+        15px;
+
+    border-radius:
+        12px;
+
+    border:
+        1px solid #ccc;
+
+    font-size:
+        16px;
+
+    outline:
+        none;
+
+}
+
+
+.dark textarea {
+
+    background:
+        #2b2b2b;
+
+    color:
+        white;
+
+    border-color:
+        #555;
+
+}
+
+
+#sendBtn,
+#voiceBtn {
+
+    width:
+        55px;
+
+    border:
+        none;
+
+    border-radius:
+        12px;
+
+    cursor:
+        pointer;
+
+    font-size:
+        20px;
+
+}
+
+
+#voiceBtn.recording {
+
+    background:
+        #ff4444;
+
+    color:
+        white;
+
+}
+
+
+/* MOBILE */
+
+@media (
+    max-width: 700px
+) {
+
+
+    .sidebar {
+
+        display:
+            none;
+
+    }
+
+
+    .chat-box {
+
+        padding:
+            15px;
+
+    }
+
+
+    .message {
+
+        margin:
+            15px 0;
+
+    }
+
+
+    .input-area {
+
+        width:
+            95%;
+
+    }
+
+
+}

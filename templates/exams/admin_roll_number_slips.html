@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Roll Number Slips | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5fb;
+            color: #10234c;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: auto;
+            padding: 38px 22px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .top h1 {
+            margin: 0;
+            color: #0b2362;
+            font-size: 31px;
+        }
+
+        .top p {
+            margin: 8px 0 0;
+            color: #657592;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #2857bd;
+            color: #ffffff;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.secondary {
+            border: 1px solid #bccae1;
+            background: #ffffff;
+            color: #10234c;
+        }
+
+        .button.success {
+            background: #078d58;
+        }
+
+        .message {
+            margin-top: 18px;
+            padding: 13px 15px;
+            border-radius: 8px;
+            background: #e8fff2;
+            color: #087447;
+            font-weight: 700;
+        }
+
+        .message.error {
+            background: #ffe7e9;
+            color: #ad2332;
+        }
+
+        .card {
+            margin-top: 24px;
+            padding: 24px;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        .card h2 {
+            margin: 0 0 18px;
+            color: #0b2362;
+            font-size: 20px;
+        }
+
+        .field {
+            max-width: 520px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: #405577;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .field select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #bdcce1;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #10234c;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 17px;
+        }
+
+        .selected-exam {
+            margin-top: 14px;
+            padding: 15px;
+            border-left: 4px solid #2857bd;
+            border-radius: 7px;
+            background: #eef4ff;
+        }
+
+        .selected-exam strong {
+            display: block;
+            color: #0b2362;
+            font-size: 16px;
+        }
+
+        .selected-exam span {
+            display: block;
+            margin-top: 5px;
+            color: #58709a;
+            font-size: 13px;
+        }
+
+        .table-card {
+            margin-top: 24px;
+            overflow: hidden;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        .table-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 19px 20px;
+            border-bottom: 1px solid #d5e0ee;
+        }
+
+        .table-heading h2 {
+            margin: 0;
+            color: #0b2362;
+            font-size: 19px;
+        }
+
+        .table-heading span {
+            color: #657592;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #d5e0ee;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f3f7fc;
+            color: #3f567b;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .student-id {
+            margin-top: 4px;
+            color: #657592;
+            font-size: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .badge.active {
+            background: #e1faed;
+            color: #087447;
+        }
+
+        .badge.inactive {
+            background: #ffe7e9;
+            color: #ad2332;
+        }
+
+        .empty {
+            padding: 28px;
+            color: #657592;
+            text-align: center;
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 22px 14px;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .table-card {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <header class="top">
+            <div>
+                <h1>Roll Number Slips</h1>
+
+                <p>
+                    Exam select karein aur enrolled students
+                    ki Roll Number Slips generate karein.
+                </p>
+            </div>
+
+            <a
+                class="button secondary"
+                href="{% url 'admin_dashboard' %}"
+            >
+                Back to Admin
+            </a>
+        </header>
+
+        {% for message in messages %}
+            <div
+                class="message {% if message.tags == 'error' %}error{% endif %}"
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="card">
+            <h2>Select Exam</h2>
+
+            <form method="get">
+                <div class="field">
+                    <label for="exam">
+                        Exam
+                    </label>
+
+                    <select
+                        id="exam"
+                        name="exam"
+                        required
+                    >
+                        <option value="">
+                            Select exam
+                        </option>
+
+                        {% for exam in exams %}
+                            <option
+                                value="{{ exam.id }}"
+                                {% if selected_exam_id == exam.id %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ exam.title }}
+                                —
+                                {{ exam.academic_session }}
+                                {% if exam.semester %}
+                                    —
+                                    Semester {{ exam.semester }}
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="actions">
+                    <button
+                        class="button"
+                        type="submit"
+                    >
+                        Open Exam
+                    </button>
+
+                    <a
+                        class="button secondary"
+                        href="{% url 'admin_roll_number_slips' %}"
+                    >
+                        Clear
+                    </a>
+                </div>
+            </form>
+
+            {% if selected_exam %}
+                <div class="selected-exam">
+                    <strong>
+                        {{ selected_exam.title }}
+                    </strong>
+
+                    <span>
+                        {{ selected_exam.institution.name }}
+                        ·
+                        {{ selected_exam.academic_session }}
+                        ·
+                        {{ selected_exam.start_date|date:"d M Y" }}
+                        to
+                        {{ selected_exam.end_date|date:"d M Y" }}
+                    </span>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="exam"
+                        value="{{ selected_exam.id }}"
+                    >
+
+                    <div class="actions">
+                        <button
+                            class="button success"
+                            type="submit"
+                        >
+                            Generate Roll Number Slips
+                        </button>
+                    </div>
+                </form>
+            {% endif %}
+        </section>
+
+        {% if selected_exam %}
+            <section class="table-card">
+                <div class="table-heading">
+                    <h2>Generated Roll Number Slips</h2>
+
+                    <span>
+                        {{ slips|length }} slip(s)
+                    </span>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Roll Number</th>
+                            <th>Seat Number</th>
+                            <th>Issued On</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for slip in slips %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {% firstof slip.student.user.get_full_name slip.student.user.username %}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ slip.student.student_id }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ slip.roll_number }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ slip.seat_number|default:"To be announced" }}
+                                </td>
+
+                                <td>
+                                    {{ slip.issued_at|date:"d M Y, h:i A" }}
+                                </td>
+
+                                <td>
+                                    {% if slip.is_active %}
+                                        <span class="badge active">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="badge inactive">
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td
+                                    colspan="6"
+                                    class="empty"
+                                >
+                                    Abhi is exam ki koi Roll Number Slip
+                                    generate nahi hui.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

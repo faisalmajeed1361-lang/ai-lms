@@ -1,0 +1,174 @@
+<!-- =========================================================
+     AI Learning Companion
+     Displays a personalized AI learning assistant.
+========================================================== -->
+
+<section class="dashboard-card learning-companion-card">
+
+    <!-- =====================================================
+         Companion Header
+    ====================================================== -->
+    <div class="learning-companion-header">
+
+        <h2>
+            AI Learning Companion
+        </h2>
+
+        <button
+            type="button"
+            class="companion-customize-button"
+            id="customizeCompanion"
+        >
+            <i class="bi bi-sliders"></i>
+            Customize
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         Main Robot and Personalized Message
+    ====================================================== -->
+    <div class="learning-companion-main">
+
+        <!-- AI Robot -->
+        <div class="learning-robot-area">
+
+            <div class="learning-robot-glow"></div>
+
+            <div class="learning-robot">
+
+                <!-- Robot antenna -->
+                <div class="learning-robot-antenna">
+                    <span></span>
+                </div>
+
+                <!-- Robot ears -->
+                <span class="learning-robot-ear robot-ear-left"></span>
+                <span class="learning-robot-ear robot-ear-right"></span>
+
+                <!-- Robot head -->
+                <div class="learning-robot-head">
+
+                    <div class="learning-robot-face">
+
+                        <span class="learning-robot-eye"></span>
+                        <span class="learning-robot-eye"></span>
+                        <span class="learning-robot-smile"></span>
+
+                    </div>
+
+                </div>
+
+                <!-- Robot arms -->
+                <span class="learning-robot-arm robot-arm-left"></span>
+                <span class="learning-robot-arm robot-arm-right"></span>
+
+                <!-- Robot body -->
+                <div class="learning-robot-body">
+
+                    <div class="learning-robot-chest">
+                        <span></span>
+                    </div>
+
+                </div>
+
+                <!-- Robot feet -->
+                <span class="learning-robot-foot robot-foot-left"></span>
+                <span class="learning-robot-foot robot-foot-right"></span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Personalized AI Message -->
+        <div class="learning-companion-message">
+
+            <h3>
+                Hi {{ student_name }}! 👋
+            </h3>
+
+            <p>
+                I've noticed you're struggling with
+                <strong>Normalization</strong>
+                and
+                <strong>Primary Key</strong>.
+            </p>
+
+            <p>
+                Shall we revise it together with examples?
+            </p>
+
+            <button
+                type="button"
+                class="companion-study-button"
+                id="startCompanionStudy"
+            >
+                Let's Study
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         Quick Learning Actions
+    ====================================================== -->
+    <div class="learning-companion-actions">
+
+        <button
+            type="button"
+            class="companion-action-card"
+            data-action="Explain Concept"
+        >
+            <span class="companion-action-icon">
+                <i class="bi bi-list-stars"></i>
+            </span>
+
+            <span>Explain Concept</span>
+        </button>
+
+
+        <button
+            type="button"
+            class="companion-action-card"
+            data-action="Give Example"
+        >
+            <span class="companion-action-icon">
+                <i class="bi bi-bag-heart"></i>
+            </span>
+
+            <span>Give Example</span>
+        </button>
+
+
+        <button
+            type="button"
+            class="companion-action-card"
+            data-action="Create Quiz"
+        >
+            <span class="companion-action-icon">
+                <i class="bi bi-bounding-box-circles"></i>
+            </span>
+
+            <span>Create Quiz</span>
+        </button>
+
+
+        <button
+            type="button"
+            class="companion-action-card"
+            data-action="Teach Me"
+        >
+            <span class="companion-action-icon">
+                <i class="bi bi-shield-check"></i>
+            </span>
+
+            <span>Teach Me</span>
+        </button>
+
+    </div>
+
+</section>

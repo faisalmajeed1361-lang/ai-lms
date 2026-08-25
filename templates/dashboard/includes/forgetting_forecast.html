@@ -1,0 +1,263 @@
+<!-- =========================================================
+     Forgetting Forecast Module
+
+     Purpose:
+     Predicts which concepts the student may forget soon.
+     Later this data will come from the ALI Memory Engine.
+========================================================== -->
+
+<section class="dashboard-card forgetting-forecast-card">
+
+    <!-- =====================================================
+         Card Header
+    ====================================================== -->
+    <div class="card-header">
+
+        <div>
+            <h2>Forgetting Forecast</h2>
+
+            <p class="forgetting-subtitle">
+                Concepts you may forget soon
+            </p>
+        </div>
+
+        <a href="#">
+            View All
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         Forecast List
+    ====================================================== -->
+    <div class="forgetting-list">
+
+        <!-- Forecast Item 1 -->
+        <article class="forgetting-item">
+
+            <div class="forgetting-item-header">
+
+                <span class="forgetting-icon forgetting-icon-red">
+                    <i class="bi bi-clock-history"></i>
+                </span>
+
+                <div class="forgetting-topic">
+
+                    <h3>Database Normalization</h3>
+
+                    <span class="forgetting-status forgetting-status-critical">
+                        Review Urgently
+                    </span>
+
+                </div>
+
+                <strong class="memory-score memory-score-red">
+                    43%
+                </strong>
+
+            </div>
+
+
+            <!-- Memory progress -->
+            <div class="memory-progress-track">
+
+                <span
+                    class="memory-progress-fill memory-progress-red"
+                    data-memory="43"
+                ></span>
+
+            </div>
+
+
+            <div class="forgetting-meta">
+
+                <span>
+                    <i class="bi bi-calendar-event"></i>
+                    Review within 2 days
+                </span>
+
+                <span>
+                    <i class="bi bi-arrow-repeat"></i>
+                    Last reviewed 8 days ago
+                </span>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="forgetting-review-button"
+                data-topic="Database Normalization"
+            >
+                Review Now
+
+                <i class="bi bi-arrow-right"></i>
+            </button>
+
+        </article>
+
+
+        <!-- Forecast Item 2 -->
+        <article class="forgetting-item">
+
+            <div class="forgetting-item-header">
+
+                <span class="forgetting-icon forgetting-icon-orange">
+                    <i class="bi bi-diagram-3-fill"></i>
+                </span>
+
+                <div class="forgetting-topic">
+
+                    <h3>SQL JOINs</h3>
+
+                    <span class="forgetting-status forgetting-status-warning">
+                        Review Soon
+                    </span>
+
+                </div>
+
+                <strong class="memory-score memory-score-orange">
+                    58%
+                </strong>
+
+            </div>
+
+
+            <div class="memory-progress-track">
+
+                <span
+                    class="memory-progress-fill memory-progress-orange"
+                    data-memory="58"
+                ></span>
+
+            </div>
+
+
+            <div class="forgetting-meta">
+
+                <span>
+                    <i class="bi bi-calendar-event"></i>
+                    Review within 4 days
+                </span>
+
+                <span>
+                    <i class="bi bi-arrow-repeat"></i>
+                    Last reviewed 5 days ago
+                </span>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="forgetting-review-button"
+                data-topic="SQL JOINs"
+            >
+                Review Now
+
+                <i class="bi bi-arrow-right"></i>
+            </button>
+
+        </article>
+
+
+        <!-- Forecast Item 3 -->
+        <article class="forgetting-item">
+
+            <div class="forgetting-item-header">
+
+                <span class="forgetting-icon forgetting-icon-yellow">
+                    <i class="bi bi-bezier2"></i>
+                </span>
+
+                <div class="forgetting-topic">
+
+                    <h3>ER Diagrams</h3>
+
+                    <span class="forgetting-status forgetting-status-medium">
+                        Stable for Now
+                    </span>
+
+                </div>
+
+                <strong class="memory-score memory-score-yellow">
+                    72%
+                </strong>
+
+            </div>
+
+
+            <div class="memory-progress-track">
+
+                <span
+                    class="memory-progress-fill memory-progress-yellow"
+                    data-memory="72"
+                ></span>
+
+            </div>
+
+
+            <div class="forgetting-meta">
+
+                <span>
+                    <i class="bi bi-calendar-event"></i>
+                    Review within 7 days
+                </span>
+
+                <span>
+                    <i class="bi bi-arrow-repeat"></i>
+                    Last reviewed 3 days ago
+                </span>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="forgetting-review-button"
+                data-topic="ER Diagrams"
+            >
+                Review Now
+
+                <i class="bi bi-arrow-right"></i>
+            </button>
+
+        </article>
+
+    </div>
+
+
+    <!-- =====================================================
+         ALI Recommendation
+    ====================================================== -->
+    <div class="forgetting-recommendation">
+
+        <span class="forgetting-recommendation-icon">
+            <i class="bi bi-stars"></i>
+        </span>
+
+        <div>
+            <span>ALI Memory Recommendation</span>
+
+            <p>
+                Review Database Normalization today for 10 minutes
+                to prevent a major memory drop.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- Main Review Button -->
+    <button
+        type="button"
+        class="forgetting-main-button"
+        id="reviewForgettingForecast"
+    >
+        Start Smart Revision
+
+        <i class="bi bi-arrow-right"></i>
+    </button>
+
+</section>

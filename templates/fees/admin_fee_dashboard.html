@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fee Reports | AI LMS</title>
+    <style>
+        * { box-sizing: border-box; }
+        :root { --navy:#092866; --blue:#2857bd; --page:#eff4fb; --ink:#10234c; --muted:#657592; --line:#d4dfed; --green:#087f5b; --gold:#b77900; --red:#b42335; }
+        body { margin:0; background:var(--page); color:var(--ink); font-family:Inter,"Segoe UI",Arial,sans-serif; }
+        .layout { min-height:100vh; display:grid; grid-template-columns:250px 1fr; }
+        .side { padding:30px 18px; background:linear-gradient(180deg,#071e54,#102e74); color:#fff; }
+        .brand { margin:0 0 34px; font-family:Georgia,serif; font-size:29px; }.brand small { display:block; margin-top:6px; color:#b9c8e9; font-family:Inter,sans-serif; font-size:12px; font-weight:500; }
+        .nav { display:block; margin:9px 0; padding:13px 14px; border-radius:8px; color:#eaf0ff; text-decoration:none; font-weight:700; }.nav.active,.nav:hover { background:#345cd3; }.nav.logout { margin-top:30px; color:#ffd6da; }
+        main { padding:38px; }.top { display:flex; justify-content:space-between; align-items:center; gap:18px; }.top h1 { margin:0; font-size:31px; }.top p { margin:7px 0 0; color:var(--muted); }
+        .button { display:inline-block; padding:12px 16px; border:0; border-radius:8px; background:var(--blue); color:#fff; font-weight:800; text-decoration:none; cursor:pointer; }.button.secondary { background:#fff; border:1px solid #b8c9e1; color:var(--ink); }
+        .filters { display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr auto auto; gap:12px; margin:28px 0 20px; padding:19px; border:1px solid var(--line); border-radius:12px; background:#fff; }.filters select,.filters input { width:100%; padding:11px; border:1px solid #c4d1e4; border-radius:7px; background:#fff; color:var(--ink); }
+        .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }.card { padding:19px; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 3px 12px rgba(19,49,99,.05); }.card span { display:block; color:var(--muted); font-size:12px; font-weight:800; }.card strong { display:block; margin-top:9px; font-size:25px; }.card.green strong{color:var(--green)}.card.gold strong{color:var(--gold)}.card.red strong{color:var(--red)}
+        .panel { margin-top:22px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#fff; }.panel-header { display:flex; justify-content:space-between; align-items:center; padding:18px 20px; border-bottom:1px solid var(--line); }.panel-header h2 { margin:0; font-size:18px; }.muted { color:var(--muted); font-size:12px; }
+        table { width:100%; border-collapse:collapse; } th,td { padding:14px 16px; border-bottom:1px solid var(--line); text-align:left; font-size:13px; } th { background:#f3f7fc; color:#37517b; font-size:11px; text-transform:uppercase; } td:last-child,th:last-child { text-align:right; }.badge { display:inline-block; padding:5px 10px; border-radius:99px; font-size:11px; font-weight:900; }.Paid { background:#dff8e9; color:#087447; }.Pending { background:#fff2c9; color:#8b5b00; }.Overdue { background:#ffe3e7; color:#ad2332; }
+        @media(max-width:1050px){.layout{grid-template-columns:1fr}.side{padding:16px}.brand{margin-bottom:14px}.nav{display:inline-block;margin:4px}.logout{margin-top:4px!important}.filters{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:640px){main{padding:20px}.top{align-items:flex-start;flex-direction:column}.filters,.cards{grid-template-columns:1fr}.panel{overflow-x:auto}.top h1{font-size:25px}}
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="side">
+            <h2 class="brand">AI LMS <small>Fee Administration</small></h2>
+            <a class="nav" href="{% url 'admin_fee_dashboard' %}">Fee Dashboard</a>
+            <a class="nav" href="{% url 'generate_fee_voucher' %}">Generate Voucher</a>
+            <a class="nav" href="{% url 'all_fee_vouchers' %}">All Vouchers</a>
+            <a class="nav" href="{% url 'fee_payment_history' %}">Payment Verification</a>
+            <a class="nav logout" href="{% url 'logout' %}">Logout</a>
+        </aside>
+        <main>
+            <div class="top">
+                <div><h1>Fee Reports</h1><p>Filter vouchers, review collection status and export results.</p></div>
+                <a class="button" href="{% url 'generate_fee_voucher' %}">Generate New Voucher</a>
+            </div>
+
+            <form class="filters" method="get">
+                <select name="student"><option value="">All students</option>{% for student in students %}<option value="{{ student.id }}" {% if selected_student == student.id|stringformat:"s" %}selected{% endif %}>{{ student.student_id }} — {% firstof student.user.get_full_name student.user.username %}</option>{% endfor %}</select>
+                <select name="semester"><option value="">All semesters</option>{% for semester in semesters %}<option value="{{ semester }}" {% if selected_semester == semester|stringformat:"s" %}selected{% endif %}>Semester {{ semester }}</option>{% endfor %}</select>
+                <select name="status"><option value="">All statuses</option><option value="Paid" {% if selected_status == "Paid" %}selected{% endif %}>Paid</option><option value="Pending" {% if selected_status == "Pending" %}selected{% endif %}>Pending</option><option value="Overdue" {% if selected_status == "Overdue" %}selected{% endif %}>Overdue</option></select>
+                <input type="date" name="date_from" value="{{ date_from }}" aria-label="From date">
+                <input type="date" name="date_to" value="{{ date_to }}" aria-label="To date">
+                <button class="button" type="submit">Apply Filters</button>
+                <a class="button secondary" href="{% url 'admin_fee_dashboard' %}">Clear</a>
+            </form>
+
+            <div class="cards">
+                <div class="card"><span>Total Vouchers</span><strong>{{ total_vouchers }}</strong></div>
+                <div class="card green"><span>Total Collected</span><strong>Rs. {{ total_collected|floatformat:2 }}</strong><span>{{ paid_vouchers }} paid vouchers</span></div>
+                <div class="card gold"><span>Pending Amount</span><strong>Rs. {{ pending_amount|floatformat:2 }}</strong><span>{{ pending_vouchers }} pending · {{ pending_payments }} proofs to review</span></div>
+                <div class="card red"><span>Overdue Amount</span><strong>Rs. {{ overdue_amount|floatformat:2 }}</strong><span>{{ overdue_vouchers }} overdue vouchers</span></div>
+            </div>
+
+            <section class="panel">
+                <div class="panel-header"><div><h2>Filtered Fee Report</h2><span class="muted">Showing up to 100 latest vouchers.</span></div><a class="button secondary" href="{% url 'export_fee_report_csv' %}{% if export_query %}?{{ export_query }}{% endif %}">Download CSV</a></div>
+                <table>
+                    <thead><tr><th>Voucher</th><th>Student</th><th>Semester / Session</th><th>Issue Date</th><th>Due Date</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>{% for voucher in report_vouchers %}<tr><td><strong>{{ voucher.voucher_no }}</strong></td><td>{% firstof voucher.student.user.get_full_name voucher.student.user.username %}<br><span class="muted">{{ voucher.student.student_id }}</span></td><td>Semester {{ voucher.semester }}<br><span class="muted">{{ voucher.academic_session }}</span></td><td>{{ voucher.issue_date|date:"d M Y" }}</td><td>{{ voucher.due_date|date:"d M Y" }}</td><td>Rs. {{ voucher.total_amount|floatformat:2 }}</td><td><span class="badge {{ voucher.status }}">{{ voucher.status }}</span></td></tr>{% empty %}<tr><td colspan="7">No vouchers found for these filters.</td></tr>{% endfor %}</tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

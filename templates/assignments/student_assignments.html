@@ -1,0 +1,313 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Assignments | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fb;
+            color: #0f172a;
+            font-family: Arial, sans-serif;
+        }
+
+        .page-container {
+            width: min(1400px, calc(100% - 40px));
+            margin: 35px auto;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 7px;
+            font-size: 34px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            padding: 13px 16px;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .assignment-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .assignment-card {
+            padding: 22px;
+            border: 1px solid #d7e0ec;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+        }
+
+        .assignment-number {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #ede9fe;
+            color: #6d28d9;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .assignment-card h2 {
+            margin: 0 0 10px;
+            font-size: 21px;
+        }
+
+        .course-name {
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .instructions {
+            min-height: 60px;
+            margin: 15px 0;
+            padding: 14px;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+            background: #f8fafc;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .assignment-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .meta-box {
+            padding: 11px;
+            border-radius: 9px;
+            background: #f1f5f9;
+        }
+
+        .meta-box small {
+            display: block;
+            margin-bottom: 4px;
+            color: #64748b;
+        }
+
+        .status {
+            display: inline-flex;
+            margin-bottom: 14px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .not-submitted {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .submitted {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .checked {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .action-button:hover {
+            background: #1d4ed8;
+        }
+
+        .empty-state {
+            padding: 55px 20px;
+            border: 1px dashed #94a3b8;
+            border-radius: 16px;
+            background: white;
+            color: #64748b;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .page-container {
+                width: calc(100% - 24px);
+            }
+
+            .assignment-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="page-container">
+
+    <header class="page-header">
+        <h1>📂 My Assignments</h1>
+
+        <p>
+            Apne assigned topics dekhein aur completed
+            assignment file upload karein.
+        </p>
+    </header>
+
+    {% for message in messages %}
+        <div class="message">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <section class="assignment-grid">
+
+        {% for item in assignment_data %}
+
+            <article class="assignment-card">
+
+                <span class="assignment-number">
+                    Assignment {{ item.assignment.assignment_number }}
+                </span>
+
+                <h2>
+                    {{ item.assignment.title }}
+                </h2>
+
+                <p class="course-name">
+                    {{ item.assignment.course.code }}
+                    —
+                    {{ item.assignment.course.title }}
+                </p>
+
+                <div class="instructions">
+                    <strong>Teacher Instructions</strong><br>
+                    {{ item.assignment.description|linebreaksbr }}
+                </div>
+
+                <div class="assignment-meta">
+
+                    <div class="meta-box">
+                        <small>Due Date</small>
+                        <strong>
+                            {{ item.assignment.due_date|date:"d M Y" }}
+                        </strong>
+                    </div>
+
+                    <div class="meta-box">
+                        <small>Total Marks</small>
+                        <strong>
+                            {{ item.assignment.total_marks }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                {% if item.submission %}
+
+                    {% if item.submission.checked %}
+                        <span class="status checked">
+                            Checked —
+                            {{ item.submission.marks|default:"0" }}/{{ item.assignment.total_marks }}
+                        </span>
+                    {% else %}
+                        <span class="status submitted">
+                            Submitted — Waiting for review
+                        </span>
+                    {% endif %}
+
+                {% else %}
+                    <span class="status not-submitted">
+                        Not Submitted Yet
+                    </span>
+                {% endif %}
+
+                {% if not item.submission or item.assignment.allow_resubmission %}
+
+                    <a
+                        class="action-button"
+                        href="{% url 'submit_assignment' item.assignment.id %}"
+                    >
+                        {% if item.submission %}
+                            📤 Re-Submit Assignment
+                        {% else %}
+                            📤 Upload Assignment
+                        {% endif %}
+                    </a>
+
+                {% elif item.submission.checked %}
+
+                    <a
+                        class="action-button"
+                        href="{% url 'submit_assignment' item.assignment.id %}"
+                    >
+                        View Result & Feedback
+                    </a>
+
+                {% else %}
+
+                    <a
+                        class="action-button"
+                        href="{% url 'submit_assignment' item.assignment.id %}"
+                    >
+                        View Submission
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <h2>No assignments available</h2>
+
+                <p>
+                    Is student ko jis course mein assignment
+                    di gayi hai, us course mein enroll hona zaroori hai.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

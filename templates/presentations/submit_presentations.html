@@ -1,0 +1,273 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Submit Presentation - AI LMS</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        .submission-card {
+            max-width: 850px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 26px;
+        }
+
+        .presentation-info {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .presentation-info p {
+            margin: 8px 0;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .help-text {
+            margin-top: 6px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .error {
+            margin-top: 6px;
+            color: #dc2626;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .submit-btn,
+        .back-btn,
+        .download-btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .submit-btn {
+            border: none;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            background: #e2e8f0;
+            color: #172033;
+        }
+
+        .download-btn {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .warning {
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Student Portal</p>
+        </div>
+    </div>
+
+    <a href="{% url 'student_dashboard' %}">
+        🏠 Dashboard
+    </a>
+
+    <a href="{% url 'student_presentations' %}">
+        📊 Presentations
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>📤 Submit Presentation</h1>
+            <p>
+                Upload your PDF, PPT or PPTX file.
+            </p>
+        </div>
+    </div>
+
+    <div class="submission-card">
+
+        <div class="presentation-info">
+
+            <h2>
+                {{ presentation.title }}
+            </h2>
+
+            <p>
+                <b>Course:</b>
+                {{ presentation.course.code }}
+                -
+                {{ presentation.course.title }}
+            </p>
+
+            <p>
+                <b>Total Marks:</b>
+                {{ presentation.total_marks }}
+            </p>
+
+            <p>
+                <b>Deadline:</b>
+                {{ presentation.effective_due_date|date:"d M Y, h:i A" }}
+            </p>
+
+            {% if presentation.description %}
+                <p>
+                    <b>Instructions:</b>
+                    {{ presentation.description }}
+                </p>
+            {% endif %}
+
+            <a
+                href="{{ presentation.attachment.url }}"
+                class="download-btn"
+                target="_blank"
+            >
+                Download Teacher File
+            </a>
+
+        </div>
+
+        {% if presentation.is_expired and not presentation.allow_late_submission %}
+            <div class="warning danger">
+                Deadline has passed and late submission is not allowed.
+            </div>
+        {% elif presentation.is_expired %}
+            <div class="warning">
+                Deadline has passed. Your submission will be marked late.
+            </div>
+        {% endif %}
+
+        {% if submission %}
+            <div class="warning">
+                You already submitted this presentation.
+                Uploading another file will update your submission.
+            </div>
+        {% endif %}
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+        >
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label>
+                    Presentation File
+                </label>
+
+                {{ form.file }}
+
+                <div class="help-text">
+                    PDF, PPT or PPTX only.
+                    Maximum file size is 3 MB.
+                </div>
+
+                {% for error in form.file.errors %}
+                    <div class="error">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            {% for error in form.non_field_errors %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endfor %}
+
+            <div class="button-row">
+
+                {% if not presentation.is_expired or presentation.allow_late_submission %}
+                    <button
+                        type="submit"
+                        class="submit-btn"
+                    >
+                        {% if submission %}
+                            Update Submission
+                        {% else %}
+                            Submit Presentation
+                        {% endif %}
+                    </button>
+                {% endif %}
+
+                <a
+                    href="{% url 'student_presentations' %}"
+                    class="back-btn"
+                >
+                    Back
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

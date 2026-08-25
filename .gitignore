@@ -1,0 +1,28 @@
+﻿# Secrets
+.env
+.env.*
+
+# Local database
+db.sqlite3
+db.sqlite3-*
+*.sqlite3-journal
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Generated files
+media/
+staticfiles/
+backups/
+
+# IDE files
+.vscode/
+.idea/
+
+# Library module not included
+library/

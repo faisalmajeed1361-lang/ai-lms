@@ -1,0 +1,205 @@
+<!-- =========================================================
+     Real Weak Concepts Module
+
+     Student ke graded quiz answers se real weak concepts
+     display karta hai.
+========================================================== -->
+
+<section class="dashboard-card weak-concepts-card">
+
+    <!-- Card Header -->
+    <div class="card-header">
+
+        <div>
+            <h2>Weak Concepts</h2>
+
+            <p class="weak-concepts-subtitle">
+                Real weaknesses detected from your quizzes
+            </p>
+        </div>
+
+        <a href="{% url 'student_quiz_list' %}">
+            View Quizzes
+        </a>
+
+    </div>
+
+
+    <!-- Weak Concepts List -->
+    <div class="weak-concepts-list">
+
+        {% for concept in weak_concepts %}
+
+            <article class="weak-concept-item">
+
+                <!-- Concept Heading -->
+                <div class="weak-concept-heading">
+
+                    <div class="weak-concept-name">
+
+                        <span
+                            class="
+                                weak-concept-icon
+                                {{ concept.icon_class }}
+                            "
+                        >
+                            <i class="bi bi-lightbulb-fill"></i>
+                        </span>
+
+                        <div>
+                            <h3>
+                                {{ concept.name }}
+                            </h3>
+
+                            <span
+                                class="
+                                    weak-status
+                                    {{ concept.status_class }}
+                                "
+                            >
+                                {{ concept.priority }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- Student concept accuracy -->
+                    <strong>
+                        {{ concept.accuracy }}%
+                    </strong>
+
+                </div>
+
+
+                <!-- Accuracy Progress Bar -->
+                <div class="weak-progress-track">
+
+                    <span
+                        class="
+                            weak-progress-fill
+                            {{ concept.progress_class }}
+                        "
+                        data-progress="{{ concept.accuracy }}"
+                    ></span>
+
+                </div>
+
+
+                <!-- Weakness Description -->
+                <p class="weak-concept-description">
+                    {{ concept.description }}
+                </p>
+
+
+                <!-- Course and mastery information -->
+                <p class="weak-concept-course">
+
+                    <span>
+                        <i class="bi bi-book"></i>
+                        {{ concept.course_code }}
+                    </span>
+
+                    <span>
+                        <i class="bi bi-lightbulb"></i>
+                        {{ concept.topic_title }}
+                    </span>
+
+                    <span>
+                        <i class="bi bi-bullseye"></i>
+                        Mastery target:
+                        {{ concept.mastery_threshold }}%
+                    </span>
+
+                </p>
+
+
+                <!-- Practice with ALI -->
+                <a
+                    class="weak-practice-button"
+                    href="{% url 'ai_companion:chat' %}?prompt={{ concept.prompt|urlencode }}"
+                >
+                    Practice with ALI
+
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <!-- Empty State -->
+            <div class="weak-concepts-empty">
+
+                <span class="weak-concepts-empty-icon">
+                    <i class="bi bi-check-circle-fill"></i>
+                </span>
+
+                <h3>
+                    No weak concepts detected yet
+                </h3>
+
+                <p>
+                    Complete quizzes whose questions are linked
+                    with learning concepts. ALI will analyze your
+                    performance and display weak areas here.
+                </p>
+
+                <a
+                    class="weak-practice-button"
+                    href="{% url 'student_quiz_list' %}"
+                >
+                    Open Quizzes
+
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- ALI Recommendation -->
+    {% if weak_concept_recommendation %}
+
+        <div class="weak-ali-recommendation">
+
+            <span class="weak-ali-icon">
+                <i class="bi bi-stars"></i>
+            </span>
+
+            <div>
+                <span>
+                    ALI Recommendation
+                </span>
+
+                <p>
+                    {{ weak_concept_recommendation }}
+                </p>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- Main Improvement Button -->
+    {% if weak_concepts %}
+
+        {% with first_concept=weak_concepts.0 %}
+
+            <a
+                class="weak-concepts-main-button"
+                href="{% url 'ai_companion:chat' %}?prompt={{ first_concept.prompt|urlencode }}"
+            >
+                Improve Weak Areas
+
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        {% endwith %}
+
+    {% endif %}
+
+</section>

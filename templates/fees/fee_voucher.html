@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>
+        {% if voucher %}
+            {{ voucher.voucher_no }} | AI LMS
+        {% else %}
+            Fee Voucher | AI LMS
+        {% endif %}
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 30px 15px;
+            background: #eaf0f8;
+            color: #061947;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .voucher-paper {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 26px;
+            border: 1px solid #b8c8df;
+            border-top: 5px solid #d9a51e;
+            border-radius: 5px;
+            background: #ffffff;
+            box-shadow: 0 18px 45px rgba(16, 38, 87, 0.14);
+        }
+
+        /* Voucher header */
+
+        .voucher-header {
+            position: relative;
+            padding: 24px;
+            border-radius: 4px;
+            overflow: hidden;
+            background:
+                linear-gradient(
+                    110deg,
+                    #071c52,
+                    #254c98
+                );
+            color: #ffffff;
+        }
+
+        .voucher-header::after {
+            position: absolute;
+            right: 20px;
+            bottom: 0;
+            width: 85px;
+            height: 4px;
+            background: #d9a51e;
+            content: "";
+        }
+
+        .voucher-header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .voucher-header p {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        .voucher-kind {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 11px;
+            padding: 5px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        /* Student information */
+
+        .information-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            margin: 20px 0;
+            border-top: 1px solid #cad6e7;
+            border-left: 1px solid #cad6e7;
+        }
+
+        .information-box {
+            min-height: 75px;
+            padding: 15px;
+            border-right: 1px solid #cad6e7;
+            border-bottom: 1px solid #cad6e7;
+        }
+
+        .information-box small {
+            display: block;
+            margin-bottom: 7px;
+            color: #17418e;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .information-value {
+            margin: 0;
+            color: #061947;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* Voucher status */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border: 1px solid #e7bd48;
+            border-radius: 20px;
+            background: #fff0c4;
+            color: #7c5500;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .status::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .status.Paid {
+            border-color: #5ed193;
+            background: #d8f8e5;
+            color: #08723a;
+        }
+
+        .status.Overdue {
+            border-color: #e47a7a;
+            background: #ffe1e1;
+            color: #a11d1d;
+        }
+
+        /* Fee table */
+
+        .fee-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
+        }
+
+        .fee-table th,
+        .fee-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #d7e0ec;
+            text-align: left;
+        }
+
+        .fee-table th {
+            background: #0d3279;
+            color: #ffffff;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .fee-table tbody tr:nth-child(even) {
+            background: #f3f6fb;
+        }
+
+        .fee-table .amount {
+            text-align: right;
+            font-weight: 700;
+        }
+
+        .fee-table .total-row {
+            border-top: 2px solid #0d3279;
+            background: #eaf0fb;
+            color: #061947;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .fee-table .deduction-row {
+            background: #fff1f2 !important;
+            color: #a11d1d;
+        }
+
+        .fee-table .deduction-row .amount {
+            color: #a11d1d;
+        }
+
+        .fee-adjustment {
+            display: inline-block;
+            margin-left: 7px;
+            padding: 3px 7px;
+            border-radius: 20px;
+            background: #ffe0e4;
+            color: #a11d1d;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        /* Bank information */
+
+        .bank-details {
+            margin-top: 18px;
+            padding: 18px;
+            border: 1px solid #d6e0ed;
+            border-left: 4px solid #d9a51e;
+            background: #f4f7fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .bank-details h2 {
+            margin: 0 0 14px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 20px;
+        }
+
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 11px 18px;
+        }
+
+        .bank-item {
+            color: #334155;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .bank-item strong {
+            color: #061947;
+        }
+
+        .bank-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Payment messages */
+
+        .payment-notice {
+            margin-top: 16px;
+            padding: 14px;
+            border: 1px solid #e8bc43;
+            border-radius: 7px;
+            background: #fff4cd;
+            color: #6f4d00;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .payment-notice strong {
+            color: #503700;
+        }
+
+        .payment-notice.rejected {
+            border-color: #db6767;
+            background: #ffe1e1;
+            color: #8b1d1d;
+        }
+
+        .payment-notice.verified {
+            border-color: #5ed193;
+            background: #d8f8e5;
+            color: #08723a;
+        }
+
+        .card-fee-note {
+            margin-top: 16px;
+            padding: 14px;
+            border: 1px solid #90b6ed;
+            border-radius: 7px;
+            background: #eaf3ff;
+            color: #173d7a;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        /* Buttons */
+
+        .voucher-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #e4eaf3;
+            color: #071c52;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition:
+                transform 0.2s ease,
+                opacity 0.2s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            opacity: 0.92;
+        }
+
+        .button.primary {
+            background: #124093;
+            color: #ffffff;
+        }
+
+        .button.success {
+            background: #078750;
+            color: #ffffff;
+        }
+
+        /* Empty voucher state */
+
+        .empty-state {
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        .empty-state h1 {
+            margin: 0 0 12px;
+        }
+
+        .empty-state p {
+            margin-bottom: 22px;
+            color: #64748b;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 650px) {
+            body {
+                padding: 0;
+            }
+
+            .voucher-paper {
+                min-height: 100vh;
+                padding: 15px;
+                border: 0;
+                border-top: 5px solid #d9a51e;
+                box-shadow: none;
+            }
+
+            .voucher-header h1 {
+                font-size: 24px;
+            }
+
+            .information-grid,
+            .bank-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bank-item.full-width {
+                grid-column: auto;
+            }
+
+            .voucher-actions {
+                justify-content: stretch;
+            }
+
+            .voucher-actions .button {
+                flex: 1;
+            }
+        }
+
+        /* Print */
+
+        @media print {
+            body {
+                padding: 0;
+                background: #ffffff;
+            }
+
+            .voucher-paper {
+                max-width: none;
+                margin: 0;
+                border: 1px solid #b8c8df;
+                border-top: 5px solid #d9a51e;
+                box-shadow: none;
+            }
+
+            .voucher-actions,
+            .payment-notice {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="voucher-paper">
+
+    {% if voucher %}
+
+        <header class="voucher-header">
+            <h1>
+                {% if voucher.voucher_type == "student_card" %}
+                    Student Identity Card Fee Voucher
+                {% else %}
+                    AI LMS Fee Voucher
+                {% endif %}
+            </h1>
+
+            <p>
+                Voucher No:
+                <strong>{{ voucher.voucher_no }}</strong>
+            </p>
+
+            {% if voucher.voucher_type == "student_card" %}
+                <span class="voucher-kind">
+                    One-Time Student Card Fee · Rs. 500.00
+                </span>
+            {% else %}
+                <span class="voucher-kind">
+                    Semester Fee Voucher
+                </span>
+            {% endif %}
+        </header>
+
+        <section class="information-grid">
+
+            <div class="information-box">
+                <small>Student Name</small>
+
+                <p class="information-value">
+                    {% firstof student.user.get_full_name student.user.username %}
+                </p>
+            </div>
+
+            <div class="information-box">
+                <small>Student ID</small>
+
+                <p class="information-value">
+                    {{ student.student_id }}
+                </p>
+            </div>
+
+            <div class="information-box">
+                <small>
+                    {% if voucher.voucher_type == "student_card" %}
+                        Fee Type
+                    {% else %}
+                        Semester / Session
+                    {% endif %}
+                </small>
+
+                <p class="information-value">
+                    {% if voucher.voucher_type == "student_card" %}
+                        Student Identity Card Fee
+                    {% else %}
+                        Semester {{ voucher.semester }}
+                        —
+                        {{ voucher.academic_session }}
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="information-box">
+                <small>Status</small>
+
+                <p class="information-value">
+                    <span class="status {{ voucher.status }}">
+                        {{ voucher.status }}
+                    </span>
+                </p>
+            </div>
+
+            <div class="information-box">
+                <small>Issue Date</small>
+
+                <p class="information-value">
+                    {{ voucher.issue_date|date:"d M Y" }}
+                </p>
+            </div>
+
+            <div class="information-box">
+                <small>Due Date</small>
+
+                <p class="information-value">
+                    {{ voucher.due_date|date:"d M Y" }}
+                </p>
+            </div>
+
+        </section>
+
+        <table class="fee-table">
+            <thead>
+                <tr>
+                    <th>Fee Details</th>
+                    <th class="amount">Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in fee_rows %}
+                    <tr
+                        class="{% if row.is_deduction %}deduction-row{% endif %}"
+                    >
+                        <td>
+                            {{ row.title }}
+
+                            {% if row.is_deduction %}
+                                <span class="fee-adjustment">
+                                    Adjustment
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="amount">
+                            {% if row.is_deduction %}
+                                - Rs. {{ row.amount_display }}
+                            {% else %}
+                                Rs. {{ row.amount_display }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">
+                            Voucher fee details available nahi hain.
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                <tr class="total-row">
+                    <td>Total Payable</td>
+
+                    <td class="amount">
+                        Rs. {{ voucher.total_amount|floatformat:2 }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        {% if voucher.voucher_type == "student_card" %}
+            <section class="card-fee-note">
+                <strong>Student Card Fee Policy:</strong>
+                Yeh one-time fee hai. Is voucher par daily late fine nahi lagta.
+                Agar aaj payment complete na ho to aglay din naya current-date
+                voucher mil jayega. Payment verify hone ke baad student card
+                administration office se issue hoga.
+            </section>
+        {% endif %}
+
+        <section class="bank-details">
+            <h2>Bank Details</h2>
+
+            <div class="bank-grid">
+
+                <div class="bank-item">
+                    <strong>Bank:</strong>
+                    {{ voucher.bank_name }}
+                </div>
+
+                <div class="bank-item">
+                    <strong>Branch:</strong>
+                    {{ voucher.branch_name }}
+                </div>
+
+                <div class="bank-item full-width">
+                    <strong>Account Title:</strong>
+                    {{ voucher.account_title }}
+                </div>
+
+                <div class="bank-item">
+                    <strong>Account Number:</strong>
+                    {{ voucher.account_number }}
+                </div>
+
+                {% if voucher.iban %}
+                    <div class="bank-item">
+                        <strong>IBAN:</strong>
+                        {{ voucher.iban }}
+                    </div>
+                {% endif %}
+
+            </div>
+        </section>
+
+        {% if voucher.status == "Paid" %}
+
+            <div class="payment-notice verified">
+                <strong>Payment completed:</strong>
+                Is voucher ki payment verify ho chuki hai.
+                Aap apni official receipt download kar sakte hain.
+            </div>
+
+        {% elif latest_payment and latest_payment.status == "Pending" %}
+
+            <div class="payment-notice">
+                <strong>Payment submitted:</strong>
+
+                Transaction
+                {{ latest_payment.transaction_id }}
+                admin verification ke liye pending hai.
+            </div>
+
+        {% elif latest_payment and latest_payment.status == "Rejected" %}
+
+            <div class="payment-notice rejected">
+                <strong>Payment rejected:</strong>
+
+                {{ latest_payment.remarks|default:"Payment information ya proof dobara check karke submit karein." }}
+            </div>
+
+        {% endif %}
+
+        <div class="voucher-actions">
+
+            <a
+                href="{% url 'student_dashboard' %}"
+                class="button"
+            >
+                Back
+            </a>
+
+            <a
+                href="{% url 'download_fee_voucher' %}{% if voucher.voucher_type == 'student_card' %}?voucher_type=student_card{% endif %}"
+                class="button primary"
+            >
+                Download PDF
+            </a>
+
+            {% if voucher.status == "Paid" %}
+
+                <a
+                    href="{% url 'fee_receipt' voucher.id %}"
+                    class="button success"
+                >
+                    View Receipt
+                </a>
+
+            {% elif not latest_payment or latest_payment.status == "Rejected" %}
+
+                <a
+                    href="{% url 'pay_fee' %}{% if voucher.voucher_type == 'student_card' %}?voucher_type=student_card{% endif %}"
+                    class="button success"
+                >
+                    {% if voucher.voucher_type == "student_card" %}
+                        Pay Student Card Fee
+                    {% else %}
+                        Pay Now
+                    {% endif %}
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <section class="empty-state">
+            <h1>No Fee Voucher</h1>
+
+            <p>
+                Admin ne abhi aapka fee voucher generate
+                nahi kiya.
+            </p>
+
+            <a
+                href="{% url 'student_dashboard' %}"
+                class="button"
+            >
+                Back to Dashboard
+            </a>
+        </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

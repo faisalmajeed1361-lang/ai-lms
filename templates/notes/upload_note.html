@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Notes - AI LMS</title>
+    <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
+
+    <style>
+        .form-box {
+            background: white;
+            padding: 28px;
+            border-radius: 18px;
+            max-width: 650px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+
+        .form-box label {
+            display: block;
+            font-weight: bold;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dbe3f0;
+            border-radius: 12px;
+        }
+
+        .btn-submit {
+            margin-top: 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo-section">
+        <img src="{% static 'images/logo.png' %}" alt="AI LMS Logo">
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">🏠 Teacher Dashboard</a>
+    <a href="{% url 'teacher_my_courses' %}">📚 My Courses</a>
+    <a class="active" href="{% url 'upload_notes' %}">📄 Upload Notes</a>
+    <a href="#">📂 Create Assignment</a>
+    <a href="#">📥 Submissions</a>
+    <a href="#">✅ Attendance</a>
+    <a href="#">🧠 Quiz Generator</a>
+    <a href="#">📊 Results</a>
+    <a href="#">🤖 AI Tools</a>
+    <a href="{% url 'logout' %}">🚪 Logout</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div>
+            <h1>📄 Upload Course Notes</h1>
+            <p>Select your course and upload notes for students.</p>
+        </div>
+    </div>
+
+    <div class="form-box">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn-submit">
+                Upload Notes
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

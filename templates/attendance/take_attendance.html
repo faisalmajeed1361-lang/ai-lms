@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Take Attendance</title>
+    <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
+</head>
+<body>
+
+<div class="main">
+    <h1>✅ Take Attendance</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="background:#dcfce7; padding:15px; border-radius:10px; margin-bottom:15px; color:#166534;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="panel">
+        <form method="GET">
+            <label>Select Course</label>
+
+            <select name="course_id" required>
+                <option value="">Select Course</option>
+
+                {% for course in teacher_courses %}
+                    <option value="{{ course.id }}"
+                        {% if selected_course and selected_course.id == course.id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ course.code }} - {{ course.title }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Load Students</button>
+        </form>
+    </div>
+
+    {% if selected_course %}
+        <div class="panel">
+            <h2>Code: {{ selected_course.code }} - {{ selected_course.title }}</h2>
+            <p>Total Lectures: {{ selected_course.total_lectures }}</p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+
+                <label>Lecture Number</label>
+                <input
+                    type="number"
+                    name="lecture_number"
+                    min="1"
+                    max="{{ selected_course.total_lectures }}"
+                    required
+                >
+
+                {% for student in students %}
+                    <div style="margin-top:15px;">
+                        <b>{{ student.user.username }}</b>
+
+                        <br>
+
+                        <label>
+                            <input
+                                type="radio"
+                                name="status_{{ student.id }}"
+                                value="present"
+                                checked
+                            >
+                            Present
+                        </label>
+
+                        <br>
+
+                        <label>
+                            <input
+                                type="radio"
+                                name="status_{{ student.id }}"
+                                value="absent"
+                            >
+                            Absent
+                        </label>
+                    </div>
+                {% empty %}
+                    <p>No students enrolled in this course.</p>
+                {% endfor %}
+
+                {% if students %}
+                    <button type="submit" style="margin-top:20px;">
+                        Save Attendance
+                    </button>
+                {% endif %}
+            </form>
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

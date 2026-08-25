@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Course Notes</title>
+
+<link rel="stylesheet" href="/static/css/dashboard.css">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<h2>AI LMS</h2>
+
+<a href="{% url 'student_dashboard' %}">Dashboard</a>
+
+<a href="{% url 'my_courses' %}">My Courses</a>
+
+<a href="{% url 'logout' %}">Logout</a>
+
+</div>
+
+<div class="main">
+
+<h1>📚 Course Notes</h1>
+
+{% for note in notes %}
+
+<div class="card">
+
+<h3>{{ note.title }}</h3>
+
+<p>
+
+Uploaded By :
+
+{{ note.uploaded_by }}
+
+</p>
+
+<p>
+
+Uploaded :
+
+{{ note.uploaded_at }}
+
+</p>
+
+<a
+class="btn-primary"
+href="{{ note.file.url }}"
+download>
+
+⬇ Download PDF
+
+</a>
+
+</div>
+
+{% empty %}
+
+<h3>No Notes Available</h3>
+
+{% endfor %}
+
+</div>
+
+</body>
+
+</html>

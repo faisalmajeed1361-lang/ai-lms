@@ -1,0 +1,2017 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Teacher Dashboard | AI LMS</title>
+
+    <style>
+        :root {
+            --sidebar-width: 290px;
+            --navy-dark: #030b20;
+            --navy: #071536;
+            --navy-light: #10264d;
+            --card-bg: rgba(13, 31, 62, 0.82);
+            --card-border: rgba(112, 151, 230, 0.22);
+            --text-main: #f8fbff;
+            --text-soft: #a9bddc;
+            --purple: #8b5cf6;
+            --blue: #3b82f6;
+            --cyan: #06b6d4;
+            --green: #10b981;
+            --orange: #f59e0b;
+            --pink: #ec4899;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: var(--navy-dark);
+            color: var(--text-main);
+            font-family:
+                Inter,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* =====================================================
+           Animated 3D background
+        ====================================================== */
+
+        .teacher-background {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+
+            background:
+                radial-gradient(
+                    circle at 18% 20%,
+                    rgba(59, 130, 246, 0.18),
+                    transparent 29%
+                ),
+                radial-gradient(
+                    circle at 85% 15%,
+                    rgba(139, 92, 246, 0.2),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 65% 90%,
+                    rgba(6, 182, 212, 0.13),
+                    transparent 32%
+                ),
+                linear-gradient(
+                    135deg,
+                    #03091a,
+                    #061430 55%,
+                    #080d2a
+                );
+        }
+
+        .teacher-grid-background {
+            position: absolute;
+            inset: 0;
+
+            opacity: 0.2;
+
+            background-image:
+                linear-gradient(
+                    rgba(91, 133, 208, 0.12) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(91, 133, 208, 0.12) 1px,
+                    transparent 1px
+                );
+
+            background-size: 55px 55px;
+            transform: perspective(700px) rotateX(60deg) scale(1.8);
+            transform-origin: center bottom;
+
+            animation: moveTeacherGrid 18s linear infinite;
+        }
+
+        @keyframes moveTeacherGrid {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 0 110px;
+            }
+        }
+
+        .teacher-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(8px);
+            opacity: 0.65;
+        }
+
+        .teacher-orb-one {
+            top: 8%;
+            left: 25%;
+            width: 180px;
+            height: 180px;
+            background: rgba(59, 130, 246, 0.22);
+
+            animation: orbitOne 12s ease-in-out infinite alternate;
+        }
+
+        .teacher-orb-two {
+            top: 45%;
+            right: 8%;
+            width: 240px;
+            height: 240px;
+            background: rgba(139, 92, 246, 0.2);
+
+            animation: orbitTwo 15s ease-in-out infinite alternate;
+        }
+
+        .teacher-orb-three {
+            bottom: 4%;
+            left: 45%;
+            width: 180px;
+            height: 180px;
+            background: rgba(6, 182, 212, 0.15);
+
+            animation: orbitThree 13s ease-in-out infinite alternate;
+        }
+
+        @keyframes orbitOne {
+            to {
+                transform: translate(150px, 80px) scale(1.2);
+            }
+        }
+
+        @keyframes orbitTwo {
+            to {
+                transform: translate(-160px, -100px) scale(0.8);
+            }
+        }
+
+        @keyframes orbitThree {
+            to {
+                transform: translate(100px, -110px) scale(1.15);
+            }
+        }
+
+        .teacher-network {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.48;
+        }
+
+        .network-line-one {
+            fill: none;
+            stroke: url(#teacherWaveGradientOne);
+            stroke-width: 2;
+            stroke-dasharray: 10 18;
+
+            animation: moveNetworkLine 12s linear infinite;
+        }
+
+        .network-line-two {
+            fill: none;
+            stroke: url(#teacherWaveGradientTwo);
+            stroke-width: 1.5;
+            stroke-dasharray: 7 15;
+
+            animation: moveNetworkLine 9s linear infinite reverse;
+        }
+
+        @keyframes moveNetworkLine {
+            to {
+                stroke-dashoffset: -280;
+            }
+        }
+
+        .teacher-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+
+            background: var(--particle-color, #60a5fa);
+
+            box-shadow:
+                0 0 8px var(--particle-color, #60a5fa),
+                0 0 20px var(--particle-color, #60a5fa);
+
+            animation:
+                particleFloat var(--particle-speed, 10s)
+                ease-in-out infinite alternate;
+        }
+
+        .teacher-particle:nth-of-type(1) {
+            left: 18%;
+            top: 12%;
+            --particle-color: #60a5fa;
+            --particle-speed: 9s;
+        }
+
+        .teacher-particle:nth-of-type(2) {
+            left: 35%;
+            top: 28%;
+            --particle-color: #c084fc;
+            --particle-speed: 12s;
+        }
+
+        .teacher-particle:nth-of-type(3) {
+            left: 52%;
+            top: 10%;
+            --particle-color: #22d3ee;
+            --particle-speed: 8s;
+        }
+
+        .teacher-particle:nth-of-type(4) {
+            left: 72%;
+            top: 35%;
+            --particle-color: #f472b6;
+            --particle-speed: 13s;
+        }
+
+        .teacher-particle:nth-of-type(5) {
+            left: 88%;
+            top: 16%;
+            --particle-color: #34d399;
+            --particle-speed: 10s;
+        }
+
+        .teacher-particle:nth-of-type(6) {
+            left: 25%;
+            top: 74%;
+            --particle-color: #fbbf24;
+            --particle-speed: 11s;
+        }
+
+        .teacher-particle:nth-of-type(7) {
+            left: 60%;
+            top: 68%;
+            --particle-color: #818cf8;
+            --particle-speed: 9s;
+        }
+
+        .teacher-particle:nth-of-type(8) {
+            left: 82%;
+            top: 82%;
+            --particle-color: #22d3ee;
+            --particle-speed: 12s;
+        }
+
+        @keyframes particleFloat {
+            from {
+                transform: translate3d(0, 0, 0) scale(0.8);
+            }
+
+            to {
+                transform: translate3d(55px, -75px, 60px) scale(1.4);
+            }
+        }
+
+        /* =====================================================
+           Layout
+        ====================================================== */
+
+        .teacher-layout {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* =====================================================
+           Sidebar
+        ====================================================== */
+
+        .teacher-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 20;
+
+            width: var(--sidebar-width);
+            padding: 22px 17px;
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(7, 19, 52, 0.96),
+                    rgba(3, 11, 32, 0.97)
+                );
+
+            border-right: 1px solid rgba(118, 149, 255, 0.28);
+
+            box-shadow:
+                22px 0 65px rgba(0, 0, 0, 0.35),
+                inset -1px 0 rgba(139, 92, 246, 0.25);
+
+            backdrop-filter: blur(22px);
+        }
+
+        .teacher-sidebar::before,
+        .teacher-sidebar::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+
+            width: 430px;
+            height: 900px;
+
+            border: 1px solid rgba(96, 165, 250, 0.24);
+            border-radius: 45%;
+
+            animation: sidebarWave 12s linear infinite;
+        }
+
+        .teacher-sidebar::before {
+            top: -80px;
+            right: -370px;
+
+            box-shadow:
+                -18px 0 35px rgba(59, 130, 246, 0.1),
+                -32px 0 35px rgba(139, 92, 246, 0.08);
+        }
+
+        .teacher-sidebar::after {
+            top: 80px;
+            right: -345px;
+
+            border-color: rgba(139, 92, 246, 0.27);
+
+            animation-duration: 15s;
+            animation-direction: reverse;
+        }
+
+        @keyframes sidebarWave {
+            0% {
+                transform: rotate(0deg) translateY(0);
+            }
+
+            50% {
+                transform: rotate(8deg) translateY(45px);
+            }
+
+            100% {
+                transform: rotate(0deg) translateY(0);
+            }
+        }
+
+        .teacher-sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .teacher-sidebar::-webkit-scrollbar-thumb {
+            border-radius: 10px;
+            background: linear-gradient(
+                var(--purple),
+                var(--cyan)
+            );
+        }
+
+        .teacher-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+
+            padding: 8px 8px 20px;
+            margin-bottom: 18px;
+
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .teacher-logo-frame {
+            position: relative;
+            display: grid;
+            flex: 0 0 53px;
+
+            width: 53px;
+            height: 53px;
+
+            place-items: center;
+
+            border: 1px solid rgba(147, 197, 253, 0.45);
+            border-radius: 16px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(59, 130, 246, 0.92),
+                    rgba(139, 92, 246, 0.92)
+                );
+
+            box-shadow:
+                0 0 20px rgba(59, 130, 246, 0.35),
+                0 10px 30px rgba(0, 0, 0, 0.3);
+
+            animation: logoFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            50% {
+                transform: translateY(-5px) rotateY(8deg);
+            }
+        }
+
+        .teacher-logo-frame img {
+            width: 42px;
+            height: 42px;
+
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .teacher-brand-text h2 {
+            color: #ffffff;
+            font-size: 23px;
+            letter-spacing: 0.02em;
+        }
+
+        .teacher-brand-text p {
+            margin-top: 3px;
+            color: #91a8cc;
+            font-size: 11px;
+        }
+
+        .teacher-nav-section {
+            margin: 22px 10px 8px;
+
+            color: #7087ad;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .teacher-nav-link {
+            position: relative;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            min-height: 47px;
+            margin-bottom: 6px;
+            padding: 9px 11px;
+
+            overflow: hidden;
+
+            border: 1px solid transparent;
+            border-radius: 12px;
+
+            color: #c5d4eb;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+
+            transition:
+                color 0.25s ease,
+                border-color 0.25s ease,
+                background 0.25s ease,
+                transform 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .teacher-nav-icon {
+            display: grid;
+            flex: 0 0 33px;
+
+            width: 33px;
+            height: 33px;
+
+            place-items: center;
+
+            border: 1px solid rgba(129, 140, 248, 0.22);
+            border-radius: 10px;
+
+            background: rgba(99, 102, 241, 0.09);
+
+            font-size: 15px;
+
+            box-shadow: inset 0 0 14px rgba(99, 102, 241, 0.08);
+        }
+
+        .teacher-nav-arrow {
+            margin-left: auto;
+            color: #7188ad;
+
+            transition: transform 0.25s ease;
+        }
+
+        .teacher-nav-link:hover {
+            transform: translateX(5px);
+
+            border-color: rgba(96, 165, 250, 0.25);
+            background: rgba(59, 130, 246, 0.1);
+            color: #ffffff;
+
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        }
+
+        .teacher-nav-link:hover .teacher-nav-arrow {
+            transform: translateX(3px);
+            color: #67e8f9;
+        }
+
+        .teacher-nav-link.active {
+            border-color: rgba(167, 139, 250, 0.62);
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #4f46e5,
+                    #7c3aed 55%,
+                    #0ea5e9
+                );
+
+            color: #ffffff;
+
+            box-shadow:
+                0 0 0 1px rgba(196, 181, 253, 0.15),
+                0 10px 28px rgba(79, 70, 229, 0.4),
+                inset 0 1px rgba(255, 255, 255, 0.25);
+        }
+
+        .teacher-nav-link.active .teacher-nav-icon {
+            border-color: rgba(255, 255, 255, 0.32);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .teacher-nav-link.logout-link {
+            margin-top: 20px;
+            color: #fecaca;
+            background: rgba(220, 38, 38, 0.1);
+            border-color: rgba(248, 113, 113, 0.12);
+        }
+
+        .teacher-nav-link.logout-link:hover {
+            background: rgba(220, 38, 38, 0.2);
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        /* =====================================================
+           Main area
+        ====================================================== */
+
+        .teacher-main {
+            position: relative;
+            min-height: 100vh;
+
+            margin-left: var(--sidebar-width);
+            padding: 27px;
+        }
+
+        .teacher-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+
+            margin-bottom: 24px;
+        }
+
+        .teacher-heading h1 {
+            color: #ffffff;
+            font-size: clamp(25px, 3vw, 36px);
+            line-height: 1.15;
+
+            text-shadow:
+                0 0 25px rgba(96, 165, 250, 0.2);
+        }
+
+        .teacher-heading p {
+            margin-top: 8px;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        .teacher-name {
+            color: #67e8f9;
+        }
+
+        .teacher-search {
+            position: relative;
+            width: min(360px, 100%);
+        }
+
+        .teacher-search span {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+
+            transform: translateY(-50%);
+            color: #7790b5;
+        }
+
+        .teacher-search input {
+            width: 100%;
+            height: 47px;
+            padding: 0 18px 0 44px;
+
+            outline: none;
+
+            border: 1px solid rgba(125, 159, 218, 0.23);
+            border-radius: 14px;
+
+            background: rgba(9, 23, 50, 0.78);
+            color: #ffffff;
+
+            box-shadow:
+                0 15px 35px rgba(0, 0, 0, 0.18),
+                inset 0 1px rgba(255, 255, 255, 0.03);
+
+            backdrop-filter: blur(16px);
+
+            transition:
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .teacher-search input::placeholder {
+            color: #7186a8;
+        }
+
+        .teacher-search input:focus {
+            border-color: rgba(96, 165, 250, 0.75);
+
+            box-shadow:
+                0 0 0 4px rgba(59, 130, 246, 0.12),
+                0 15px 35px rgba(0, 0, 0, 0.18);
+        }
+
+        /* =====================================================
+           3D cards
+        ====================================================== */
+
+        .tilt-card {
+            --rotate-x: 0deg;
+            --rotate-y: 0deg;
+            --lift: 0px;
+
+            position: relative;
+
+            transform:
+                perspective(1100px)
+                rotateX(var(--rotate-x))
+                rotateY(var(--rotate-y))
+                translateY(var(--lift));
+
+            transform-style: preserve-3d;
+
+            transition:
+                transform 0.18s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .tilt-card:hover {
+            --lift: -5px;
+
+            border-color: rgba(113, 183, 255, 0.38);
+
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.32),
+                0 0 30px rgba(59, 130, 246, 0.08);
+        }
+
+        /* =====================================================
+           Statistics
+        ====================================================== */
+
+        .teacher-stats {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(165px, 1fr));
+            gap: 14px;
+
+            margin-bottom: 20px;
+        }
+
+        .teacher-stat-card {
+            min-height: 168px;
+            padding: 18px;
+
+            overflow: hidden;
+
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(19, 43, 81, 0.92),
+                    rgba(8, 23, 50, 0.89)
+                );
+
+            box-shadow:
+                0 18px 38px rgba(0, 0, 0, 0.22),
+                inset 0 1px rgba(255, 255, 255, 0.04);
+
+            backdrop-filter: blur(18px);
+        }
+
+        .teacher-stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 3px;
+
+            background: var(--accent);
+            box-shadow: 0 0 18px var(--accent);
+        }
+
+        .teacher-stat-card::after {
+            content: "";
+            position: absolute;
+            right: -35px;
+            bottom: -45px;
+
+            width: 120px;
+            height: 120px;
+
+            border-radius: 50%;
+
+            background: var(--accent);
+            opacity: 0.09;
+            filter: blur(2px);
+        }
+
+        .teacher-stat-top {
+            position: relative;
+            z-index: 2;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            transform: translateZ(20px);
+        }
+
+        .teacher-stat-top h4 {
+            color: #a9bddc;
+            font-size: 12px;
+        }
+
+        .teacher-stat-icon {
+            display: grid;
+            width: 38px;
+            height: 38px;
+
+            place-items: center;
+
+            border-radius: 12px;
+
+            background: rgba(96, 165, 250, 0.13);
+
+            color: var(--accent);
+            font-size: 17px;
+
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.13);
+        }
+
+        .teacher-stat-value {
+            position: relative;
+            z-index: 2;
+
+            margin: 22px 0 13px;
+
+            color: #ffffff;
+            font-size: 31px;
+            font-weight: 800;
+
+            transform: translateZ(33px);
+        }
+
+        .teacher-stat-link {
+            position: relative;
+            z-index: 2;
+
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+
+            transform: translateZ(22px);
+        }
+
+        .teacher-stat-link:hover {
+            text-decoration: underline;
+        }
+
+        .accent-blue {
+            --accent: #60a5fa;
+        }
+
+        .accent-green {
+            --accent: #34d399;
+        }
+
+        .accent-orange {
+            --accent: #fbbf24;
+        }
+
+        .accent-pink {
+            --accent: #fb7185;
+        }
+
+        .accent-purple {
+            --accent: #c084fc;
+        }
+
+        .accent-cyan {
+            --accent: #22d3ee;
+        }
+
+        /* =====================================================
+           Panels
+        ====================================================== */
+
+        .teacher-content-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr 1fr;
+            gap: 18px;
+        }
+
+        .teacher-panel {
+            min-width: 0;
+            min-height: 330px;
+            padding: 22px;
+
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(16, 38, 73, 0.91),
+                    rgba(7, 20, 44, 0.89)
+                );
+
+            box-shadow:
+                0 20px 45px rgba(0, 0, 0, 0.24),
+                inset 0 1px rgba(255, 255, 255, 0.04);
+
+            backdrop-filter: blur(18px);
+        }
+
+        .teacher-panel-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            margin-bottom: 18px;
+
+            transform: translateZ(22px);
+        }
+
+        .teacher-panel-heading span {
+            display: grid;
+            width: 39px;
+            height: 39px;
+
+            place-items: center;
+
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 12px;
+
+            background: rgba(139, 92, 246, 0.11);
+            font-size: 17px;
+        }
+
+        .teacher-panel-heading h2 {
+            font-size: 18px;
+        }
+
+        .teacher-course-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .teacher-course-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 13px;
+
+            border: 1px solid rgba(123, 157, 218, 0.17);
+            border-radius: 13px;
+
+            background: rgba(12, 29, 58, 0.72);
+            color: #ffffff;
+            text-decoration: none;
+
+            transition:
+                transform 0.25s ease,
+                background 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .teacher-course-item:hover {
+            transform: translateX(5px) translateZ(20px);
+
+            border-color: rgba(96, 165, 250, 0.4);
+            background: rgba(28, 62, 111, 0.72);
+
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .course-avatar {
+            display: grid;
+            flex: 0 0 42px;
+
+            width: 42px;
+            height: 42px;
+
+            place-items: center;
+
+            border-radius: 12px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(59, 130, 246, 0.22),
+                    rgba(139, 92, 246, 0.22)
+                );
+
+            color: #93c5fd;
+        }
+
+        .course-information {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .course-information strong {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+
+            font-size: 13px;
+        }
+
+        .course-information small {
+            display: block;
+            margin-top: 4px;
+
+            color: #8fa5c7;
+            font-size: 11px;
+        }
+
+        .course-arrow {
+            color: #67e8f9;
+        }
+
+        .submission-item {
+            display: flex;
+            gap: 12px;
+
+            padding: 13px 0;
+
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .submission-avatar {
+            display: grid;
+            flex: 0 0 38px;
+
+            width: 38px;
+            height: 38px;
+
+            place-items: center;
+
+            border-radius: 50%;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .submission-content strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .submission-content p {
+            margin-top: 4px;
+            color: #9db0cc;
+            font-size: 12px;
+        }
+
+        .submission-content small {
+            display: block;
+            margin-top: 5px;
+            color: #667fa6;
+            font-size: 10px;
+        }
+
+        .empty-state {
+            display: grid;
+            min-height: 210px;
+
+            place-items: center;
+            text-align: center;
+
+            border: 1px dashed rgba(111, 145, 205, 0.26);
+            border-radius: 15px;
+
+            color: #8097bb;
+        }
+
+        .empty-state span {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 34px;
+        }
+
+        /* =====================================================
+           Quick actions
+        ====================================================== */
+
+        .teacher-quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .teacher-quick-button {
+            position: relative;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            min-height: 63px;
+            padding: 11px;
+
+            overflow: hidden;
+
+            border: 1px solid rgba(118, 151, 212, 0.18);
+            border-radius: 13px;
+
+            background: rgba(10, 27, 56, 0.72);
+            color: #dce9fc;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+
+            transition:
+                transform 0.25s ease,
+                border-color 0.25s ease,
+                background 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .teacher-quick-button::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+
+            transform: translateX(-110%);
+
+            background:
+                linear-gradient(
+                    110deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.09),
+                    transparent
+                );
+
+            transition: transform 0.5s ease;
+        }
+
+        .teacher-quick-button:hover {
+            transform: translateY(-4px) scale(1.015);
+
+            border-color: rgba(96, 165, 250, 0.42);
+            background: rgba(26, 58, 106, 0.78);
+
+            box-shadow:
+                0 13px 27px rgba(0, 0, 0, 0.25),
+                0 0 20px rgba(59, 130, 246, 0.08);
+        }
+
+        .teacher-quick-button:hover::after {
+            transform: translateX(110%);
+        }
+
+        .quick-icon {
+            display: grid;
+            flex: 0 0 34px;
+
+            width: 34px;
+            height: 34px;
+
+            place-items: center;
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(59, 130, 246, 0.2),
+                    rgba(139, 92, 246, 0.2)
+                );
+
+            font-size: 15px;
+        }
+
+        .hidden-search-item {
+            display: none !important;
+        }
+
+        /* =====================================================
+           Responsive
+        ====================================================== */
+
+        @media (max-width: 1450px) {
+            .teacher-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .teacher-content-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .teacher-panel:last-child {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 980px) {
+            .teacher-sidebar {
+                position: relative;
+
+                width: 100%;
+                height: auto;
+                max-height: none;
+            }
+
+            .teacher-main {
+                margin-left: 0;
+            }
+
+            .teacher-layout {
+                display: block;
+            }
+
+            .teacher-navigation {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 5px;
+            }
+
+            .teacher-nav-section {
+                grid-column: 1 / -1;
+            }
+
+            .teacher-nav-link {
+                margin-bottom: 0;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .teacher-main {
+                padding: 17px;
+            }
+
+            .teacher-topbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .teacher-search {
+                width: 100%;
+            }
+
+            .teacher-stats,
+            .teacher-content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .teacher-panel:last-child {
+                grid-column: auto;
+            }
+
+            .teacher-quick-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .teacher-navigation {
+                grid-template-columns: 1fr;
+            }
+
+            .teacher-stat-card {
+                min-height: 145px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Animated background -->
+<div class="teacher-background" aria-hidden="true">
+
+    <div class="teacher-grid-background"></div>
+
+    <div class="teacher-orb teacher-orb-one"></div>
+    <div class="teacher-orb teacher-orb-two"></div>
+    <div class="teacher-orb teacher-orb-three"></div>
+
+    <svg
+        class="teacher-network"
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="none"
+    >
+        <defs>
+            <linearGradient
+                id="teacherWaveGradientOne"
+                x1="0"
+                x2="1"
+            >
+                <stop offset="0%" stop-color="#3b82f6"></stop>
+                <stop offset="50%" stop-color="#8b5cf6"></stop>
+                <stop offset="100%" stop-color="#06b6d4"></stop>
+            </linearGradient>
+
+            <linearGradient
+                id="teacherWaveGradientTwo"
+                x1="0"
+                x2="1"
+            >
+                <stop offset="0%" stop-color="#06b6d4"></stop>
+                <stop offset="50%" stop-color="#ec4899"></stop>
+                <stop offset="100%" stop-color="#8b5cf6"></stop>
+            </linearGradient>
+        </defs>
+
+        <path
+            class="network-line-one"
+            d="
+                M0 580
+                C250 420, 420 760, 690 520
+                S1120 300, 1600 530
+            "
+        ></path>
+
+        <path
+            class="network-line-two"
+            d="
+                M0 260
+                C320 420, 470 120, 790 320
+                S1250 620, 1600 250
+            "
+        ></path>
+    </svg>
+
+    <span class="teacher-particle"></span>
+    <span class="teacher-particle"></span>
+    <span class="teacher-particle"></span>
+    <span class="teacher-particle"></span>
+    <span class="teacher-particle"></span>
+    <span class="teacher-particle"></span>
+    <span class="teacher-particle"></span>
+    <span class="teacher-particle"></span>
+
+</div>
+
+
+<div class="teacher-layout">
+
+    <!-- =================================================
+         Teacher Sidebar
+    ================================================== -->
+
+    <aside class="teacher-sidebar">
+
+        <div class="teacher-brand">
+
+            <div class="teacher-logo-frame">
+                <img
+                    src="{% static 'images/logo.png' %}"
+                    alt="AI LMS Logo"
+                >
+            </div>
+
+            <div class="teacher-brand-text">
+                <h2>AI LMS</h2>
+                <p>Teacher Intelligence Portal</p>
+            </div>
+
+        </div>
+
+
+        <nav class="teacher-navigation">
+
+            <div class="teacher-nav-section">
+                Main
+            </div>
+
+            <a
+                href="{% url 'teacher_dashboard' %}"
+                class="teacher-nav-link active"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">🏠</span>
+                <span>Teacher Dashboard</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+
+            <div class="teacher-nav-section">
+                Class Management
+            </div>
+
+            <a
+                href="{% url 'teacher_my_courses' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">📚</span>
+                <span>My Classes</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'teacher_my_courses' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">🏫</span>
+                <span>Class Workspace</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'teacher_my_courses' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">🎓</span>
+                <span>Gradebook</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+
+            <div class="teacher-nav-section">
+                Academic Tools
+            </div>
+
+            <a
+                href="{% url 'upload_notes' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">📄</span>
+                <span>Upload Notes</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'create_assignment' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">📂</span>
+                <span>Create Assignment</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'review_submissions' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">📥</span>
+                <span>Submissions</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'take_attendance' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">✅</span>
+                <span>Attendance</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'teacher_exam_list' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">✍️</span>
+                <span>Exam Marks</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'teacher_exam_attendance_list' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">🗓️</span>
+                <span>Exam Attendance</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'teacher_quiz_list' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">🧠</span>
+                <span>Quiz Generator</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'upload_result' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">📊</span>
+                <span>Results</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'teacher_my_courses' %}"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">🖥️</span>
+                <span>Presentations</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="#"
+                class="teacher-nav-link"
+                data-search-item
+            >
+                <span class="teacher-nav-icon">🤖</span>
+                <span>AI Teaching Tools</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+            <a
+                href="{% url 'logout' %}"
+                class="teacher-nav-link logout-link"
+            >
+                <span class="teacher-nav-icon">🚪</span>
+                <span>Logout</span>
+                <span class="teacher-nav-arrow">›</span>
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- =================================================
+         Main Dashboard
+    ================================================== -->
+
+    <main class="teacher-main">
+
+        <header class="teacher-topbar">
+
+            <div class="teacher-heading">
+                <h1>Teacher Intelligence Dashboard</h1>
+
+                <p>
+                    Welcome back,
+                    <strong class="teacher-name">
+                        {% firstof teacher_name request.user.first_name request.user.username %}
+                    </strong>.
+                    Manage classes and student learning from one place.
+                </p>
+            </div>
+
+            <div class="teacher-search">
+                <span>⌕</span>
+
+                <input
+                    type="search"
+                    id="teacherToolSearch"
+                    placeholder="Search teacher tools..."
+                    autocomplete="off"
+                >
+            </div>
+
+        </header>
+
+
+        <!-- Statistics -->
+
+        <section class="teacher-stats">
+
+            <article class="teacher-stat-card tilt-card accent-blue">
+
+                <div class="teacher-stat-top">
+                    <h4>My Classes</h4>
+                    <span class="teacher-stat-icon">📚</span>
+                </div>
+
+                <div class="teacher-stat-value">
+                    {% firstof total_courses teacher_courses|length "0" %}
+                </div>
+
+                <a
+                    href="{% url 'teacher_my_courses' %}"
+                    class="teacher-stat-link"
+                >
+                    Open Classes →
+                </a>
+
+            </article>
+
+
+            <article class="teacher-stat-card tilt-card accent-green">
+
+                <div class="teacher-stat-top">
+                    <h4>Total Students</h4>
+                    <span class="teacher-stat-icon">👥</span>
+                </div>
+
+                <div class="teacher-stat-value">
+                    {{ total_students|default:"0" }}
+                </div>
+
+                <a
+                    href="{% url 'teacher_my_courses' %}"
+                    class="teacher-stat-link"
+                >
+                    View Enrollments →
+                </a>
+
+            </article>
+
+
+            <article class="teacher-stat-card tilt-card accent-orange">
+
+                <div class="teacher-stat-top">
+                    <h4>Assignments</h4>
+                    <span class="teacher-stat-icon">📂</span>
+                </div>
+
+                <div class="teacher-stat-value">
+                    {% firstof total_assignments assignments_created "0" %}
+                </div>
+
+                <a
+                    href="{% url 'create_assignment' %}"
+                    class="teacher-stat-link"
+                >
+                    Manage Assignments →
+                </a>
+
+            </article>
+
+
+            <article class="teacher-stat-card tilt-card accent-pink">
+
+                <div class="teacher-stat-top">
+                    <h4>Pending Work</h4>
+                    <span class="teacher-stat-icon">📥</span>
+                </div>
+
+                <div class="teacher-stat-value">
+                    {{ pending_submissions|default:"0" }}
+                </div>
+
+                <a
+                    href="{% url 'review_submissions' %}"
+                    class="teacher-stat-link"
+                >
+                    Review Submissions →
+                </a>
+
+            </article>
+
+
+            <article class="teacher-stat-card tilt-card accent-purple">
+
+                <div class="teacher-stat-top">
+                    <h4>Notes Uploaded</h4>
+                    <span class="teacher-stat-icon">📄</span>
+                </div>
+
+                <div class="teacher-stat-value">
+                    {% firstof total_notes notes_uploaded "0" %}
+                </div>
+
+                <a
+                    href="{% url 'upload_notes' %}"
+                    class="teacher-stat-link"
+                >
+                    View Notes →
+                </a>
+
+            </article>
+
+
+            <article class="teacher-stat-card tilt-card accent-cyan">
+
+                <div class="teacher-stat-top">
+                    <h4>Quizzes Created</h4>
+                    <span class="teacher-stat-icon">🧠</span>
+                </div>
+
+                <div class="teacher-stat-value">
+                    {% firstof total_quizzes quizzes_created "0" %}
+                </div>
+
+                <a
+                    href="{% url 'teacher_quiz_list' %}"
+                    class="teacher-stat-link"
+                >
+                    Manage Quizzes →
+                </a>
+
+            </article>
+
+        </section>
+
+
+        <!-- Main panels -->
+
+        <section class="teacher-content-grid">
+
+            <!-- Courses -->
+
+            <article class="teacher-panel tilt-card">
+
+                <div class="teacher-panel-heading">
+                    <span>📚</span>
+                    <h2>My Assigned Classes</h2>
+                </div>
+
+                <div class="teacher-course-list">
+
+                    {% for course in teacher_courses %}
+
+                        <a
+                            href="{% url 'teacher_class_workspace' course.id %}"
+                            class="teacher-course-item"
+                            data-search-item
+                        >
+                            <span class="course-avatar">
+                                {{ course.code|slice:":1" }}
+                            </span>
+
+                            <span class="course-information">
+                                <strong>
+                                    {{ course.code }} —
+                                    {{ course.title }}
+                                </strong>
+
+                                <small>
+                                    {% firstof course.get_semester_display course.semester "Semester not set" %}
+                                </small>
+                            </span>
+
+                            <span class="course-arrow">→</span>
+                        </a>
+
+                    {% empty %}
+
+                        <div class="empty-state">
+                            <div>
+                                <span>📚</span>
+                                No courses are currently assigned.
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </article>
+
+
+            <!-- Recent submissions -->
+
+            <article class="teacher-panel tilt-card">
+
+                <div class="teacher-panel-heading">
+                    <span>📝</span>
+                    <h2>Recent Submissions</h2>
+                </div>
+
+                {% with submission_list=submissions|default:recent_submissions %}
+
+                    {% for sub in submission_list %}
+
+                        <div class="submission-item">
+
+                            <span class="submission-avatar">
+                                {% firstof sub.student.user.username|slice:":1"|upper sub.student.username|slice:":1"|upper "S" %}
+                            </span>
+
+                            <div class="submission-content">
+
+                                <strong>
+                                    {% firstof sub.student.user.get_full_name sub.student.user.username sub.student.username "Student" %}
+                                </strong>
+
+                                <p>
+                                    Submitted
+                                    {{ sub.assignment.title }}
+                                </p>
+
+                                {% if sub.submitted_at %}
+                                    <small>
+                                        {{ sub.submitted_at|date:"d M Y, h:i A" }}
+                                    </small>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="empty-state">
+                            <div>
+                                <span>✅</span>
+                                No recent submissions found.
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                {% endwith %}
+
+            </article>
+
+
+            <!-- Quick actions -->
+
+            <article class="teacher-panel tilt-card">
+
+                <div class="teacher-panel-heading">
+                    <span>⚡</span>
+                    <h2>Quick Actions</h2>
+                </div>
+
+                <div class="teacher-quick-grid">
+
+                    <a
+                        href="{% url 'teacher_my_courses' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">📚</span>
+                        <span>My Classes</span>
+                    </a>
+
+                    <a
+                        href="{% url 'teacher_my_courses' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">🎓</span>
+                        <span>Gradebook</span>
+                    </a>
+
+                    <a
+                        href="{% url 'upload_notes' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">📄</span>
+                        <span>Upload Notes</span>
+                    </a>
+
+                    <a
+                        href="{% url 'create_assignment' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">📂</span>
+                        <span>Create Assignment</span>
+                    </a>
+
+                    <a
+                        href="{% url 'review_submissions' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">📥</span>
+                        <span>Review Work</span>
+                    </a>
+
+                    <a
+                        href="{% url 'take_attendance' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">✅</span>
+                        <span>Attendance</span>
+                    </a>
+
+                    <a
+                        href="{% url 'upload_result' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">📊</span>
+                        <span>Upload Result</span>
+                    </a>
+
+                    <a
+                        href="{% url 'teacher_quiz_list' %}"
+                        class="teacher-quick-button"
+                        data-search-item
+                    >
+                        <span class="quick-icon">🧠</span>
+                        <span>Generate Quiz</span>
+                    </a>
+
+                </div>
+
+            </article>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+    "use strict";
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            const reduceMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches;
+
+            /*
+             * 3D card movement.
+             */
+            if (!reduceMotion && window.innerWidth > 900) {
+                document
+                    .querySelectorAll(".tilt-card")
+                    .forEach(function (card) {
+                        card.addEventListener(
+                            "mousemove",
+                            function (event) {
+                                const rect =
+                                    card.getBoundingClientRect();
+
+                                const horizontal =
+                                    (
+                                        event.clientX -
+                                        rect.left
+                                    ) / rect.width;
+
+                                const vertical =
+                                    (
+                                        event.clientY -
+                                        rect.top
+                                    ) / rect.height;
+
+                                const rotateY =
+                                    (horizontal - 0.5) * 5;
+
+                                const rotateX =
+                                    (0.5 - vertical) * 5;
+
+                                card.style.setProperty(
+                                    "--rotate-x",
+                                    rotateX + "deg"
+                                );
+
+                                card.style.setProperty(
+                                    "--rotate-y",
+                                    rotateY + "deg"
+                                );
+                            }
+                        );
+
+                        card.addEventListener(
+                            "mouseleave",
+                            function () {
+                                card.style.setProperty(
+                                    "--rotate-x",
+                                    "0deg"
+                                );
+
+                                card.style.setProperty(
+                                    "--rotate-y",
+                                    "0deg"
+                                );
+                            }
+                        );
+                    });
+            }
+
+            /*
+             * Teacher tools search.
+             */
+            const searchInput =
+                document.getElementById(
+                    "teacherToolSearch"
+                );
+
+            const searchItems =
+                document.querySelectorAll(
+                    "[data-search-item]"
+                );
+
+            searchInput?.addEventListener(
+                "input",
+                function () {
+                    const searchValue =
+                        searchInput.value
+                            .trim()
+                            .toLowerCase();
+
+                    searchItems.forEach(
+                        function (item) {
+                            const itemText =
+                                item.textContent
+                                    .trim()
+                                    .toLowerCase();
+
+                            const shouldHide =
+                                searchValue &&
+                                !itemText.includes(
+                                    searchValue
+                                );
+
+                            item.classList.toggle(
+                                "hidden-search-item",
+                                shouldHide
+                            );
+                        }
+                    );
+                }
+            );
+        }
+    );
+</script>
+
+</body>
+</html>

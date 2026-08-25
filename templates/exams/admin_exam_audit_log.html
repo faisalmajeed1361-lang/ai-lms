@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Exam Audit Log | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eff4fb;
+            color: #10234c;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .page {
+            max-width: 1320px;
+            margin: auto;
+            padding: 38px 22px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .top h1 {
+            margin: 0;
+            color: #0b2362;
+            font-size: 31px;
+        }
+
+        .top p {
+            margin: 7px 0 0;
+            color: #657592;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 8px;
+            background: #2857bd;
+            color: #fff;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .secondary {
+            border: 1px solid #bccae1;
+            background: #fff;
+            color: #10234c;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: minmax(230px, 1fr) minmax(190px, 1fr) auto auto;
+            gap: 14px;
+            align-items: end;
+            margin-top: 26px;
+            padding: 20px;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #fff;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: #405577;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .field select {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px;
+            border: 1px solid #bdcce1;
+            border-radius: 7px;
+            background: #fff;
+            color: #10234c;
+        }
+
+        .panel {
+            margin-top: 22px;
+            overflow: hidden;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #fff;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px;
+            border-bottom: 1px solid #d5e0ee;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .panel-heading p {
+            margin: 5px 0 0;
+            color: #657592;
+            font-size: 13px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #d5e0ee;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f3f7fc;
+            color: #3f567b;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .muted {
+            color: #657592;
+            font-size: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e8eefc;
+            color: #2857bd;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .empty {
+            padding: 28px;
+            color: #657592;
+            text-align: center;
+        }
+
+        details {
+            min-width: 250px;
+            max-width: 310px;
+        }
+
+        summary {
+            color: #2857bd;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .detail-item {
+            padding: 8px;
+            border-radius: 6px;
+            background: #f3f7fc;
+        }
+
+        .detail-item span {
+            display: block;
+            color: #657592;
+            font-size: 11px;
+        }
+
+        .detail-item strong {
+            display: block;
+            margin-top: 3px;
+            color: #10234c;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .status-true {
+            color: #087447 !important;
+        }
+
+        .status-false {
+            color: #a03a22 !important;
+        }
+
+        @media (max-width: 800px) {
+            .page {
+                padding: 22px 14px;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <div class="top">
+            <div>
+                <h1>Exam Audit Log</h1>
+                <p>
+                    Marks aur result workflow ki complete activity history.
+                </p>
+            </div>
+
+            <a
+                class="button secondary"
+                href="{% url 'admin_dashboard' %}"
+            >
+                Back to Admin
+            </a>
+        </div>
+
+        <form method="get" class="filters">
+            <div class="field">
+                <label for="exam">Exam</label>
+
+                <select name="exam" id="exam">
+                    <option value="">All Exams</option>
+
+                    {% for exam in exams %}
+                        <option
+                            value="{{ exam.id }}"
+                            {% if selected_exam == exam.id|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ exam.title }} — {{ exam.academic_session }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="action">Action</label>
+
+                <select name="action" id="action">
+                    <option value="">All Actions</option>
+
+                    {% for value, label in action_choices %}
+                        <option
+                            value="{{ value }}"
+                            {% if selected_action == value %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button class="button" type="submit">
+                Apply Filter
+            </button>
+
+            <a
+                class="button secondary"
+                href="{% url 'admin_exam_audit_log' %}"
+            >
+                Clear
+            </a>
+        </form>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Activity History</h2>
+                    <p>
+                        Records system workflow se automatically create hote hain.
+                    </p>
+                </div>
+
+                <span class="badge">
+                    {{ logs|length }} record(s)
+                </span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Action</th>
+                            <th>Exam</th>
+                            <th>Course</th>
+                            <th>Performed By</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td>
+                                    {{ log.created_at|date:"d M Y, h:i A" }}
+                                </td>
+
+                                <td>
+                                    <span class="badge">
+                                        {{ log.get_action_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong>{{ log.exam.title }}</strong>
+                                    <br>
+
+                                    <span class="muted">
+                                        {{ log.exam.academic_session }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if log.exam_subject %}
+                                        <strong>
+                                            {{ log.exam_subject.course.code }}
+                                        </strong>
+                                        <br>
+
+                                        <span class="muted">
+                                            {{ log.exam_subject.course.title }}
+                                        </span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% firstof log.actor.get_full_name log.actor.username "System" %}
+                                </td>
+
+                                <td>
+                                    <details>
+                                        <summary>View details</summary>
+
+                                        <div class="detail-grid">
+                                            {% if log.details.source %}
+                                                <div class="detail-item">
+                                                    <span>Source</span>
+                                                    <strong>
+                                                        {% if log.details.source == "legacy_results_upload" %}
+                                                            Result Upload
+                                                        {% else %}
+                                                            {{ log.details.source|title }}
+                                                        {% endif %}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.operation %}
+                                                <div class="detail-item">
+                                                    <span>Operation</span>
+                                                    <strong>
+                                                        {{ log.details.operation|title }}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.student_id %}
+                                                <div class="detail-item">
+                                                    <span>Student ID</span>
+                                                    <strong>
+                                                        {{ log.details.student_id }}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.result_id %}
+                                                <div class="detail-item">
+                                                    <span>Result Record</span>
+                                                    <strong>
+                                                        #{{ log.details.result_id }}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.total_marks %}
+                                                <div class="detail-item">
+                                                    <span>Total Marks</span>
+                                                    <strong>
+                                                        {{ log.details.total_marks }}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.obtained_marks %}
+                                                <div class="detail-item">
+                                                    <span>Obtained Marks</span>
+                                                    <strong>
+                                                        {{ log.details.obtained_marks }}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.percentage is not None %}
+                                                <div class="detail-item">
+                                                    <span>Percentage</span>
+                                                    <strong>
+                                                        {{ log.details.percentage }}%
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.grade %}
+                                                <div class="detail-item">
+                                                    <span>Grade</span>
+                                                    <strong>
+                                                        {{ log.details.grade }}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+
+                                            {% if log.details.published is not None %}
+                                                <div class="detail-item">
+                                                    <span>Result Status</span>
+                                                    <strong
+                                                        class="{% if log.details.published %}status-true{% else %}status-false{% endif %}"
+                                                    >
+                                                        {% if log.details.published %}
+                                                            Published
+                                                        {% else %}
+                                                            Draft
+                                                        {% endif %}
+                                                    </strong>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    Is filter ke liye abhi koi audit record nahi mila.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

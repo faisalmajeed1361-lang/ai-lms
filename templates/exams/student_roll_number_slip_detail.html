@@ -1,0 +1,568 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    Roll Number Slip | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .roll-slip-page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 30px 20px 50px;
+    }
+
+    .roll-slip-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .roll-slip-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border: 1px solid #c8d6ec;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #102a5c;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .roll-slip-button.primary {
+        border-color: #2f5cc4;
+        background: #2f5cc4;
+        color: #ffffff;
+    }
+
+    .roll-number-slip {
+        overflow: hidden;
+        border: 1px solid #cbd9ec;
+        border-top: 5px solid #e1ab1d;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #102a5c;
+        box-shadow: 0 15px 42px rgba(0, 0, 0, 0.22);
+    }
+
+    .slip-header {
+        display: grid;
+        grid-template-columns: 130px 1fr 130px;
+        gap: 18px;
+        align-items: center;
+        padding: 24px 28px;
+        border-bottom: 3px solid #e1ab1d;
+        background: #ffffff;
+    }
+
+    .institution-logo-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 105px;
+        height: 105px;
+        overflow: hidden;
+        border: 1px solid #c7d6ec;
+        border-radius: 8px;
+        background: #f4f7fc;
+    }
+
+    .institution-logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .institution-logo-placeholder {
+        color: #1c4b9c;
+        font-size: 38px;
+        font-weight: 900;
+    }
+
+    .institution-details {
+        text-align: center;
+    }
+
+    .institution-details h1 {
+        margin: 0;
+        color: #092866;
+        font-size: 29px;
+        line-height: 1.2;
+    }
+
+    .institution-details p {
+        margin: 7px 0 0;
+        color: #435d87;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .slip-title {
+        margin-top: 14px !important;
+        color: #102a5c !important;
+        font-size: 22px !important;
+        font-weight: 900;
+    }
+
+    .qr-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .qr-box img {
+        width: 105px;
+        height: 105px;
+        padding: 5px;
+        border: 1px solid #c7d6ec;
+        border-radius: 6px;
+        background: #ffffff;
+    }
+
+    .qr-box span {
+        display: block;
+        margin-top: 6px;
+        color: #58709b;
+        font-size: 9px;
+        font-weight: 800;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .program-bar {
+        padding: 11px 25px;
+        border-bottom: 1px solid #cad8ec;
+        background: #eef4fd;
+        color: #102a5c;
+        font-size: 13px;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .slip-content {
+        padding: 24px 28px 28px;
+    }
+
+    .student-information {
+        display: grid;
+        grid-template-columns: 1fr 1fr 135px;
+        overflow: hidden;
+        border: 1px solid #c7d6ec;
+    }
+
+    .info-cell {
+        min-height: 76px;
+        padding: 14px;
+        border-right: 1px solid #c7d6ec;
+        border-bottom: 1px solid #c7d6ec;
+    }
+
+    .info-cell:nth-child(2n) {
+        border-right: 1px solid #c7d6ec;
+    }
+
+    .info-cell:nth-child(4),
+    .info-cell:nth-child(5) {
+        border-bottom: 0;
+    }
+
+    .info-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #315584;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    .info-value {
+        color: #08245f;
+        font-size: 14px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .student-photo-box {
+        grid-row: span 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 228px;
+        padding: 12px;
+        border-right: 0;
+        border-bottom: 0;
+        background: #f4f7fc;
+    }
+
+    .student-photo-box img {
+        width: 105px;
+        height: 135px;
+        object-fit: cover;
+        border: 1px solid #aebfd9;
+        background: #ffffff;
+    }
+
+    .student-photo-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 105px;
+        height: 135px;
+        border: 1px solid #aebfd9;
+        background: #dce8fa;
+        color: #23539f;
+        font-size: 42px;
+        font-weight: 900;
+    }
+
+    .schedule-heading {
+        margin: 26px 0 12px;
+        color: #102a5c;
+        font-size: 20px;
+    }
+
+    .schedule-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #c7d6ec;
+    }
+
+    .schedule-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+        padding: 12px 10px;
+        border-right: 1px solid #d3deed;
+        border-bottom: 1px solid #d3deed;
+        color: #102a5c;
+        font-size: 12px;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .schedule-table th {
+        background: #123c85;
+        color: #ffffff;
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .schedule-table th:last-child,
+    .schedule-table td:last-child {
+        border-right: 0;
+    }
+
+    .schedule-table tbody tr:nth-child(even) {
+        background: #f3f7fc;
+    }
+
+    .slip-footer {
+        padding: 15px 28px;
+        border-top: 1px solid #c7d6ec;
+        background: #f4f7fc;
+        color: #5b7298;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    @media (max-width: 700px) {
+        .roll-slip-page {
+            padding: 15px 10px 30px;
+        }
+
+        .slip-header {
+            grid-template-columns: 1fr;
+            justify-items: center;
+        }
+
+        .student-information {
+            grid-template-columns: 1fr;
+        }
+
+        .info-cell,
+        .info-cell:nth-child(2n) {
+            border-right: 0;
+        }
+
+        .info-cell:nth-child(4),
+        .info-cell:nth-child(5) {
+            border-bottom: 1px solid #c7d6ec;
+        }
+
+        .student-photo-box {
+            grid-row: auto;
+            min-height: 170px;
+            border-bottom: 0;
+        }
+    }
+
+    @media print {
+        .dashboard-sidebar,
+        .dashboard-navbar,
+        .dashboard-footer,
+        .roll-slip-actions {
+            display: none !important;
+        }
+
+        .dashboard-main,
+        .dashboard-content,
+        .roll-slip-page {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+        }
+
+        .roll-number-slip {
+            border-radius: 0;
+            box-shadow: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="roll-slip-page">
+    <div class="roll-slip-actions">
+        <a
+            class="roll-slip-button"
+            href="{% url 'student_roll_number_slips' %}"
+        >
+            Back to Roll Number Slips
+        </a>
+
+        <button
+            class="roll-slip-button primary"
+            type="button"
+            onclick="window.print()"
+        >
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <article class="roll-number-slip">
+        <header class="slip-header">
+            <div class="institution-logo-box">
+                {% if institution.logo %}
+                    <img
+                        src="{{ institution.logo.url }}"
+                        alt="{{ institution.name }} logo"
+                    >
+                {% else %}
+                    <span class="institution-logo-placeholder">
+                        {{ institution.name|first|upper }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="institution-details">
+                <h1>{{ institution.name }}</h1>
+
+                {% if institution.address %}
+                    <p>{{ institution.address }}</p>
+                {% endif %}
+
+                {% if institution.phone or institution.email %}
+                    <p>
+                        {% if institution.phone %}
+                            Tel: {{ institution.phone }}
+                        {% endif %}
+
+                        {% if institution.phone and institution.email %}
+                            &nbsp; | &nbsp;
+                        {% endif %}
+
+                        {% if institution.email %}
+                            {{ institution.email }}
+                        {% endif %}
+                    </p>
+                {% endif %}
+
+                <p class="slip-title">
+                    Roll Number Slip
+                </p>
+            </div>
+
+            <div class="qr-box">
+                <img
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ slip.roll_number }}"
+                    alt="Roll Number QR Code"
+                >
+                <span>Scan Roll Number</span>
+            </div>
+        </header>
+
+        <div class="program-bar">
+            Program / Department:
+            {{ student.department|default:"Not provided" }}
+
+            &nbsp; | &nbsp;
+
+            Session:
+            {{ slip.exam.academic_session }}
+
+            {% if slip.exam.semester %}
+                &nbsp; | &nbsp;
+
+                Semester:
+                {{ slip.exam.semester }}
+            {% endif %}
+        </div>
+
+        <div class="slip-content">
+            <section class="student-information">
+                <div class="info-cell">
+                    <span class="info-label">
+                        Student Name
+                    </span>
+
+                    <div class="info-value">
+                        {% firstof student.user.get_full_name student.user.username %}
+                    </div>
+                </div>
+
+                <div class="info-cell">
+                    <span class="info-label">
+                        Registration Number
+                    </span>
+
+                    <div class="info-value">
+                        {{ student.student_id }}
+                    </div>
+                </div>
+
+                <div class="student-photo-box">
+                    {% if student.user.profile_picture %}
+                        <img
+                            src="{{ student.user.profile_picture.url }}"
+                            alt="Student profile picture"
+                        >
+                    {% else %}
+                        <div class="student-photo-placeholder">
+                            {% firstof student.user.get_full_name student.user.username as student_name %}
+                            {{ student_name|first|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="info-cell">
+                    <span class="info-label">
+                        Guardian Name
+                    </span>
+
+                    <div class="info-value">
+                        {{ student.guardian_name|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="info-cell">
+                    <span class="info-label">
+                        Date of Birth
+                    </span>
+
+                    <div class="info-value">
+                        {% if student.date_of_birth %}
+                            {{ student.date_of_birth|date:"d M Y" }}
+                        {% else %}
+                            Not provided
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="info-cell">
+                    <span class="info-label">
+                        Roll Number
+                    </span>
+
+                    <div class="info-value">
+                        {{ slip.roll_number }}
+                    </div>
+                </div>
+
+                <div class="info-cell">
+                    <span class="info-label">
+                        Exam Dates
+                    </span>
+
+                    <div class="info-value">
+                        {{ slip.exam.start_date|date:"d M Y" }}
+                        to
+                        {{ slip.exam.end_date|date:"d M Y" }}
+                    </div>
+                </div>
+            </section>
+
+            <h2 class="schedule-heading">
+                Examination Schedule
+            </h2>
+
+            <div class="schedule-table-wrap">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Name</th>
+                            <th>Credit Hours</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Room</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for subject in subjects %}
+                            <tr>
+                                <td>{{ subject.course.code }}</td>
+
+                                <td>{{ subject.course.title }}</td>
+
+                                <td>
+                                    {{ subject.course.credits|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {{ subject.exam_date|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    {{ subject.start_time|time:"h:i A" }}
+                                    -
+                                    {{ subject.end_time|time:"h:i A" }}
+                                </td>
+
+                                <td>
+                                    {{ subject.room|default:"To be announced" }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6">
+                                    Is exam ka enrolled subject schedule available nahi hai.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer class="slip-footer">
+            {{ institution.name }}
+            |
+            Computer Generated Roll Number Slip
+            |
+            Issued:
+            {{ slip.issued_at|date:"d M Y, h:i A" }}
+        </footer>
+    </article>
+</main>
+{% endblock %}

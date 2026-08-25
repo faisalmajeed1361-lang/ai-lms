@@ -1,0 +1,134 @@
+{% extends "dashboard/base.html" %}
+{% block title %}
+    My Results | AI LMS
+{% endblock %}
+{% block extra_css %}
+    <style>
+        .result-page {
+        max-width:1180px;
+        margin:0 auto
+        }
+        .result-head {
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:18px;
+        margin-bottom:24px
+        }
+        .result-head h1 {
+        margin:0;
+        color:#dce9ff;
+        font-size:32px
+        }
+        .result-head p {
+        margin:7px 0 0;
+        color:#aebdd6
+        }
+        .button {
+        display:inline-block;
+        padding:11px 15px;
+        border:0;
+        border-radius:8px;
+        background:#2857bd;
+        color:#fff!important;
+        font-weight:800;
+        text-decoration:none
+        }
+        .button.secondary {
+        border:1px solid #bdcce1;
+        background:#fff;
+        color:#10234c!important
+        }
+        .info {
+        margin-bottom:20px;
+        padding:14px 16px;
+        border:1px solid #addbc4;
+        border-radius:10px;
+        background:#ecfff4;
+        color:#087447!important;
+        font-weight:700
+        }
+        .grid {
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:16px
+        }
+        .card {
+        padding:21px;
+        color:#10234c;
+        border:1px solid #d6e1ef;
+        border-radius:14px;
+        background:#fff;
+        box-shadow:0 4px 16px rgba(17,45,91,.05)
+        }
+        .card h2 {
+        margin:0 0 8px;
+        color:#102e74!important;
+        font-size:19px
+        }
+        .card p {
+        margin:4px 0;
+        color:#657592!important;
+        font-size:13px
+        }
+        .card .actions {
+        margin-top:18px
+        }
+        .empty {
+        padding:42px;
+        border:1px solid #d6e1ef;
+        border-radius:14px;
+        background:#fff;
+        color:#657592!important;
+        text-align:center
+        }
+        @media(max-width:900px) {
+        .grid {
+        grid-template-columns:1fr 1fr
+        }
+        }
+        @media(max-width:600px) {
+        .result-head {
+        flex-direction:column
+        }
+        .grid {
+        grid-template-columns:1fr
+        }
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <main class="result-page">
+        <header class="result-head">
+            <div>
+                <h1>My Published Results</h1>
+                <p>Admin se publish hone ke baad result yahan show hoga.</p>
+            </div>
+            <div>
+                <a class="button secondary" href="{% url 'student_date_sheet' %}">Date Sheet</a>
+                <a class="button secondary" href="{% url 'student_rechecking_requests' %}">Rechecking</a>
+                <a class="button" href="{% url 'student_transcript' %}">View Transcript</a>
+            </div>
+        </header>
+        {% if published_marks_count %}
+            <div class="info">{{ published_marks_count }} published subject result(s) available hain.</div>
+            <section class="grid">
+                {% for exam in exams %}
+                    <article class="card">
+                        <h2>{{ exam.title }}</h2>
+                        <p>{{ exam.get_exam_type_display }} · {{ exam.academic_session }}</p>
+                        {% if exam.semester %}<p>Semester {{ exam.semester }}</p>{% endif %}
+                        <p>{{ exam.start_date|date:"d M Y" }} to {{ exam.end_date|date:"d M Y" }}</p>
+                        <div class="actions">
+                            <a class="button" href="{% url 'student_result_card' exam.id %}">Open Result Card</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section class="empty">
+                <strong>Abhi koi result publish nahi hua.</strong>
+                <br>Admin approval aur publication ke baad aap ka result yahan nazar aayega.</section>
+            {% endif %}
+        </main>
+    {% endblock %}

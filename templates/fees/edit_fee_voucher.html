@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit {{ voucher.voucher_no }} | AI LMS</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f1f5fb;
+            color: #102044;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .page { max-width: 980px; margin: auto; }
+
+        .header,
+        .form-card {
+            border: 1px solid #d7e1ef;
+            border-radius: 15px;
+            background: #fff;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: center;
+            padding: 22px 25px;
+            margin-bottom: 18px;
+            border-top: 4px solid #d59a00;
+        }
+
+        .header h1 { margin: 0 0 5px; }
+        .header p { margin: 0; color: #647493; }
+
+        .back {
+            padding: 10px 14px;
+            border: 1px solid #cad6e6;
+            border-radius: 8px;
+            color: #102044;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .message {
+            margin-bottom: 14px;
+            padding: 13px;
+            border: 1px solid #f0c457;
+            border-radius: 9px;
+            background: #fff7d9;
+        }
+
+        .form-card { padding: 25px; }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .summary div {
+            padding: 14px;
+            border-radius: 10px;
+            background: #f4f7fc;
+        }
+
+        .summary small { display: block; color: #687895; margin-bottom: 5px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .field { display: flex; flex-direction: column; gap: 7px; }
+        .field.full { grid-column: 1 / -1; }
+
+        label { font-size: 13px; font-weight: 800; }
+
+        input,
+        select {
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #c8d5e7;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        h3 {
+            grid-column: 1 / -1;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #dfe6f1;
+            color: #153b84;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .button {
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 17px;
+            background: #2858d7;
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .button.cancel { background: #e6ecf5; color: #152750; text-decoration: none; }
+
+        @media (max-width: 700px) {
+            body { padding: 14px; }
+            .header { align-items: flex-start; flex-direction: column; }
+            .summary, .grid { grid-template-columns: 1fr; }
+            .field.full, h3 { grid-column: auto; }
+        }
+    </style>
+</head>
+
+<body>
+<main class="page">
+    <header class="header">
+        <div>
+            <h1>Edit Fee Voucher</h1>
+            <p>{{ voucher.voucher_no }}</p>
+        </div>
+        <a class="back" href="{% url 'all_fee_vouchers' %}">Back to All Vouchers</a>
+    </header>
+
+    {% for message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+
+    <section class="form-card">
+        <div class="summary">
+            <div>
+                <small>Student</small>
+                <strong>{% firstof voucher.student.user.get_full_name voucher.student.user.username %}</strong>
+            </div>
+            <div>
+                <small>Student ID</small>
+                <strong>{{ voucher.student.student_id }}</strong>
+            </div>
+            <div>
+                <small>Current Total</small>
+                <strong>Rs. {{ voucher.total_amount }}</strong>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="grid">
+                <h3>Session</h3>
+
+                <div class="field">
+                    <label for="semester">Semester</label>
+                    <select id="semester" name="semester" required>
+                        {% for number in "12345678" %}
+                            <option value="{{ number }}" {% if voucher.semester|stringformat:"s" == number %}selected{% endif %}>
+                                Semester {{ number }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="issue_date">Issue Date</label>
+                    <input id="issue_date" name="issue_date" type="date" value="{{ voucher.issue_date|date:'Y-m-d' }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="due_date">Due Date</label>
+                    <input id="due_date" name="due_date" type="date" value="{{ voucher.due_date|date:'Y-m-d' }}" required>
+                </div>
+
+                <h3>Fee Breakdown</h3>
+
+                <div class="field">
+                    <label for="semester_fee">Semester Fee</label>
+                    <input id="semester_fee" name="semester_fee" type="number" min="0" step="0.01" value="{{ voucher.semester_fee }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="registration_fee">Registration Fee</label>
+                    <input id="registration_fee" name="registration_fee" type="number" min="0" step="0.01" value="{{ voucher.registration_fee }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="exam_fee">Exam Fee</label>
+                    <input id="exam_fee" name="exam_fee" type="number" min="0" step="0.01" value="{{ voucher.exam_fee }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="tuition_fee">Tuition Fee</label>
+                    <input id="tuition_fee" name="tuition_fee" type="number" min="0" step="0.01" value="{{ voucher.tuition_fee }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="library_fee">Library Fee</label>
+                    <input id="library_fee" name="library_fee" type="number" min="0" step="0.01" value="{{ voucher.library_fee }}" required>
+                </div>
+
+                <h3>Bank Details</h3>
+
+                <div class="field">
+                    <label for="bank_name">Bank Name</label>
+                    <input id="bank_name" name="bank_name" value="{{ voucher.bank_name }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="branch_name">Branch Name</label>
+                    <input id="branch_name" name="branch_name" value="{{ voucher.branch_name }}" required>
+                </div>
+
+                <div class="field full">
+                    <label for="account_title">Account Title</label>
+                    <input id="account_title" name="account_title" value="{{ voucher.account_title }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="account_number">Account Number</label>
+                    <input id="account_number" name="account_number" value="{{ voucher.account_number }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="iban">IBAN</label>
+                    <input id="iban" name="iban" value="{{ voucher.iban }}">
+                </div>
+            </div>
+
+            <div class="actions">
+                <a class="button cancel" href="{% url 'all_fee_vouchers' %}">Cancel</a>
+                <button class="button" type="submit">Save Changes</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

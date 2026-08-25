@@ -1,0 +1,221 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #0f172a;
+}
+
+/* --- Sidebar Styles --- */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background: linear-gradient(180deg, #07122e, #0f172a);
+    color: white;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 25px 18px;
+    overflow-y: auto;
+}
+
+/* Naya Logo Section Yahan Add Kiya Gaya Hai */
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.logo-section img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: white;
+    padding: 4px;
+}
+
+.logo-text h2 {
+    color: white;
+    font-size: 28px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.logo-text p {
+    color: #cbd5e1;
+    font-size: 12px;
+    margin-top: 3px;
+    margin-bottom: 0; /* Resetting sidebar p margin */
+}
+
+/* Sidebar Links */
+.sidebar a {
+    display: block;
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 13px 15px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    font-size: 15px;
+}
+
+.sidebar a:hover,
+.sidebar .active {
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+}
+
+/* --- Main Content Area --- */
+.main {
+    margin-left: 260px;
+    padding: 28px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.topbar h1 {
+    font-size: 28px;
+}
+
+.topbar p {
+    color: #64748b;
+    margin-top: 6px;
+}
+
+.topbar input {
+    width: 330px;
+    padding: 14px 18px;
+    border: 1px solid #dbe3f0;
+    border-radius: 12px;
+    outline: none;
+}
+
+/* --- Stats Cards --- */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e5e7eb;
+}
+
+.stat-card h4 {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 34px;
+    margin-bottom: 15px;
+}
+
+.stat-card p {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.blue h2, .blue p { color: #2563eb; }
+.green h2, .green p { color: #16a34a; }
+.orange h2, .orange p { color: #f59e0b; }
+.purple h2, .purple p { color: #7c3aed; }
+.pink h2, .pink p { color: #e11d48; }
+.cyan h2, .cyan p { color: #0891b2; }
+
+/* --- Grid & Panels --- */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.panel {
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e5e7eb;
+    min-height: 190px;
+}
+
+.panel h3 {
+    margin-bottom: 15px;
+}
+
+.panel p {
+    margin-bottom: 10px;
+    color: #475569;
+}
+
+.panel input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1px solid #dbe3f0;
+    margin-top: 15px;
+}
+
+.panel button {
+    padding: 11px 15px;
+    border: none;
+    border-radius: 10px;
+    margin-right: 8px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+/* --- Responsiveness --- */
+@media (max-width: 1200px) {
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.quick-btn {
+    display: block;
+    padding: 15px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    text-decoration: none;
+    font-weight: 700;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.quick-btn:hover {
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+}
+}

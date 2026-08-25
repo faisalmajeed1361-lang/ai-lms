@@ -1,0 +1,66 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    My Date Sheet | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .exam-page{max-width:1240px;margin:0 auto}.exam-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}.exam-head h1{margin:0;color:#dce9ff;font-size:32px}.exam-head p{margin:7px 0 0;color:#aebdd6}.filter-card,.table-card{color:#10234c;border:1px solid #d6e1ef;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(17,45,91,.05)}.filter-card{padding:18px;margin-bottom:20px}.filter-card form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.field label{display:block;margin-bottom:6px;font-size:12px;font-weight:800;color:#405577}.field select{min-width:280px;padding:11px;border:1px solid #bdcce1;border-radius:8px;background:#fff;color:#10234c}.button{display:inline-block;padding:11px 15px;border:0;border-radius:8px;background:#2857bd;color:#fff!important;font-weight:800;text-decoration:none;cursor:pointer}.button.secondary{border:1px solid #bdcce1;background:#fff;color:#10234c!important}.table-card{overflow:hidden}table{width:100%;border-collapse:collapse}th,td{padding:14px 15px;border-bottom:1px solid #dce5f0;text-align:left;font-size:13px}td,td strong{color:#10234c!important}th{background:#f3f7fc;color:#405577!important;font-size:11px;text-transform:uppercase}.muted{color:#667895!important;font-size:12px}.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#e8eefc;color:#2857bd!important;font-size:11px;font-weight:800}.empty{padding:36px;text-align:center;color:#657592!important}@media(max-width:760px){.exam-head{flex-direction:column}.table-card{overflow-x:auto}.field select{min-width:100%}}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="exam-page">
+    <header class="exam-head">
+        <div>
+            <h1>My Date Sheet</h1>
+            <p>Sirf aap ke enrolled courses ka exam schedule.</p>
+        </div>
+        <a class="button secondary" href="{% url 'student_dashboard' %}">Back to Dashboard</a>
+    </header>
+
+    <section class="filter-card">
+        <form method="get">
+            <div class="field">
+                <label>Exam Select Karein</label>
+                <select name="exam" onchange="this.form.submit()">
+                    <option value="">All Exams</option>
+                    {% for exam in exams %}
+                        <option value="{{ exam.id }}" {% if selected_exam_id|stringformat:'s' == exam.id|stringformat:'s' %}selected{% endif %}>
+                            {{ exam.title }} — {{ exam.academic_session }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="button" type="submit">Apply</button>
+            <a class="button secondary" href="{% url 'student_date_sheet' %}">Clear</a>
+        </form>
+    </section>
+
+    <section class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Exam</th><th>Course</th><th>Date & Time</th><th>Room</th><th>Maximum Marks</th><th>Passing Marks</th><th>Teacher</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subject in subjects %}
+                    <tr>
+                        <td><strong>{{ subject.exam.title }}</strong><br><span class="muted">{{ subject.exam.get_exam_type_display }} · {{ subject.exam.academic_session }}</span></td>
+                        <td><strong>{{ subject.course.code }}</strong><br><span class="muted">{{ subject.course.title }}</span></td>
+                        <td>{{ subject.exam_date|date:"d M Y" }}<br><span class="muted">{{ subject.start_time|time:"h:i A" }} - {{ subject.end_time|time:"h:i A" }}</span></td>
+                        <td>{{ subject.room|default:"—" }}</td>
+                        <td><span class="badge">{{ subject.total_max_marks }}</span></td>
+                        <td>{{ subject.passing_marks }}</td>
+                        <td>{% firstof subject.course.teacher.get_full_name subject.course.teacher.username "Not assigned" %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="empty">Aap ke enrolled courses ke liye abhi koi date sheet available nahi hai.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</main>
+{% endblock %}

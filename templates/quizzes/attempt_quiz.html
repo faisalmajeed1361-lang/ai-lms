@@ -1,0 +1,648 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    {{ quiz.title }} | AI LMS
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+    .attempt-wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 8px 0 40px;
+    }
+
+    .attempt-header,
+    .question-card {
+        padding: 22px;
+        border: 1px solid #293e5c;
+        border-radius: 16px;
+        background: #142238;
+        color: #ffffff;
+    }
+
+    .attempt-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin-bottom: 18px;
+        box-shadow: 0 12px 30px rgba(5, 12, 25, 0.28);
+    }
+
+    .attempt-header-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .attempt-header h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .attempt-meta {
+        margin: 0;
+        color: #a9bad3;
+        line-height: 1.6;
+    }
+
+    .attempt-timer-box {
+        min-width: 155px;
+        padding: 12px 15px;
+        border: 1px solid #3b4f70;
+        border-radius: 12px;
+        background: #101d30;
+        text-align: center;
+    }
+
+    .timer-label {
+        display: block;
+        margin-bottom: 4px;
+        color: #a9bad3;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .timer {
+        color: #ff657f;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .question-card {
+        margin-bottom: 16px;
+    }
+
+    .question-heading-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .question-type,
+    .question-concept {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .question-type {
+        background: #2d235b;
+        color: #c4b5fd;
+    }
+
+    .question-concept {
+        background: rgba(16, 185, 129, 0.13);
+        color: #6ee7b7;
+    }
+
+    .question-card h3 {
+        margin: 10px 0 18px;
+        line-height: 1.55;
+    }
+
+    .option-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 13px;
+        margin: 9px 0;
+        border: 1px solid #304766;
+        border-radius: 10px;
+        background: #101d30;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .option-label:hover {
+        border-color: #8b5cf6;
+        background: #172540;
+    }
+
+    .option-label:has(input:checked) {
+        border-color: #8b5cf6;
+        background: rgba(124, 58, 237, 0.18);
+    }
+
+    .option-label input {
+        margin-top: 3px;
+        accent-color: #8b5cf6;
+    }
+
+    .written-answer,
+    .numerical-answer,
+    .file-answer {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #385171;
+        border-radius: 10px;
+        box-sizing: border-box;
+        background: #0e1a2b;
+        color: #ffffff;
+        outline: none;
+    }
+
+    .written-answer {
+        min-height: 115px;
+        resize: vertical;
+    }
+
+    .written-answer.theory {
+        min-height: 220px;
+    }
+
+    .written-answer:focus,
+    .numerical-answer:focus,
+    .file-answer:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+    }
+
+    .file-help,
+    .answer-help {
+        margin: 8px 0 0;
+        color: #8fa4c2;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .quiz-submit-area {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 18px;
+        border: 1px solid #293e5c;
+        border-radius: 14px;
+        background: #142238;
+    }
+
+    .submit-warning {
+        margin: 0;
+        color: #a9bad3;
+        font-size: 13px;
+    }
+
+    .submit-btn {
+        padding: 13px 22px;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(
+            135deg,
+            #7c3aed,
+            #4f46e5
+        );
+        color: #ffffff;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+    }
+
+    .submit-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.65;
+        transform: none;
+    }
+
+    @media (max-width: 700px) {
+        .attempt-header-row,
+        .quiz-submit-area {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .attempt-timer-box {
+            min-width: 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+        }
+    }
+    .numerical-answer {
+    width: 100%;
+    min-height: 150px;
+    padding: 15px;
+    border: 2px solid #334b70;
+    border-radius: 12px;
+    background: #0d1a2d;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+}
+
+.numerical-answer:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+
+.answer-help {
+    margin: 8px 0 0;
+    color: #8fb5ef;
+    font-size: 13px;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<section class="attempt-wrap">
+
+    <!-- Quiz Header -->
+    <header class="attempt-header">
+        <div class="attempt-header-row">
+
+            <div>
+                <h1>{{ quiz.title }}</h1>
+
+                <p class="attempt-meta">
+                    {{ quiz.course.code }}
+                    —
+                    {{ quiz.course.title }}
+                    <br>
+                    Total Marks:
+                    {{ quiz.total_marks }}
+                    ·
+                    Total Questions:
+                    {{ questions|length }}
+                </p>
+            </div>
+
+            <div class="attempt-timer-box">
+                <span class="timer-label">
+                    TIME REMAINING
+                </span>
+
+                <span
+                    id="timer"
+                    class="timer"
+                >
+                    00:00
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- Quiz Form -->
+    <form
+        method="post"
+        action="{% url 'submit_quiz' quiz.id %}"
+        id="quiz-form"
+        enctype="multipart/form-data"
+    >
+        {% csrf_token %}
+
+        {% for question in questions %}
+
+            <article class="question-card">
+
+                <div class="question-heading-row">
+                    <span class="question-type">
+                        {{ question.get_question_type_display }}
+                    </span>
+
+                    {% if question.concept %}
+                        <span class="question-concept">
+                            {{ question.concept.name }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h3>
+                    Q{{ forloop.counter }}.
+                    {{ question.question }}
+
+                    <small>
+                        ({{ question.marks }}
+                        mark{{ question.marks|pluralize }})
+                    </small>
+                </h3>
+
+
+                <!-- =========================================
+                     Multiple Choice Question
+                ========================================== -->
+
+                {% if question.question_type == "mcq" %}
+
+                    <label class="option-label">
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="A"
+                        >
+                        <span>
+                            A. {{ question.option_a }}
+                        </span>
+                    </label>
+
+                    <label class="option-label">
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="B"
+                        >
+                        <span>
+                            B. {{ question.option_b }}
+                        </span>
+                    </label>
+
+                    <label class="option-label">
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="C"
+                        >
+                        <span>
+                            C. {{ question.option_c }}
+                        </span>
+                    </label>
+
+                    <label class="option-label">
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="D"
+                        >
+                        <span>
+                            D. {{ question.option_d }}
+                        </span>
+                    </label>
+
+
+                <!-- =========================================
+                     True / False
+                     A = True
+                     B = False
+                ========================================== -->
+
+                {% elif question.question_type == "true_false" %}
+
+                    <label class="option-label">
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="A"
+                        >
+                        <span>True</span>
+                    </label>
+
+                    <label class="option-label">
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="B"
+                        >
+                        <span>False</span>
+                    </label>
+
+
+                <!-- =========================================
+                     Short Answer
+                ========================================== -->
+
+                {% elif question.question_type == "short_answer" %}
+
+                    <textarea
+                        class="written-answer"
+                        name="question_{{ question.id }}"
+                        maxlength="2000"
+                        placeholder="Write your short answer..."
+                    ></textarea>
+
+                    <p class="answer-help">
+                        Write a clear and concise answer.
+                    </p>
+
+
+                <!-- =========================================
+                     Long / Theory Answer
+                ========================================== -->
+
+                {% elif question.question_type == "long_answer" %}
+
+                    <textarea
+                        class="written-answer theory"
+                        name="question_{{ question.id }}"
+                        maxlength="10000"
+                        placeholder="Explain your answer in detail..."
+                    ></textarea>
+
+                    <p class="answer-help">
+                        Include relevant explanation and examples
+                        where necessary.
+                    </p>
+
+
+                <!-- =========================================
+                     Numerical Answer
+                ========================================== -->
+
+                {% elif question.question_type == "numerical" %}
+    <textarea
+        class="written-answer numerical-answer"
+        name="question_{{ question.id }}"
+        rows="5"
+        placeholder="Write your answer and complete calculation steps..."
+    ></textarea>
+
+    <p class="answer-help">
+        Include formula, calculation steps and final answer.
+    </p>
+                <!-- =========================================
+                     File Upload Answer
+                ========================================== -->
+
+                {% elif question.question_type == "file_upload" %}
+
+                    <input
+                        type="file"
+                        class="file-answer"
+                        name="question_{{ question.id }}"
+                        accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+                    >
+
+                    <p class="file-help">
+                        Allowed formats: PDF, DOC, DOCX, TXT,
+                        PNG, JPG and JPEG.
+                    </p>
+
+
+                <!-- =========================================
+                     Unknown type fallback
+                ========================================== -->
+
+                {% else %}
+
+                    <textarea
+                        class="written-answer"
+                        name="question_{{ question.id }}"
+                        placeholder="Write your answer..."
+                    ></textarea>
+
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <article class="question-card">
+                <p>
+                    No questions are available in this quiz.
+                </p>
+            </article>
+
+        {% endfor %}
+
+
+        {% if questions %}
+            <div class="quiz-submit-area">
+
+                <p class="submit-warning">
+                    Review your answers before submitting.
+                    You cannot submit this quiz again.
+                </p>
+
+                <button
+                    type="submit"
+                    class="submit-btn"
+                    id="submit-button"
+                >
+                    Submit Quiz
+                </button>
+
+            </div>
+        {% endif %}
+
+    </form>
+</section>
+
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            let remainingSeconds = Number(
+                "{{ duration_seconds|default:'0' }}"
+            );
+
+            const timerElement = (
+                document.getElementById("timer")
+            );
+
+            const quizForm = (
+                document.getElementById("quiz-form")
+            );
+
+            const submitButton = (
+                document.getElementById(
+                    "submit-button"
+                )
+            );
+
+            let submitted = false;
+
+            function renderTimer() {
+                const safeSeconds = Math.max(
+                    0,
+                    remainingSeconds
+                );
+
+                const minutes = Math.floor(
+                    safeSeconds / 60
+                );
+
+                const seconds = (
+                    safeSeconds % 60
+                );
+
+                timerElement.textContent =
+                    String(minutes).padStart(2, "0")
+                    + ":"
+                    + String(seconds).padStart(2, "0");
+
+                if (safeSeconds <= 60) {
+                    timerElement.style.color = (
+                        "#ff3b5f"
+                    );
+                }
+            }
+
+            quizForm.addEventListener(
+                "submit",
+                function (event) {
+                    if (submitted) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    submitted = true;
+
+                    if (submitButton) {
+                        submitButton.disabled = true;
+                        submitButton.textContent = (
+                            "Submitting..."
+                        );
+                    }
+                }
+            );
+
+            renderTimer();
+
+            const timerInterval = setInterval(
+                function () {
+                    remainingSeconds -= 1;
+                    renderTimer();
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(
+                            timerInterval
+                        );
+
+                        if (!submitted) {
+                            submitted = true;
+
+                            if (submitButton) {
+                                submitButton.disabled = true;
+                                submitButton.textContent = (
+                                    "Time ended — submitting..."
+                                );
+                            }
+
+                            quizForm.submit();
+                        }
+                    }
+                },
+                1000
+            );
+
+            window.addEventListener(
+                "beforeunload",
+                function (event) {
+                    if (!submitted) {
+                        event.preventDefault();
+                        event.returnValue = "";
+                    }
+                }
+            );
+        }
+    );
+</script>
+{% endblock %}

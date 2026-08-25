@@ -1,0 +1,267 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Quiz - AI LMS</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        .quiz-card {
+            max-width: 850px;
+            background: white;
+            padding: 28px;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+            color: #172033;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .error-list {
+            margin-top: 7px;
+            color: #dc2626;
+            font-size: 14px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            padding: 13px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #172033;
+        }
+
+        .message {
+            padding: 14px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS Logo"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">
+        🏠 Teacher Dashboard
+    </a>
+
+    <a href="{% url 'teacher_my_courses' %}">
+        📚 My Courses
+    </a>
+
+    <a href="{% url 'upload_notes' %}">
+        📄 Upload Notes
+    </a>
+
+    <a href="{% url 'create_assignment' %}">
+        📂 Create Assignment
+    </a>
+
+    <a href="{% url 'review_submissions' %}">
+        📥 Submissions
+    </a>
+
+    <a href="{% url 'take_attendance' %}">
+        ✅ Attendance
+    </a>
+
+    <a
+        class="active"
+        href="{% url 'teacher_quiz_list' %}"
+    >
+        🧠 Quiz Generator
+    </a>
+
+    <a href="{% url 'upload_result' %}">
+        📊 Results
+    </a>
+
+    <a href="{% url 'generate_fee_voucher' %}">
+        💰 Fee Management
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>🧠 Create Quiz</h1>
+            <p>Create a course quiz and save it as draft or publish it.</p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="quiz-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.course.id_for_label }}">
+                    Select Course
+                </label>
+
+                {{ form.course }}
+
+                {% for error in form.course.errors %}
+                    <div class="error-list">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">
+                    Quiz Title
+                </label>
+
+                {{ form.title }}
+
+                {% for error in form.title.errors %}
+                    <div class="error-list">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.duration_minutes.id_for_label }}">
+                    Duration (Minutes)
+                </label>
+
+                {{ form.duration_minutes }}
+
+                {% for error in form.duration_minutes.errors %}
+                    <div class="error-list">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.total_marks.id_for_label }}">
+                    Total Marks
+                </label>
+
+                {{ form.total_marks }}
+
+                {% for error in form.total_marks.errors %}
+                    <div class="error-list">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.status.id_for_label }}">
+                    Quiz Status
+                </label>
+
+                {{ form.status }}
+
+                {% for error in form.status.errors %}
+                    <div class="error-list">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% for error in form.non_field_errors %}
+                <div class="error-list">
+                    {{ error }}
+                </div>
+            {% endfor %}
+
+            <div class="action-row">
+                <button
+                    type="submit"
+                    class="btn-primary"
+                >
+                    Save Quiz
+                </button>
+
+                <a
+                    href="{% url 'teacher_quiz_list' %}"
+                    class="btn-secondary"
+                >
+                    View My Quizzes
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

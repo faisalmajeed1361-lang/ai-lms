@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ conversation.title|default:"Shared conversation" }} | AI LMS
+    </title>
+
+    <style>
+        :root {
+            color-scheme: light;
+            --page: #f3f6ff;
+            --card: #ffffff;
+            --text: #182033;
+            --muted: #71809b;
+            --line: #dde4f2;
+            --primary: #5b50f2;
+            --primary-soft: #eeecff;
+            --user: #2f65e9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            background:
+                radial-gradient(
+                    circle at top,
+                    #ffffff 0,
+                    var(--page) 52%
+                );
+            font-family:
+                Inter,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+        }
+
+        .shared-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 16px 24px;
+            color: #ffffff;
+            background: #071326;
+            box-shadow: 0 8px 25px rgba(9, 21, 46, 0.16);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #7358ff, #315eea);
+            font-size: 21px;
+        }
+
+        .brand strong {
+            display: block;
+            font-size: 18px;
+        }
+
+        .brand small {
+            display: block;
+            margin-top: 2px;
+            color: #9aabc7;
+        }
+
+        .read-only-badge {
+            padding: 7px 11px;
+            color: #d9ddff;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        .shared-shell {
+            width: min(900px, calc(100% - 32px));
+            margin: 34px auto 60px;
+        }
+
+        .conversation-heading {
+            margin-bottom: 22px;
+            padding: 22px 24px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(50, 69, 110, 0.08);
+        }
+
+        .conversation-heading h1 {
+            margin: 0;
+            font-size: clamp(22px, 4vw, 31px);
+        }
+
+        .conversation-heading p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .messages {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            max-width: 88%;
+        }
+
+        .message-user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            flex: 0 0 39px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #6355f4, #315eea);
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(62, 79, 211, 0.2);
+        }
+
+        .message-user .avatar {
+            background: var(--user);
+        }
+
+        .message-content {
+            min-width: 0;
+        }
+
+        .message-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 5px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .message-user .message-meta {
+            justify-content: flex-end;
+        }
+
+        .message-meta strong {
+            color: #3b455b;
+        }
+
+        .bubble {
+            padding: 14px 16px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 5px 17px 17px;
+            box-shadow: 0 10px 28px rgba(38, 54, 90, 0.07);
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .message-user .bubble {
+            color: #ffffff;
+            background: var(--user);
+            border-color: var(--user);
+            border-radius: 17px 5px 17px 17px;
+        }
+
+        .empty {
+            padding: 48px 24px;
+            color: var(--muted);
+            text-align: center;
+            background: var(--card);
+            border: 1px dashed #cad4e7;
+            border-radius: 18px;
+        }
+
+        .shared-footer {
+            padding: 20px;
+            color: #8290aa;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .shared-header {
+                padding: 13px 16px;
+            }
+
+            .read-only-badge {
+                display: none;
+            }
+
+            .shared-shell {
+                width: min(100% - 20px, 900px);
+                margin-top: 18px;
+            }
+
+            .conversation-heading {
+                padding: 18px;
+            }
+
+            .message {
+                max-width: 96%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="shared-header">
+        <div class="brand">
+            <span class="brand-icon">🎓</span>
+
+            <div>
+                <strong>AI LMS</strong>
+                <small>Shared ALI conversation</small>
+            </div>
+        </div>
+
+        <span class="read-only-badge">
+            Read-only shared link
+        </span>
+    </header>
+
+    <main class="shared-shell">
+        <section class="conversation-heading">
+            <h1>
+                {{ conversation.title|default:"Shared conversation" }}
+            </h1>
+
+            <p>
+                This conversation was shared from AI LMS.
+                Anyone with the active link can view it.
+            </p>
+        </section>
+
+        <section class="messages">
+            {% if messages %}
+                {% for message in messages %}
+                    <article
+                        class="message {% if message.role == 'user' %}message-user{% else %}message-assistant{% endif %}"
+                    >
+                        <div class="avatar">
+                            {% if message.role == 'user' %}You{% else %}AI{% endif %}
+                        </div>
+
+                        <div class="message-content">
+                            <div class="message-meta">
+                                <strong>
+                                    {% if message.role == 'user' %}User{% else %}ALI{% endif %}
+                                </strong>
+
+                                {% if message.created_at %}
+                                    <span>
+                                        {{ message.created_at|date:"M j, Y · g:i A" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="bubble">{{ message.content|default:message.message|default:message.text }}</div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="empty">
+                        This shared conversation has no messages.
+                    </div>
+                {% endfor %}
+            {% else %}
+                {% for message in conversation.messages.all %}
+                    <article
+                        class="message {% if message.role == 'user' %}message-user{% else %}message-assistant{% endif %}"
+                    >
+                        <div class="avatar">
+                            {% if message.role == 'user' %}You{% else %}AI{% endif %}
+                        </div>
+
+                        <div class="message-content">
+                            <div class="message-meta">
+                                <strong>
+                                    {% if message.role == 'user' %}User{% else %}ALI{% endif %}
+                                </strong>
+
+                                {% if message.created_at %}
+                                    <span>
+                                        {{ message.created_at|date:"M j, Y · g:i A" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="bubble">{{ message.content|default:message.message|default:message.text }}</div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="empty">
+                        This shared conversation has no messages.
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="shared-footer">
+        © 2026 AI LMS. Developed by Faisal Majeed.
+    </footer>
+</body>
+</html>

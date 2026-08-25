@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Gate Attendance Scanner | AI LMS</title>
+
+    <style>
+        :root {
+            --navy: #071d49;
+            --blue: #255cc7;
+            --cyan: #069cb1;
+            --green: #087d4d;
+            --red: #ba2636;
+            --background: #eef4fc;
+            --border: #cbd9ec;
+            --text: #10234c;
+            --muted: #617393;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            background: var(--background);
+            font-family:
+                Inter,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+        }
+
+        .page {
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: 38px 22px 60px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--navy);
+            font-size: clamp(28px, 4vw, 40px);
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 9px;
+            color: #ffffff;
+            background: var(--blue);
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.secondary {
+            border: 1px solid #bdcce1;
+            color: var(--text);
+            background: #ffffff;
+        }
+
+        .scanner-card {
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 16px 38px rgba(16, 35, 76, 0.08);
+        }
+
+        .scanner-card h2 {
+            margin: 0 0 8px;
+            color: var(--navy);
+            font-size: 23px;
+        }
+
+        .scanner-card p {
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .scanner-form {
+            display: grid;
+            grid-template-columns: 1fr 1.7fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: #34517f;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .field input {
+            width: 100%;
+            min-height: 49px;
+            padding: 12px 13px;
+            border: 1px solid #b9cbe5;
+            border-radius: 9px;
+            outline: none;
+            color: var(--text);
+            background: #ffffff;
+            font: inherit;
+        }
+
+        .field input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37, 92, 199, 0.13);
+        }
+
+        .scan-button {
+            min-height: 49px;
+        }
+
+        .scan-help {
+            margin-top: 17px;
+            padding: 13px 15px;
+            border-radius: 9px;
+            color: #7a5700;
+            background: #fff6d9;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .result-card {
+            display: none;
+            margin-top: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 16px 38px rgba(16, 35, 76, 0.08);
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-card.allowed {
+            border-color: rgba(8, 125, 77, 0.45);
+        }
+
+        .result-card.denied {
+            border-color: rgba(186, 38, 54, 0.45);
+        }
+
+        .result-header {
+            padding: 18px 22px;
+            color: #ffffff;
+            background: var(--green);
+        }
+
+        .result-card.denied .result-header {
+            background: var(--red);
+        }
+
+        .result-header h2 {
+            margin: 0 0 5px;
+            font-size: 23px;
+        }
+
+        .result-header p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .result-body {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 22px;
+            padding: 22px;
+        }
+
+        .student-photo {
+            display: grid;
+            width: 130px;
+            height: 150px;
+            overflow: hidden;
+            place-items: center;
+            border: 2px solid #bcd0ee;
+            border-radius: 12px;
+            color: #ffffff;
+            background: #234e9a;
+            font-size: 42px;
+            font-weight: 900;
+        }
+
+        .student-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .student-information {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .information-box {
+            padding: 13px;
+            border: 1px solid #d5e0ee;
+            border-radius: 10px;
+            background: #f8fbff;
+        }
+
+        .information-box span {
+            display: block;
+            margin-bottom: 6px;
+            color: #617393;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .information-box strong {
+            color: var(--navy);
+            font-size: 15px;
+        }
+
+        .status-message {
+            grid-column: 1 / -1;
+            padding: 13px;
+            border-radius: 10px;
+            color: #08673f;
+            background: #e4faee;
+            font-weight: 800;
+        }
+
+        .result-card.denied .status-message {
+            color: #a51e30;
+            background: #ffe9ec;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 18px;
+            color: var(--blue);
+            font-weight: 800;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 24px 14px 40px;
+            }
+
+            .page-header {
+                flex-direction: column;
+            }
+
+            .scanner-form {
+                grid-template-columns: 1fr;
+            }
+
+            .result-body {
+                grid-template-columns: 1fr;
+            }
+
+            .student-photo {
+                width: 120px;
+            }
+
+            .student-information {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <header class="page-header">
+            <div>
+                <h1>Gate Attendance Scanner</h1>
+
+                <p class="subtitle">
+                    Student Identity Card QR scan karke
+                    campus entry attendance mark karein.
+                </p>
+            </div>
+
+            <div class="header-actions">
+                <a
+                    href="{% url 'gate_attendance_records' %}"
+                    class="button secondary"
+                >
+                    View Gate Records
+                </a>
+
+                <a
+                    href="{% url 'admin_dashboard' %}"
+                    class="button"
+                >
+                    Back to Admin
+                </a>
+            </div>
+        </header>
+
+        <section class="scanner-card">
+            <h2>Scan Student Identity Card</h2>
+
+            <p>
+                QR scanner use karein ya verification QR ka
+                complete URL / token manually paste karein.
+            </p>
+
+            <form
+                id="gateScanForm"
+                class="scanner-form"
+                method="post"
+                action="{% url 'gate_attendance_scan_api' %}"
+            >
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="gateName">
+                        Gate Name
+                    </label>
+
+                    <input
+                        id="gateName"
+                        name="gate_name"
+                        type="text"
+                        value="{{ default_gate_name }}"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="scannedValue">
+                        Scan QR / Paste Verification URL
+                    </label>
+
+                    <input
+                        id="scannedValue"
+                        name="scanned_value"
+                        type="text"
+                        placeholder="QR scan karein..."
+                        autocomplete="off"
+                        autofocus
+                        required
+                    >
+                </div>
+
+                <button
+                    id="scanButton"
+                    class="button scan-button"
+                    type="submit"
+                >
+                    Verify & Mark Entry
+                </button>
+            </form>
+
+            <div class="scan-help">
+                Same student dobara scan hone par duplicate daily
+                attendance create nahi hogi. Sirf last scan time aur
+                scan count update hoga.
+            </div>
+
+            <div
+                id="loadingMessage"
+                class="loading"
+            >
+                Identity card verify ho raha hai...
+            </div>
+        </section>
+
+        <section
+            id="resultCard"
+            class="result-card"
+            aria-live="polite"
+        >
+            <div class="result-header">
+                <h2 id="resultTitle">
+                    Waiting for scan
+                </h2>
+
+                <p id="resultSubtitle"></p>
+            </div>
+
+            <div class="result-body">
+                <div
+                    id="studentPhoto"
+                    class="student-photo"
+                >
+                    S
+                </div>
+
+                <div class="student-information">
+                    <div class="information-box">
+                        <span>Student Name</span>
+
+                        <strong id="studentName">—</strong>
+                    </div>
+
+                    <div class="information-box">
+                        <span>Student ID</span>
+
+                        <strong id="studentId">—</strong>
+                    </div>
+
+                    <div class="information-box">
+                        <span>Department / Class</span>
+
+                        <strong id="studentDepartment">—</strong>
+                    </div>
+
+                    <div class="information-box">
+                        <span>Level</span>
+
+                        <strong id="studentLevel">—</strong>
+                    </div>
+
+                    <div class="information-box">
+                        <span>Institution</span>
+
+                        <strong id="institutionName">—</strong>
+                    </div>
+
+                    <div class="information-box">
+                        <span>Last Scan Time</span>
+
+                        <strong id="scanTime">—</strong>
+                    </div>
+
+                    <div
+                        id="statusMessage"
+                        class="status-message"
+                    >
+                        —
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        "use strict";
+
+        const gateScanForm = document.getElementById(
+            "gateScanForm"
+        );
+
+        const scannedValueInput = document.getElementById(
+            "scannedValue"
+        );
+
+        const scanButton = document.getElementById(
+            "scanButton"
+        );
+
+        const loadingMessage = document.getElementById(
+            "loadingMessage"
+        );
+
+        const resultCard = document.getElementById(
+            "resultCard"
+        );
+
+        const resultTitle = document.getElementById(
+            "resultTitle"
+        );
+
+        const resultSubtitle = document.getElementById(
+            "resultSubtitle"
+        );
+
+        const studentPhoto = document.getElementById(
+            "studentPhoto"
+        );
+
+        const studentName = document.getElementById(
+            "studentName"
+        );
+
+        const studentId = document.getElementById(
+            "studentId"
+        );
+
+        const studentDepartment = document.getElementById(
+            "studentDepartment"
+        );
+
+        const studentLevel = document.getElementById(
+            "studentLevel"
+        );
+
+        const institutionName = document.getElementById(
+            "institutionName"
+        );
+
+        const scanTime = document.getElementById(
+            "scanTime"
+        );
+
+        const statusMessage = document.getElementById(
+            "statusMessage"
+        );
+
+        function getCsrfToken() {
+            const csrfInput = document.querySelector(
+                "input[name='csrfmiddlewaretoken']"
+            );
+
+            return csrfInput
+                ? csrfInput.value
+                : "";
+        }
+
+        function showStudentPhoto(student) {
+            const name = student.name || "S";
+            const firstLetter = name
+                .trim()
+                .charAt(0)
+                .toUpperCase();
+
+            if (student.photo_url) {
+                studentPhoto.innerHTML = "";
+
+                const image = document.createElement(
+                    "img"
+                );
+
+                image.src = student.photo_url;
+                image.alt = student.name;
+
+                studentPhoto.appendChild(image);
+                return;
+            }
+
+            studentPhoto.textContent = firstLetter;
+        }
+
+        function showResult(data, allowed) {
+            const student = data.student || {};
+            const institution = data.institution || {};
+            const attendance = data.attendance || {};
+
+            resultCard.classList.add("show");
+
+            resultCard.classList.remove(
+                "allowed",
+                "denied"
+            );
+
+            resultCard.classList.add(
+                allowed
+                    ? "allowed"
+                    : "denied"
+            );
+
+            resultTitle.textContent = allowed
+                ? "Entry Allowed"
+                : "Entry Denied";
+
+            resultSubtitle.textContent = allowed
+                ? "Gate attendance status verified."
+                : "Identity card verification failed.";
+
+            studentName.textContent = student.name || "—";
+            studentId.textContent = student.student_id || "—";
+
+            studentDepartment.textContent = (
+                student.department || "—"
+            );
+
+            studentLevel.textContent = student.level || "—";
+
+            institutionName.textContent = (
+                institution.name || "—"
+            );
+
+            scanTime.textContent = (
+                attendance.last_scanned_at || "—"
+            );
+
+            statusMessage.textContent = data.message || "—";
+
+            showStudentPhoto(student);
+        }
+
+        gateScanForm.addEventListener(
+            "submit",
+            async function (event) {
+                event.preventDefault();
+
+                const scannedValue = (
+                    scannedValueInput.value || ""
+                ).trim();
+
+                if (!scannedValue) {
+                    scannedValueInput.focus();
+                    return;
+                }
+
+                scanButton.disabled = true;
+                loadingMessage.classList.add("show");
+
+                const formData = new FormData(
+                    gateScanForm
+                );
+
+                try {
+                    const response = await fetch(
+                        gateScanForm.action,
+                        {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": getCsrfToken(),
+                            },
+                            body: formData,
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    showResult(
+                        data,
+                        response.ok && data.success
+                    );
+
+                    if (response.ok && data.success) {
+                        scannedValueInput.value = "";
+
+                        window.setTimeout(
+                            function () {
+                                scannedValueInput.focus();
+                            },
+                            150
+                        );
+                    }
+                } catch (error) {
+                    showResult(
+                        {
+                            message: (
+                                "Scanner request complete nahi hui. "
+                                + "Internet/server connection check karein."
+                            ),
+                        },
+                        false
+                    );
+                } finally {
+                    scanButton.disabled = false;
+                    loadingMessage.classList.remove("show");
+                }
+            }
+        );
+    </script>
+</body>
+</html>

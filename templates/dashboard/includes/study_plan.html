@@ -1,0 +1,310 @@
+<!-- =========================================================
+     Dynamic ALI Smart Study Plan
+========================================================== -->
+
+<section class="dashboard-card study-plan-card">
+
+    <div class="card-header study-plan-header">
+        <div>
+            <h2>
+                {% if today_study_plan %}
+                    {{ today_study_plan.title }}
+                {% else %}
+                    Today's Smart Study Plan
+                {% endif %}
+            </h2>
+
+            <p class="study-plan-subtitle">
+                {% if today_study_plan.summary %}
+                    {{ today_study_plan.summary }}
+                {% else %}
+                    Personalized according to your learning progress
+                {% endif %}
+            </p>
+        </div>
+
+        <span class="ai-generated-badge">
+            <i class="bi bi-stars"></i>
+            ALI Generated
+        </span>
+    </div>
+
+
+    <!-- Plan completion summary -->
+
+    {% if today_study_plan %}
+        <div class="study-plan-progress-summary">
+            <div>
+                <strong>
+                    {{ today_plan_completed_tasks }}/{{ today_plan_total_tasks }}
+                    tasks completed
+                </strong>
+
+                <span>
+                    {{ today_plan_completion }}%
+                </span>
+            </div>
+
+            <div class="study-plan-progress-track">
+                <span
+                    class="study-plan-progress-value"
+                    data-plan-progress="{{ today_plan_completion }}"
+                ></span>
+            </div>
+        </div>
+    {% endif %}
+
+
+    <div class="study-plan-timeline">
+
+        {% for task in today_study_tasks %}
+
+            <article
+                class="study-plan-item
+                {% if task.status == 'completed' %}
+                    task-completed
+                {% elif task.status == 'skipped' %}
+                    task-skipped
+                {% elif task.status == 'in_progress' %}
+                    task-in-progress
+                {% endif %}"
+            >
+
+                <!-- Task time -->
+
+                <div class="study-plan-time">
+
+                    {% if task.status == "completed" %}
+                        <span class="timeline-dot timeline-dot-green"></span>
+
+                    {% elif task.status == "in_progress" %}
+                        <span class="timeline-dot timeline-dot-blue"></span>
+
+                    {% elif task.task_type == "break" %}
+                        <span class="timeline-dot timeline-dot-orange"></span>
+
+                    {% elif task.task_type == "teach_back" %}
+                        <span class="timeline-dot timeline-dot-cyan"></span>
+
+                    {% else %}
+                        <span class="timeline-dot timeline-dot-purple"></span>
+                    {% endif %}
+
+                    <div>
+                        <strong>
+                            {% if task.scheduled_time %}
+                                {{ task.scheduled_time|time:"h:i A" }}
+                            {% else %}
+                                Flexible
+                            {% endif %}
+                        </strong>
+
+                        <small>
+                            {{ task.get_task_type_display }}
+                        </small>
+                    </div>
+                </div>
+
+
+                <!-- Task information -->
+
+                <div class="study-plan-content">
+
+                    {% if task.task_type == "concept_review" %}
+
+                        <div class="study-plan-icon study-plan-icon-green">
+                            <i class="bi bi-book-half"></i>
+                        </div>
+
+                    {% elif task.task_type == "quiz_practice" %}
+
+                        <div class="study-plan-icon study-plan-icon-blue">
+                            <i class="bi bi-ui-checks-grid"></i>
+                        </div>
+
+                    {% elif task.task_type == "hands_on" %}
+
+                        <div class="study-plan-icon study-plan-icon-purple">
+                            <i class="bi bi-code-square"></i>
+                        </div>
+
+                    {% elif task.task_type == "revision" %}
+
+                        <div class="study-plan-icon study-plan-icon-purple">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </div>
+
+                    {% elif task.task_type == "notes" %}
+
+                        <div class="study-plan-icon study-plan-icon-blue">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                    {% elif task.task_type == "teach_back" %}
+
+                        <div class="study-plan-icon study-plan-icon-cyan">
+                            <i class="bi bi-mic-fill"></i>
+                        </div>
+
+                    {% elif task.task_type == "break" %}
+
+                        <div class="study-plan-icon study-plan-icon-orange">
+                            <i class="bi bi-cup-hot-fill"></i>
+                        </div>
+
+                    {% else %}
+
+                        <div class="study-plan-icon study-plan-icon-purple">
+                            <i class="bi bi-stars"></i>
+                        </div>
+
+                    {% endif %}
+
+
+                    <div class="study-plan-information">
+                        <h3>{{ task.title }}</h3>
+
+                        <p>
+                            {{ task.description|default:"ALI learning activity" }}
+
+                            <span>•</span>
+
+                            {{ task.duration_minutes }} minutes
+                        </p>
+                    </div>
+
+
+                    <!-- Task actions -->
+
+                    <div class="study-plan-task-actions">
+
+                        {% if task.status == "completed" %}
+
+                            <span class="study-plan-button button-green">
+                                Completed
+                                <i class="bi bi-check-circle-fill"></i>
+                            </span>
+
+                        {% elif task.status == "skipped" %}
+
+                            <span class="study-plan-button button-orange">
+                                Skipped
+                                <i class="bi bi-skip-forward-fill"></i>
+                            </span>
+
+                        {% elif task.status == "in_progress" %}
+
+                            <form
+                                method="post"
+                                action="{% url 'dashboard:complete_study_plan_task' task.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="study-plan-button button-green"
+                                >
+                                    Complete
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                            </form>
+
+                        {% else %}
+
+                            <form
+                                method="post"
+                                action="{% url 'dashboard:start_study_plan_task' task.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="study-plan-button button-purple"
+                                >
+                                    Start
+                                    <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="study-plan-empty">
+                <i class="bi bi-calendar2-plus"></i>
+
+                <h3>No study tasks available</h3>
+
+                <p>
+                    Add a learning subject so ALI can prepare
+                    your personalized daily schedule.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="study-plan-footer">
+
+        <a
+            href="{% url 'dashboard:study_planner' %}"
+            class="view-plan-button"
+        >
+            View Full Study Plan
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+</section>
+
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+        const progressBars =
+            document.querySelectorAll(
+                "[data-plan-progress]"
+            );
+
+        progressBars.forEach(function (progressBar) {
+            const rawValue = Number(
+                progressBar.dataset.planProgress
+            );
+
+            const safeValue = Math.min(
+                100,
+                Math.max(
+                    0,
+                    Number.isFinite(rawValue)
+                        ? rawValue
+                        : 0
+                )
+            );
+
+            progressBar.style.width = "0%";
+
+            window.requestAnimationFrame(
+                function () {
+                    window.setTimeout(
+                        function () {
+                            progressBar.style.width =
+                                safeValue + "%";
+                        },
+                        150
+                    );
+                }
+            );
+        });
+    }
+);
+</script>

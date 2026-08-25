@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fee Ledger | AI LMS</title>
+    <style>
+        *{box-sizing:border-box}body{margin:0;background:#eff4fb;color:#10234c;font-family:Inter,"Segoe UI",Arial,sans-serif}.layout{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{padding:30px 18px;background:linear-gradient(180deg,#071e54,#102e74);color:#fff}.brand{margin:0 0 32px;font-family:Georgia,serif;font-size:29px}.brand small{display:block;margin-top:6px;color:#b9c8e9;font-family:Inter,sans-serif;font-size:12px}.nav{display:block;margin:8px 0;padding:13px 14px;border-radius:8px;color:#eaf0ff;text-decoration:none;font-weight:700}.nav.active,.nav:hover{background:#345cd3}.nav.logout{margin-top:28px;color:#ffd6da}main{padding:38px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}.top h1{margin:0;font-size:31px}.top p{margin:7px 0 0;color:#657592}.filters{display:flex;gap:12px;align-items:end;margin:28px 0 20px;padding:18px;border:1px solid #d4dfed;border-radius:12px;background:#fff}.field label{display:block;margin-bottom:6px;font-size:11px;font-weight:800}.field input{padding:10px;border:1px solid #c4d1e4;border-radius:7px}.button{padding:11px 15px;border:0;border-radius:7px;background:#2857bd;color:#fff;font-weight:800;cursor:pointer;text-decoration:none}.clear{background:#fff;border:1px solid #b8c9e1;color:#10234c}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{padding:20px;border:1px solid #d4dfed;border-radius:12px;background:#fff}.card span{display:block;color:#657592;font-size:12px;font-weight:800}.card strong{display:block;margin-top:8px;font-size:26px}.debit{color:#087f5b}.credit{color:#2857bd}.outstanding{color:#b77900}.panel{margin-top:22px;overflow:hidden;border:1px solid #d4dfed;border-radius:12px;background:#fff}.panel h2{margin:0;padding:19px 20px;border-bottom:1px solid #d4dfed;font-size:18px}table{width:100%;border-collapse:collapse}th,td{padding:14px 16px;border-bottom:1px solid #d4dfed;text-align:left;font-size:13px}th{background:#f3f7fc;color:#37517b;font-size:11px;text-transform:uppercase}td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:right}.muted{color:#657592;font-size:12px}@media(max-width:850px){.layout{grid-template-columns:1fr}.side{padding:16px}.brand{margin-bottom:12px}.nav{display:inline-block;margin:4px}.nav.logout{margin-top:4px}.cards{grid-template-columns:1fr}.filters{flex-wrap:wrap}main{padding:20px}.panel{overflow-x:auto}}
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="side">
+            <h2 class="brand">AI LMS <small>Fee Administration</small></h2>
+            <a class="nav" href="{% url 'admin_fee_dashboard' %}">Fee Reports</a>
+            <a class="nav active" href="{% url 'fee_ledger' %}">Ledger / Accounting</a>
+            <a class="nav" href="{% url 'generate_fee_voucher' %}">Generate Voucher</a>
+            <a class="nav" href="{% url 'all_fee_vouchers' %}">All Vouchers</a>
+            <a class="nav" href="{% url 'fee_payment_history' %}">Payment Verification</a>
+            <a class="nav logout" href="{% url 'logout' %}">Logout</a>
+        </aside>
+        <main>
+            <div class="top"><div><h1>Ledger / Accounting</h1><p>Verified fee payments ki balanced debit aur credit entries.</p></div></div>
+            <form class="filters" method="get"><div class="field"><label>From Date</label><input type="date" name="date_from" value="{{ date_from }}"></div><div class="field"><label>To Date</label><input type="date" name="date_to" value="{{ date_to }}"></div><button class="button" type="submit">Apply Filter</button><a class="button clear" href="{% url 'fee_ledger' %}">Clear</a></form>
+            <div class="cards"><div class="card"><span>Total Bank Debit</span><strong class="debit">Rs. {{ total_debits|floatformat:2 }}</strong></div><div class="card"><span>Total Fee Receivable Credit</span><strong class="credit">Rs. {{ total_credits|floatformat:2 }}</strong></div><div class="card"><span>Outstanding Receivable</span><strong class="outstanding">Rs. {{ outstanding_amount|floatformat:2 }}</strong></div></div>
+            <section class="panel"><h2>Ledger Entries</h2><table><thead><tr><th>Date</th><th>Voucher</th><th>Student</th><th>Transaction</th><th>Description</th><th>Debit</th><th>Credit</th></tr></thead><tbody>{% for entry in entries %}<tr><td>{{ entry.entry_date|date:"d M Y, h:i A" }}</td><td>{{ entry.voucher.voucher_no }}</td><td>{% firstof entry.voucher.student.user.get_full_name entry.voucher.student.user.username %}<br><span class="muted">{{ entry.voucher.student.student_id }}</span></td><td>{{ entry.payment.transaction_id }}</td><td>{{ entry.get_entry_type_display }}</td><td>{% if entry.debit_amount %}Rs. {{ entry.debit_amount|floatformat:2 }}{% else %}—{% endif %}</td><td>{% if entry.credit_amount %}Rs. {{ entry.credit_amount|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="7">Abhi koi verified payment ledger mein nahi hai.</td></tr>{% endfor %}</tbody></table></section>
+        </main>
+    </div>
+</body>
+</html>

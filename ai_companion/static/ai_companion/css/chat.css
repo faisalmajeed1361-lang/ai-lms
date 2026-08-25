@@ -1,0 +1,2434 @@
+/* ============================================================
+   ALI AI Companion Chat
+   Premium Purple-Cyan Theme
+   Developed by: Faisal Majeed
+============================================================ */
+
+/* ============================================================
+   Page Layout
+============================================================ */
+
+.ali-chat-page {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+
+    height: calc(100vh - 108px);
+    min-height: 680px;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(124, 92, 246, 0.22);
+    border-radius: 20px;
+
+    background:
+        radial-gradient(
+            circle at 75% 5%,
+            rgba(37, 99, 235, 0.12),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 20% 90%,
+            rgba(124, 58, 237, 0.1),
+            transparent 30%
+        ),
+        #07111f;
+
+    box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.32);
+}
+
+
+/* ============================================================
+   Conversation History Sidebar
+============================================================ */
+
+.ali-history-sidebar {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 18px;
+
+    overflow-y: auto;
+
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(14, 24, 43, 0.98),
+            rgba(7, 16, 29, 0.98)
+        );
+}
+
+.ali-new-chat-button {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #8b5cf6,
+            #4f46e5
+        );
+
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+
+    box-shadow:
+        0 12px 24px rgba(124, 58, 237, 0.25);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.ali-new-chat-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 16px 30px rgba(124, 58, 237, 0.35);
+}
+
+.ali-history-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 0 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.ali-history-search i {
+    color: #8290a6;
+    font-size: 14px;
+}
+
+.ali-history-search input {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px 0;
+
+    outline: none;
+    border: none;
+
+    background: transparent;
+    color: white;
+
+    font-size: 12px;
+}
+
+.ali-history-search input::placeholder {
+    color: #718096;
+}
+
+.ali-history-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ali-history-label {
+    margin: 8px 5px 4px;
+
+    color: #718096;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ali-history-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    padding: 11px 10px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background: transparent;
+    color: #a8b4c7;
+
+    font-size: 12px;
+    text-align: left;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.ali-history-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ali-history-item:hover,
+.ali-history-item.active {
+    border-color: rgba(139, 92, 246, 0.25);
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.16),
+            rgba(37, 99, 235, 0.08)
+        );
+    color: white;
+}
+
+.ali-learning-mode {
+    margin-top: auto;
+}
+
+.ali-learning-mode-label {
+    display: block;
+    margin-bottom: 8px;
+
+    color: #718096;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ali-mode-button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+
+    width: 100%;
+    padding: 11px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+
+    background: rgba(255, 255, 255, 0.035);
+    color: white;
+
+    font-size: 12px;
+    text-align: left;
+}
+
+.ali-mode-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.22),
+            rgba(37, 99, 235, 0.12)
+        );
+
+    color: #c4b5fd;
+}
+
+
+/* ============================================================
+   Main Chat Container
+============================================================ */
+
+.ali-chat-container {
+    display: grid;
+    min-width: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+
+    background:
+        radial-gradient(
+            circle at 50% 12%,
+            rgba(79, 70, 229, 0.09),
+            transparent 30%
+        ),
+        linear-gradient(
+            180deg,
+            #0b1728,
+            #081321
+        );
+}
+
+
+/* ============================================================
+   Chat Header
+============================================================ */
+
+.ali-chat-header {
+    display: flex;
+    min-height: 78px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 14px 22px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+
+    background:
+        rgba(9, 19, 35, 0.78);
+
+    backdrop-filter: blur(18px);
+}
+
+.ali-chat-heading {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 13px;
+}
+
+.ali-chat-heading h1 {
+    margin: 0;
+
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.ali-chat-heading p {
+    margin: 3px 0 0;
+
+    overflow: hidden;
+
+    color: #8492a6;
+    font-size: 11px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ali-avatar {
+    position: relative;
+
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #7c3aed
+        );
+
+    color: white;
+    font-size: 23px;
+
+    box-shadow:
+        0 10px 24px rgba(79, 70, 229, 0.28);
+}
+
+.ali-online-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+
+    width: 11px;
+    height: 11px;
+
+    border: 2px solid #0b1728;
+    border-radius: 50%;
+
+    background: #22c55e;
+}
+
+.ali-history-toggle {
+    display: none;
+}
+
+.ali-chat-header-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.ali-header-button {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+
+    background: rgba(255, 255, 255, 0.035);
+    color: #a8b4c7;
+
+    font-size: 16px;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.ali-header-button:hover {
+    transform: translateY(-2px);
+    background: rgba(124, 58, 237, 0.14);
+    color: white;
+}
+
+
+/* ============================================================
+   Chat Messages
+============================================================ */
+
+.ali-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    padding:
+        30px clamp(24px, 5vw, 78px);
+
+    overflow-y: auto;
+}
+
+.ali-date-separator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #718096;
+    font-size: 10px;
+}
+
+.ali-date-separator::before,
+.ali-date-separator::after {
+    height: 1px;
+    flex: 1;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    content: "";
+}
+
+.ali-message {
+    display: flex;
+    max-width: 920px;
+    gap: 13px;
+}
+
+.ali-message-assistant {
+    align-self: flex-start;
+}
+
+.ali-message-user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.ali-message-avatar {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #7c3aed
+        );
+
+    color: white;
+    font-size: 18px;
+}
+
+.ali-message-wrapper {
+    min-width: 0;
+}
+
+.ali-message-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 8px;
+}
+
+.ali-message-user .ali-message-meta {
+    justify-content: flex-end;
+}
+
+.ali-message-meta strong {
+    color: white;
+    font-size: 12px;
+}
+
+.ali-message-meta span {
+    color: #718096;
+    font-size: 9px;
+}
+
+.ali-message-bubble {
+    padding: 17px 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 6px 16px 16px 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #15243b,
+            #111f33
+        );
+
+    color: #d8e0ec;
+
+    font-size: 14px;
+    line-height: 1.75;
+
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.ali-message-user .ali-message-bubble {
+    border-radius: 16px 6px 16px 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #6d28d9,
+            #4f46e5
+        );
+
+    color: white;
+}
+
+.ali-message-bubble p + p {
+    margin-top: 10px;
+}
+
+.ali-suggested-prompts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+
+    margin-top: 16px;
+}
+
+.ali-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 11px;
+
+    border: 1px solid rgba(139, 92, 246, 0.24);
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.1),
+            rgba(37, 99, 235, 0.06)
+        );
+
+    color: #d6c6ff;
+
+    font-size: 11px;
+    text-align: left;
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease;
+}
+
+.ali-suggestion:hover {
+    transform: translateY(-2px);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.2),
+            rgba(37, 99, 235, 0.1)
+        );
+}
+
+.ali-message-actions {
+    display: flex;
+    gap: 6px;
+
+    margin-top: 7px;
+}
+
+.ali-message-actions button {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    place-items: center;
+
+    border-radius: 8px;
+    background: transparent;
+
+    color: #718096;
+}
+
+.ali-message-actions button:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: white;
+}
+
+
+/* ============================================================
+   Composer
+============================================================ */
+
+.ali-composer-section {
+    padding:
+        12px clamp(24px, 5vw, 78px) 16px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+
+    background:
+        rgba(8, 18, 32, 0.88);
+
+    backdrop-filter: blur(18px);
+}
+
+.ali-context-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 9px;
+}
+
+.ali-context-information {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+
+    color: #8492a6;
+    font-size: 10px;
+}
+
+.ali-context-information i {
+    color: #c084fc;
+}
+
+.ali-context-bar > button {
+    flex-shrink: 0;
+
+    background: transparent;
+    color: #a78bfa;
+
+    font-size: 10px;
+}
+
+.ali-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+
+    padding: 8px;
+
+    border: 1px solid rgba(139, 92, 246, 0.28);
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #15243b,
+            #111f33
+        );
+
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.22),
+        0 0 22px rgba(124, 58, 237, 0.06);
+}
+
+.ali-composer textarea {
+    width: 100%;
+    max-height: 160px;
+    min-height: 42px;
+
+    padding: 10px 6px;
+
+    resize: none;
+
+    outline: none;
+    border: none;
+
+    background: transparent;
+    color: white;
+
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ali-composer textarea::placeholder {
+    color: #718096;
+}
+
+.ali-composer-action,
+.ali-send-button {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    place-items: center;
+
+    border-radius: 11px;
+}
+
+.ali-composer-action {
+    background: transparent;
+    color: #8492a6;
+
+    font-size: 16px;
+}
+
+.ali-composer-action:hover {
+    background: rgba(255, 255, 255, 0.055);
+    color: white;
+}
+
+.ali-send-button {
+    background:
+        linear-gradient(
+            135deg,
+            #8b5cf6,
+            #4f46e5
+        );
+
+    color: white;
+    font-size: 17px;
+
+    box-shadow:
+        0 9px 20px rgba(124, 58, 237, 0.25);
+}
+
+.ali-chat-disclaimer {
+    margin-top: 8px;
+
+    color: #66758a;
+
+    font-size: 9px;
+    text-align: center;
+}
+
+
+/* ============================================================
+   Responsive Chat
+============================================================ */
+
+@media (max-width: 1100px) {
+    .ali-chat-page {
+        grid-template-columns: 280px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 950px) {
+    .ali-chat-page {
+        position: relative;
+        grid-template-columns: 1fr;
+    }
+
+    .ali-history-sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 50;
+
+        width: min(310px, 88vw);
+
+        transform: translateX(-105%);
+
+        box-shadow:
+            20px 0 45px rgba(0, 0, 0, 0.4);
+
+        transition: transform 0.28s ease;
+    }
+
+    .ali-history-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .ali-history-toggle {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        place-items: center;
+
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+
+        background: rgba(255, 255, 255, 0.035);
+        color: white;
+    }
+}
+
+@media (max-width: 650px) {
+    .ali-chat-page {
+        height: calc(100vh - 92px);
+        min-height: 580px;
+
+        border-radius: 0;
+    }
+
+    .ali-chat-header {
+        min-height: 70px;
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .ali-chat-heading h1 {
+        font-size: 16px;
+    }
+
+    .ali-chat-heading p {
+        max-width: 165px;
+    }
+
+    .ali-messages {
+        padding: 22px 12px;
+    }
+
+    .ali-message {
+        max-width: 100%;
+    }
+
+    .ali-message-bubble {
+        padding: 14px;
+        font-size: 13px;
+    }
+
+    .ali-suggested-prompts {
+        grid-template-columns: 1fr;
+    }
+
+    .ali-composer-section {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+
+    .ali-context-information span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+/* ============================================================
+   ALI Loading and Error States
+============================================================ */
+
+.ali-thinking-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px;
+}
+
+.ali-thinking-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+    animation: aliThinkingBounce 1.1s infinite ease-in-out;
+}
+
+.ali-thinking-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.ali-thinking-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes aliThinkingBounce {
+
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
+    }
+}
+
+.ali-chat-error {
+    width: fit-content;
+    max-width: 650px;
+    margin: 12px auto;
+    padding: 11px 15px;
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.08);
+    color: #f87171;
+    font-size: 13px;
+    text-align: center;
+}
+
+.ali-send-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+/* ============================================================
+   Student-Friendly Light Theme Override
+============================================================ */
+:root {
+    --ali-light-bg: #f4f7fc;
+    --ali-light-surface: #ffffff;
+    --ali-light-soft: #f7f9ff;
+    --ali-light-sidebar: #eef3ff;
+    --ali-light-primary: #5b5ce2;
+    --ali-light-primary-dark: #4748c9;
+    --ali-light-primary-soft: #ececff;
+    --ali-light-text: #172033;
+    --ali-light-muted: #64748b;
+    --ali-light-border: #dfe6f1;
+}
+
+.ali-chat-page {
+    border-color: var(--ali-light-border);
+    background: var(--ali-light-bg);
+    box-shadow: 0 18px 45px rgba(46, 55, 92, 0.12);
+}
+
+.ali-history-sidebar {
+    border-right-color: var(--ali-light-border);
+    background: linear-gradient(180deg, #f8faff, var(--ali-light-sidebar));
+}
+
+.ali-history-search,
+.ali-mode-button,
+.ali-header-button,
+.ali-composer {
+    border-color: var(--ali-light-border);
+    background: var(--ali-light-surface);
+}
+
+.ali-history-search input,
+.ali-mode-button,
+.ali-chat-heading h1,
+.ali-message-meta strong,
+.ali-composer textarea {
+    color: var(--ali-light-text);
+}
+
+.ali-history-search i,
+.ali-history-search input::placeholder,
+.ali-chat-heading p,
+.ali-message-meta span,
+.ali-context-information,
+.ali-composer textarea::placeholder,
+.ali-chat-disclaimer {
+    color: var(--ali-light-muted);
+}
+
+.ali-history-item {
+    color: #475569;
+}
+
+.ali-history-item:hover,
+.ali-history-item.active {
+    border-color: #cfd3ff;
+    background: var(--ali-light-primary-soft);
+    color: var(--ali-light-primary-dark);
+}
+
+.ali-mode-icon {
+    background: var(--ali-light-primary-soft);
+    color: var(--ali-light-primary);
+}
+
+.ali-chat-container {
+    background: linear-gradient(180deg, #ffffff, #f8faff);
+}
+
+.ali-chat-header,
+.ali-composer-section {
+    border-color: var(--ali-light-border);
+    background: rgba(255, 255, 255, 0.94);
+}
+
+.ali-header-button {
+    color: var(--ali-light-muted);
+}
+
+.ali-header-button:hover {
+    background: var(--ali-light-primary-soft);
+    color: var(--ali-light-primary);
+}
+
+.ali-online-dot {
+    border-color: #ffffff;
+}
+
+.ali-date-separator::before,
+.ali-date-separator::after {
+    background: var(--ali-light-border);
+}
+
+.ali-message-bubble {
+    border-color: var(--ali-light-border);
+    background: var(--ali-light-surface);
+    color: #334155;
+    box-shadow: 0 8px 22px rgba(51, 65, 85, 0.08);
+}
+
+.ali-message-user .ali-message-bubble {
+    border-color: transparent;
+    background: linear-gradient(135deg, #696af0, var(--ali-light-primary));
+    color: #ffffff;
+}
+
+.ali-suggestion {
+    border-color: #d8d9ff;
+    background: #f7f7ff;
+    color: var(--ali-light-primary-dark);
+}
+
+.ali-suggestion:hover {
+    background: var(--ali-light-primary-soft);
+}
+
+.ali-message-actions button:hover,
+.ali-composer-action:hover {
+    background: #eef2f7;
+    color: var(--ali-light-text);
+}
+
+.ali-context-information i,
+.ali-context-bar > button {
+    color: var(--ali-light-primary);
+}
+
+.ali-composer {
+    box-shadow: 0 12px 28px rgba(51, 65, 85, 0.10);
+}
+
+.ali-composer:focus-within {
+    border-color: var(--ali-light-primary);
+    box-shadow: 0 0 0 3px rgba(91, 92, 226, 0.10);
+}
+
+.ali-composer-action {
+    color: var(--ali-light-muted);
+}
+
+.ali-chat-error {
+    border-color: #fecaca;
+    background: #fff1f2;
+    color: #dc2626;
+}
+
+/* Optional dark mode */
+body.ali-dark-mode .ali-chat-page {
+    background: #07111f;
+}
+
+body.ali-dark-mode .ali-history-sidebar {
+    background: linear-gradient(180deg, rgba(14,24,43,.98), rgba(7,16,29,.98));
+}
+
+body.ali-dark-mode .ali-chat-container {
+    background: linear-gradient(180deg, #0b1728, #081321);
+}
+
+body.ali-dark-mode .ali-chat-header,
+body.ali-dark-mode .ali-composer-section {
+    background: rgba(8, 18, 32, .92);
+}
+
+body.ali-dark-mode .ali-history-search,
+body.ali-dark-mode .ali-mode-button,
+body.ali-dark-mode .ali-header-button,
+body.ali-dark-mode .ali-composer,
+body.ali-dark-mode .ali-message-bubble {
+    background: #15243b;
+    border-color: rgba(255,255,255,.08);
+}
+
+body.ali-dark-mode .ali-history-search input,
+body.ali-dark-mode .ali-mode-button,
+body.ali-dark-mode .ali-chat-heading h1,
+body.ali-dark-mode .ali-message-meta strong,
+body.ali-dark-mode .ali-composer textarea {
+    color: #ffffff;
+}
+
+/* ============================================================
+   ALI Theme Final Polish
+   Better contrast, typography and premium appearance
+============================================================ */
+
+.ali-chat-page {
+    border-color: #d7deeb;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f7f9fe 0%,
+            #f1f5ff 45%,
+            #f8faff 100%
+        );
+
+    box-shadow:
+        0 20px 55px rgba(37, 48, 82, 0.14);
+}
+
+
+/* ============================================================
+   Sidebar Improvements
+============================================================ */
+
+.ali-history-sidebar {
+    background:
+        linear-gradient(
+            180deg,
+            #f7f8ff 0%,
+            #eef2ff 100%
+        );
+
+    border-right-color: #d9e0ef;
+}
+
+.ali-new-chat-button {
+    min-height: 50px;
+
+    font-size: 14px;
+    font-weight: 750;
+
+    letter-spacing: 0.01em;
+
+    background:
+        linear-gradient(
+            135deg,
+            #7c5cf4,
+            #5b5ce2
+        );
+
+    box-shadow:
+        0 12px 25px rgba(91, 92, 226, 0.25);
+}
+
+.ali-history-search {
+    min-height: 42px;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    box-shadow:
+        0 4px 12px rgba(51, 65, 85, 0.05);
+}
+
+.ali-history-search input {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ali-history-label {
+    color: #65738a;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 0.07em;
+}
+
+.ali-history-item {
+    min-height: 42px;
+
+    padding: 11px 11px;
+
+    color: #3d4b61;
+
+    font-size: 13px;
+    font-weight: 550;
+}
+
+.ali-history-item i {
+    font-size: 13px;
+}
+
+.ali-history-item:hover {
+    border-color: #d3d5ff;
+
+    background: rgba(236, 236, 255, 0.8);
+
+    color: #4f46c7;
+}
+
+.ali-history-item.active {
+    border-color: #c6c9ff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #e9e9ff,
+            #f1efff
+        );
+
+    color: #4f46c7;
+
+    font-weight: 700;
+
+    box-shadow:
+        inset 3px 0 0 #6366f1,
+        0 5px 14px rgba(79, 70, 199, 0.07);
+}
+
+.ali-learning-mode-label {
+    color: #65738a;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ali-mode-button {
+    min-height: 54px;
+
+    color: #263248;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    box-shadow:
+        0 5px 14px rgba(51, 65, 85, 0.06);
+}
+
+
+/* ============================================================
+   Main Area Improvements
+============================================================ */
+
+.ali-chat-container {
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(99, 102, 241, 0.045),
+            transparent 32%
+        ),
+        linear-gradient(
+            180deg,
+            #ffffff,
+            #f8faff
+        );
+}
+
+.ali-chat-header {
+    min-height: 82px;
+
+    background: rgba(255, 255, 255, 0.96);
+
+    box-shadow:
+        0 4px 14px rgba(51, 65, 85, 0.04);
+}
+
+.ali-chat-heading h1 {
+    color: #172033;
+
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ali-chat-heading p {
+    color: #66758c;
+
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.ali-avatar {
+    box-shadow:
+        0 10px 25px rgba(91, 92, 226, 0.27);
+}
+
+.ali-header-button {
+    color: #5f6f86;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 4px 12px rgba(51, 65, 85, 0.05);
+}
+
+.ali-header-button:hover {
+    background: #eeeeff;
+
+    color: #5556d8;
+}
+
+
+/* ============================================================
+   Chat Message Improvements
+============================================================ */
+
+.ali-messages {
+    gap: 30px;
+}
+
+.ali-date-separator {
+    color: #718096;
+
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.ali-message-meta strong {
+    color: #172033;
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ali-message-meta span {
+    color: #7f8da3;
+
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.ali-message-bubble {
+    padding: 19px 20px;
+
+    border-color: #dbe3ef;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #fbfcff
+        );
+
+    color: #273449;
+
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.8;
+
+    box-shadow:
+        0 10px 28px rgba(51, 65, 85, 0.09);
+}
+
+.ali-message-bubble p {
+    color: inherit;
+
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.ali-message-bubble strong,
+.ali-message-bubble b {
+    font-weight: 800;
+}
+
+.ali-message-user .ali-message-bubble {
+    background:
+        linear-gradient(
+            135deg,
+            #6c63ed,
+            #5557db
+        );
+
+    color: #ffffff;
+
+    font-weight: 550;
+
+    box-shadow:
+        0 10px 25px rgba(85, 87, 219, 0.2);
+}
+
+.ali-suggested-prompts {
+    gap: 10px;
+}
+
+.ali-suggestion {
+    min-height: 44px;
+
+    padding: 12px 13px;
+
+    border-color: #d6d8ff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f8f7ff,
+            #f2f3ff
+        );
+
+    color: #4b4dc8;
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.ali-suggestion:hover {
+    border-color: #bbbfff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #eeeeff,
+            #e8eaff
+        );
+
+    color: #3f42b7;
+}
+
+.ali-message-actions button {
+    color: #78879d;
+
+    font-size: 14px;
+}
+
+.ali-message-actions button:hover {
+    color: #4f46c7;
+
+    background: #eef0ff;
+}
+
+
+/* ============================================================
+   Composer Improvements
+============================================================ */
+
+.ali-composer-section {
+    background: rgba(255, 255, 255, 0.97);
+}
+
+.ali-context-information {
+    color: #65738a;
+
+    font-size: 11px;
+    font-weight: 550;
+}
+
+.ali-context-bar > button {
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.ali-composer {
+    min-height: 60px;
+
+    border-color: #cfd5ff;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 12px 30px rgba(51, 65, 85, 0.1);
+}
+
+.ali-composer textarea {
+    color: #1e293b;
+
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.ali-composer textarea::placeholder {
+    color: #8290a6;
+
+    font-weight: 500;
+}
+
+.ali-composer-action {
+    color: #6d7b90;
+
+    font-size: 17px;
+}
+
+.ali-send-button {
+    width: 44px;
+    height: 44px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #745cf2,
+            #5557db
+        );
+
+    box-shadow:
+        0 9px 22px rgba(85, 87, 219, 0.26);
+}
+
+.ali-chat-disclaimer {
+    color: #738198;
+
+    font-size: 10px;
+    font-weight: 500;
+}
+
+
+/* ============================================================
+   Better Focus States
+============================================================ */
+
+.ali-history-search:focus-within,
+.ali-composer:focus-within {
+    border-color: #7778e8;
+
+    box-shadow:
+        0 0 0 3px rgba(99, 102, 241, 0.11);
+}
+
+
+/* ============================================================
+   Mobile Typography
+============================================================ */
+
+@media (max-width: 650px) {
+
+    .ali-chat-heading h1 {
+        font-size: 18px;
+    }
+
+    .ali-chat-heading p {
+        font-size: 11px;
+    }
+
+    .ali-message-bubble {
+        padding: 15px;
+
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .ali-history-item {
+        font-size: 13px;
+    }
+
+    .ali-composer textarea {
+        font-size: 14px;
+    }
+}
+
+/* ============================================================
+   Conversation History Controls
+============================================================ */
+
+.ali-history-list {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.ali-history-row {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+
+    border-radius: 0.8rem;
+}
+
+.ali-history-row.active {
+    background: rgba(98, 86, 238, 0.12);
+}
+
+.ali-history-row[hidden] {
+    display: none;
+}
+
+.ali-history-row .ali-history-item {
+    width: 100%;
+    min-width: 0;
+}
+
+.ali-history-row .ali-history-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ali-history-menu-button {
+    width: 2rem;
+    height: 2rem;
+
+    cursor: pointer;
+
+    border: 0;
+    border-radius: 0.6rem;
+
+    background: transparent;
+
+    opacity: 0;
+
+    transition:
+        opacity 0.2s ease,
+        background 0.2s ease;
+}
+
+.ali-history-row:hover .ali-history-menu-button,
+.ali-history-row.active .ali-history-menu-button,
+.ali-history-menu-button:focus-visible {
+    opacity: 1;
+}
+
+.ali-history-menu-button:hover {
+    background: rgba(98, 86, 238, 0.12);
+}
+
+.ali-conversation-menu {
+    position: absolute;
+    z-index: 9999;
+
+    width: 170px;
+    padding: 0.4rem;
+
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 0.9rem;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.18);
+}
+
+.ali-conversation-menu[hidden] {
+    display: none;
+}
+
+.ali-conversation-menu button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.65rem;
+
+    padding: 0.7rem 0.75rem;
+
+    cursor: pointer;
+
+    border: 0;
+    border-radius: 0.65rem;
+
+    background: transparent;
+
+    text-align: left;
+}
+
+.ali-conversation-menu button:hover {
+    background: rgba(98, 86, 238, 0.09);
+}
+
+.ali-conversation-menu button.danger {
+    color: #dc2626;
+}
+
+.ali-conversation-menu button.danger:hover {
+    background: rgba(220, 38, 38, 0.08);
+}
+
+/* ===========================
+      ALI CHAT UI 2026
+=========================== */
+
+.ali-message{
+    display:flex;
+    gap:14px;
+    margin:18px 0;
+    animation:fadeUp .25s ease;
+}
+
+@keyframes fadeUp{
+
+from{
+opacity:0;
+transform:translateY(12px);
+}
+
+to{
+opacity:1;
+transform:none;
+}
+
+}
+
+.ali-message-user{
+
+justify-content:flex-end;
+
+}
+
+.ali-message-user .ali-message-wrapper{
+
+max-width:78%;
+
+}
+
+.ali-message-assistant .ali-message-wrapper{
+
+max-width:82%;
+
+}
+
+.ali-message-bubble{
+
+padding:16px 18px;
+border-radius:18px;
+line-height:1.7;
+font-size:15px;
+box-shadow:0 10px 25px rgba(0,0,0,.06);
+transition:.25s;
+
+}
+
+.ali-message-user .ali-message-bubble{
+
+background:#2563eb;
+color:white;
+border-bottom-right-radius:6px;
+
+}
+
+.ali-message-assistant .ali-message-bubble{
+
+background:white;
+border:1px solid #e5e7eb;
+border-bottom-left-radius:6px;
+
+}
+
+.ali-message-bubble:hover{
+
+transform:translateY(-2px);
+
+box-shadow:0 18px 35px rgba(0,0,0,.12);
+
+}
+
+.ali-message-meta{
+
+display:flex;
+justify-content:space-between;
+font-size:12px;
+margin-bottom:7px;
+opacity:.75;
+
+}
+
+.ali-message-actions{
+
+display:flex;
+gap:10px;
+margin-top:10px;
+
+}
+
+.ali-message-actions button{
+
+width:34px;
+height:34px;
+border-radius:50%;
+border:none;
+cursor:pointer;
+background:#f3f4f6;
+transition:.25s;
+
+}
+
+.ali-message-actions button:hover{
+
+background:#2563eb;
+color:white;
+transform:scale(1.08);
+
+}
+.ali-message-avatar{
+
+width:46px;
+height:46px;
+border-radius:50%;
+background:linear-gradient(135deg,#2563eb,#4f46e5);
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-size:20px;
+color:white;
+
+box-shadow:0 10px 25px rgba(37,99,235,.3);
+
+flex-shrink:0;
+
+}
+.ali-thinking-dots{
+
+display:flex;
+gap:6px;
+
+}
+
+.ali-thinking-dots span{
+
+width:8px;
+height:8px;
+
+border-radius:50%;
+
+background:#2563eb;
+
+animation:bounce 1s infinite;
+
+}
+
+.ali-thinking-dots span:nth-child(2){
+
+animation-delay:.15s;
+
+}
+
+.ali-thinking-dots span:nth-child(3){
+
+animation-delay:.3s;
+
+}
+
+@keyframes bounce{
+
+0%,80%,100%{
+
+transform:scale(0);
+
+}
+
+40%{
+
+transform:scale(1);
+
+}
+
+}
+.ali-history-item{
+
+transition:.25s;
+
+}
+
+.ali-history-item:hover{
+
+background:#eef4ff;
+
+transform:translateX(6px);
+
+}
+
+.ali-history-row.active .ali-history-item{
+
+background:#2563eb;
+color:white;
+
+border-radius:12px;
+
+}
+.ali-empty-history{
+
+padding:60px 20px;
+text-align:center;
+color:#9ca3af;
+font-size:15px;
+
+}
+@media(max-width:768px){
+
+.ali-history-sidebar{
+
+position:fixed;
+left:-100%;
+top:0;
+
+height:100%;
+width:290px;
+
+transition:.35s;
+z-index:999;
+
+}
+
+.ali-history-sidebar.show{
+
+left:0;
+
+}
+
+}
+.ali-send-btn{
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.ali-send-btn:hover{
+    transform:scale(1.08);
+}
+.ali-chat-input{
+    border-radius:20px;
+    border:1px solid #d1d5db;
+    padding:14px 18px;
+    font-size:15px;
+    transition:.2s;
+}
+
+.ali-chat-input:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.15);
+}
+.ali-history-row{
+    transition:.2s;
+}
+
+.ali-history-row:hover{
+    background:#f8fafc;
+    border-radius:10px;
+}
+.ali-history-row.active{
+    background:#dbeafe;
+    border-left:4px solid #2563eb;
+}
+.ali-thinking-dots{
+    display:flex;
+    gap:6px;
+}
+
+.ali-thinking-dots span{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#2563eb;
+    animation:bounce .8s infinite;
+}
+
+.ali-thinking-dots span:nth-child(2){
+    animation-delay:.15s;
+}
+
+.ali-thinking-dots span:nth-child(3){
+    animation-delay:.3s;
+}
+
+@keyframes bounce{
+    0%,100%{
+        transform:translateY(0);
+        opacity:.5;
+    }
+    50%{
+        transform:translateY(-6px);
+        opacity:1;
+    }
+}
+/* =====================================================
+   FIXED ALI CHAT PAGE HEIGHT
+===================================================== */
+
+html,
+body {
+    height: 100%;
+}
+
+/*
+ * Header aur footer ki jagah minus karke
+ * white chat container ko screen mein fit rakhta hai.
+ */
+.ali-chat-page {
+    width: calc(100% - 44px);
+    height: calc(100dvh - 174px);
+    max-height: calc(100dvh - 174px);
+    min-height: 0;
+
+    margin: 20px auto 12px;
+
+    display: flex;
+    overflow: hidden;
+
+    border-radius: 22px;
+}
+
+/* Left conversation sidebar */
+.ali-history-sidebar {
+    height: 100%;
+    min-height: 0;
+    flex-shrink: 0;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* Conversation lists ko zarurat par andar scroll karega */
+.ali-history-list,
+.ali-archived-list {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Right chat section */
+.ali-chat-main {
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Chat header fixed rahega */
+.ali-chat-header {
+    flex: 0 0 auto;
+}
+
+/* Sirf messages ka white area scroll hoga */
+.ali-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Message input fixed rahega */
+.ali-composer-section {
+    flex: 0 0 auto;
+    position: relative;
+    bottom: auto;
+}
+
+/* Footer ko visible rakhein */
+.dashboard-footer,
+.main-footer,
+body > footer {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Laptop/small screens */
+@media (max-height: 800px) {
+    .ali-chat-page {
+        height: calc(100dvh - 150px);
+        max-height: calc(100dvh - 150px);
+        margin-top: 10px;
+        margin-bottom: 8px;
+    }
+}
+/* =====================================================
+   CHATGPT-STYLE ATTACHMENT COMPOSER
+===================================================== */
+
+/* Composer: attachment preview upar, input neeche */
+.ali-composer {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 8px 10px;
+
+    width: 100%;
+    min-height: 64px;
+    padding: 8px 10px;
+
+    overflow: visible;
+}
+
+/* Hidden elements ko waqai hide rakhein */
+.ali-composer [hidden] {
+    display: none !important;
+}
+
+/* Selected attachment ka chhota card */
+#aliAttachmentStatus {
+    grid-column: 1 / -1;
+    grid-row: 1;
+
+    width: auto;
+    max-width: 330px;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 7px 9px;
+
+    background: #f4f5ff;
+    border: 1px solid #d8dcff;
+    border-radius: 12px;
+
+    justify-self: start;
+}
+
+/* JS hidden attribute lagaye to card hide ho */
+#aliAttachmentStatus[hidden] {
+    display: none !important;
+}
+
+#aliAttachmentName {
+    display: block;
+    min-width: 0;
+    max-width: 270px;
+}
+
+/* Pending file preview */
+.ali-pending-file {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    min-width: 0;
+    max-width: 260px;
+}
+
+/* IMPORTANT: image ko original size se rokta hai */
+.ali-pending-file-image {
+    display: block !important;
+
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px;
+    max-width: 48px !important;
+    max-height: 48px !important;
+
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+/* PDF icon */
+.ali-pending-file-icon {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+
+    color: #ffffff;
+    background: #e53935;
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Filename and size */
+.ali-pending-file-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    min-width: 0;
+    overflow: hidden;
+}
+
+.ali-pending-file-details strong {
+    display: block;
+
+    max-width: 190px;
+    overflow: hidden;
+
+    color: #20263a;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ali-pending-file-details small {
+    color: #7a8299;
+    font-size: 11px;
+}
+
+/* Remove attachment X button */
+#aliRemoveAttachment {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    width: 25px;
+    height: 25px;
+    padding: 0;
+
+    color: #5e6680;
+    background: #ffffff;
+    border: 1px solid #d8dcff;
+    border-radius: 50%;
+
+    cursor: pointer;
+}
+
+#aliRemoveAttachment:hover {
+    color: #ffffff;
+    background: #ef4444;
+    border-color: #ef4444;
+}
+
+/* Paperclip button */
+#aliAttachmentButton {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+/* Text message input */
+#aliMessageInput {
+    grid-column: 2;
+    grid-row: 2;
+
+    width: 100%;
+    min-width: 0;
+    max-height: 140px;
+
+    resize: none;
+    overflow-y: auto;
+}
+
+/* Send button */
+#aliSendButton {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+/* Composer section ko fixed height mein rakhein */
+.ali-composer-section {
+    flex: 0 0 auto;
+    overflow: visible;
+}
+
+/* Sirf messages area scroll ho */
+.ali-messages {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* =====================================================
+   SENT ATTACHMENT INSIDE USER MESSAGE
+===================================================== */
+
+.ali-sent-attachment {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    max-width: 260px;
+    margin-bottom: 8px;
+    padding: 6px;
+
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+}
+
+.ali-sent-image {
+    display: block !important;
+
+    width: 150px !important;
+    height: 110px !important;
+    max-width: 150px !important;
+    max-height: 110px !important;
+
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+.ali-sent-pdf-icon {
+    display: grid;
+    place-items: center;
+
+    width: 45px;
+    height: 50px;
+    min-width: 45px;
+
+    color: #ffffff;
+    background: #e53935;
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    #aliAttachmentStatus {
+        max-width: 250px;
+    }
+
+    #aliAttachmentName {
+        max-width: 195px;
+    }
+
+    .ali-pending-file-details strong {
+        max-width: 125px;
+    }
+}
+/* =====================================================
+   SHARE CONVERSATION MODAL
+===================================================== */
+
+.ali-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: grid;
+    place-items: center;
+
+    padding: 20px;
+    background: rgba(5, 14, 31, 0.62);
+    backdrop-filter: blur(5px);
+}
+
+.ali-modal-backdrop[hidden] {
+    display: none !important;
+}
+
+.ali-share-modal {
+    width: min(520px, 100%);
+    padding: 24px;
+
+    color: #1c2538;
+    background: #ffffff;
+    border: 1px solid #dde4f2;
+    border-radius: 20px;
+    box-shadow: 0 25px 80px rgba(3, 12, 30, 0.3);
+}
+
+.ali-share-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.ali-share-modal-header h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.ali-share-modal-header p {
+    margin: 7px 0 0;
+    color: #778199;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ali-modal-close {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+
+    color: #59647a;
+    background: #f4f6fb;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.ali-share-link-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+}
+
+#aliShareLinkInput {
+    min-width: 0;
+    flex: 1;
+    height: 44px;
+    padding: 0 12px;
+
+    color: #303a50;
+    background: #f7f8fc;
+    border: 1px solid #d9e0ec;
+    border-radius: 11px;
+    outline: none;
+}
+
+#aliCopyShareLinkButton {
+    height: 44px;
+    padding: 0 15px;
+
+    color: #ffffff;
+    background: #5b50f2;
+    border: 0;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ali-share-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 20px;
+}
+
+.ali-disable-share-button,
+.ali-share-done-button {
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.ali-disable-share-button {
+    margin-right: auto;
+    color: #dc3545;
+    background: #fff4f5;
+    border: 1px solid #ffd5d9;
+}
+
+.ali-share-done-button {
+    color: #ffffff;
+    background: #171f33;
+    border: 1px solid #171f33;
+}
+
+@media (max-width: 560px) {
+    .ali-share-modal {
+        padding: 18px;
+    }
+
+    .ali-share-link-box {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #aliCopyShareLinkButton {
+        width: 100%;
+    }
+}

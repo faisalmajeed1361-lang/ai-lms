@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Manage Questions | AI LMS</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #152238;
+        }
+
+        .page {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .panel {
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #d8e1ee;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+
+        /* =============================================
+           Quiz summary
+        ============================================== */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .summary div {
+            padding: 14px;
+            border-radius: 10px;
+            background: #f2f6fc;
+        }
+
+        .summary strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 21px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        /* =============================================
+           Form
+        ============================================== */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-weight: 700;
+        }
+
+        .field small {
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        .form-control,
+        .field input:not([type="checkbox"]),
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #c8d4e5;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #152238;
+            font: inherit;
+        }
+
+        .field textarea {
+            resize: vertical;
+        }
+
+        .form-control:focus,
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: #2563eb;
+            outline: 3px solid rgba(37, 99, 235, 0.12);
+        }
+
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 45px;
+            padding: 12px;
+            border: 1px solid #d8e1ee;
+            border-radius: 9px;
+            background: #f8fafc;
+        }
+
+        .checkbox-field input {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* =============================================
+           Errors and messages
+        ============================================== */
+
+        .form-error-box {
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .form-error-box strong {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .form-error-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .errorlist {
+            margin: 0;
+            padding-left: 18px;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            padding: 14px 17px;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+        }
+
+        /* =============================================
+           Buttons
+        ============================================== */
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 9px;
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .publish-btn {
+            background: linear-gradient(135deg, #16a34a, #059669);
+        }
+
+        .publish-btn:hover {
+            background: linear-gradient(135deg, #15803d, #047857);
+        }
+
+        .published-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 11px 16px;
+            border: 1px solid #86efac;
+            border-radius: 9px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 800;
+        }
+
+        .btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* =============================================
+           Added questions
+        ============================================== */
+
+        .question {
+            padding: 17px;
+            margin-top: 12px;
+            border: 1px solid #d8e1ee;
+            border-radius: 11px;
+            background: #f8fafc;
+        }
+
+        .question h3 {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #ede9fe;
+            color: #6d28d9;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .difficulty-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .concept-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .answer-box {
+            margin-top: 12px;
+            padding: 13px;
+            border-left: 4px solid #16a34a;
+            border-radius: 7px;
+            background: #f0fdf4;
+        }
+
+        .rubric-box {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .explanation-box {
+            border-left-color: #7c3aed;
+            background: #f5f3ff;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 800px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .summary,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<main class="page">
+
+    <!-- =============================================
+         Header
+    ============================================== -->
+
+    <header class="page-header">
+
+        <h1>Manage Quiz Questions</h1>
+
+        <p>
+            {{ quiz.title }}
+            —
+            {{ quiz.course.code }}
+            —
+            {{ quiz.course.title }}
+        </p>
+
+    </header>
+
+
+    <!-- =============================================
+         Django messages
+    ============================================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- =============================================
+         Quiz summary
+    ============================================== -->
+
+    <section class="panel summary">
+
+        <div>
+            <strong>Quiz Marks</strong>
+
+            <span class="summary-value">
+                {{ quiz.total_marks }}
+            </span>
+        </div>
+
+        <div>
+            <strong>Questions</strong>
+
+            <span class="summary-value">
+                {{ questions|length }}
+            </span>
+        </div>
+
+        <div>
+            <strong>Marks Added</strong>
+
+            <span class="summary-value">
+                {{ total_question_marks }}
+            </span>
+        </div>
+
+        <div>
+            <strong>Remaining Marks</strong>
+
+            <span class="summary-value">
+                {{ remaining_marks }}
+            </span>
+        </div>
+
+    </section>
+
+
+    <!-- =============================================
+         Question form
+    ============================================== -->
+
+    <section class="panel">
+
+        <h2>Add Question</h2>
+
+
+        {% if form.errors %}
+
+            <div class="form-error-box">
+
+                <strong>
+                    Question save nahi hua. Neeche errors check karein:
+                </strong>
+
+                <ul>
+
+                    {% for field in form %}
+
+                        {% for error in field.errors %}
+
+                            <li>
+                                <strong>{{ field.label }}:</strong>
+                                {{ error }}
+                            </li>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+
+                    {% for error in form.non_field_errors %}
+
+                        <li>{{ error }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        {% endif %}
+
+
+        <form
+            method="post"
+            id="question-form"
+            novalidate
+        >
+
+            {% csrf_token %}
+
+
+            <div class="form-grid">
+
+                <!-- Question Type -->
+
+                <div class="field full">
+
+                    <label for="{{ form.question_type.id_for_label }}">
+                        Question Type
+                    </label>
+
+                    {{ form.question_type }}
+                    {{ form.question_type.errors }}
+
+                </div>
+
+
+                <!-- Learning Concept -->
+
+                {% if form.concept %}
+
+                    <div class="field">
+
+                        <label for="{{ form.concept.id_for_label }}">
+                            Learning Concept
+                        </label>
+
+                        {{ form.concept }}
+                        {{ form.concept.errors }}
+
+                        <small>
+                            Ye field ALI ko student ki weak concept
+                            identify karne mein help karegi.
+                        </small>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Difficulty -->
+
+                {% if form.difficulty %}
+
+                    <div class="field">
+
+                        <label for="{{ form.difficulty.id_for_label }}">
+                            Difficulty
+                        </label>
+
+                        {{ form.difficulty }}
+                        {{ form.difficulty.errors }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Question -->
+
+                <div class="field full">
+
+                    <label for="{{ form.question.id_for_label }}">
+                        Question
+                    </label>
+
+                    {{ form.question }}
+                    {{ form.question.errors }}
+
+                </div>
+
+
+                <!-- MCQ fields -->
+
+                <div
+                    id="mcq-fields"
+                    class="field full"
+                >
+
+                    <div class="form-grid">
+
+                        <div class="field">
+
+                            <label for="{{ form.option_a.id_for_label }}">
+                                Option A
+                            </label>
+
+                            {{ form.option_a }}
+                            {{ form.option_a.errors }}
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="{{ form.option_b.id_for_label }}">
+                                Option B
+                            </label>
+
+                            {{ form.option_b }}
+                            {{ form.option_b.errors }}
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="{{ form.option_c.id_for_label }}">
+                                Option C
+                            </label>
+
+                            {{ form.option_c }}
+                            {{ form.option_c.errors }}
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="{{ form.option_d.id_for_label }}">
+                                Option D
+                            </label>
+
+                            {{ form.option_d }}
+                            {{ form.option_d.errors }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- True/False information -->
+
+                <div
+    id="true-false-fields"
+    class="field full"
+    hidden
+>
+    <div class="form-grid">
+
+        <div class="field">
+
+            <label>
+                Option A
+            </label>
+
+            <input
+                type="text"
+                class="form-control"
+                value="True"
+                readonly
+            >
+
+        </div>
+
+        <div class="field">
+
+            <label>
+                Option B
+            </label>
+
+            <input
+                type="text"
+                class="form-control"
+                value="False"
+                readonly
+            >
+
+        </div>
+
+    </div>
+
+    <small>
+        Correct Answer se A) True ya B) False select karein.
+    </small>
+</div>
+
+
+                <!-- Correct answer -->
+
+                <div
+                    id="correct-answer-field"
+                    class="field full"
+                >
+
+                    <label for="{{ form.correct_answer.id_for_label }}">
+                        Correct Answer
+                    </label>
+
+                    {{ form.correct_answer }}
+                    {{ form.correct_answer.errors }}
+
+                </div>
+
+
+                <!-- Written-answer fields -->
+
+                <div
+                    id="written-fields"
+                    class="field full"
+                    hidden
+                >
+
+                    <div class="form-grid">
+
+                        <div class="field full">
+
+                            <label for="{{ form.model_answer.id_for_label }}">
+                                Expected / Model Answer
+                            </label>
+
+                            {{ form.model_answer }}
+                            {{ form.model_answer.errors }}
+
+                            <small>
+                                Teacher ka expected answer jo manual
+                                grading aur ALI suggestions mein use hoga.
+                            </small>
+
+                        </div>
+
+
+                        <div class="field full">
+
+                            <label for="{{ form.grading_rubric.id_for_label }}">
+                                Marking Rubric
+                            </label>
+
+                            {{ form.grading_rubric }}
+                            {{ form.grading_rubric.errors }}
+
+                            <small>
+                                Example sirf guidance hai:
+                                definition ke marks, explanation ke marks
+                                aur example ke marks.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- File upload grading fields -->
+
+                <div
+                    id="file-fields"
+                    class="field full"
+                    hidden
+                >
+
+                    <div class="form-grid">
+
+                        <div class="field full">
+
+                            <label for="{{ form.grading_rubric.id_for_label }}">
+                                File Marking Rubric
+                            </label>
+
+                            {{ form.grading_rubric }}
+                            {{ form.grading_rubric.errors }}
+
+                            <small>
+                                Student file submit karega aur teacher
+                                is rubric ke mutabiq marks dega.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Marks -->
+
+                <div class="field">
+
+                    <label for="{{ form.marks.id_for_label }}">
+                        Marks
+                    </label>
+
+                    {{ form.marks }}
+                    {{ form.marks.errors }}
+
+                    <small>
+                        Remaining quiz marks:
+                        {{ remaining_marks }}
+                    </small>
+
+                </div>
+
+
+                <!-- AI generated -->
+
+                {% if form.is_ai_generated %}
+
+                    <div class="field">
+
+                        <label>
+                            AI Question
+                        </label>
+
+                        <div class="checkbox-field">
+
+                            {{ form.is_ai_generated }}
+
+                            <label for="{{ form.is_ai_generated.id_for_label }}">
+                                This question was generated by ALI
+                            </label>
+
+                        </div>
+
+                        {{ form.is_ai_generated.errors }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Answer explanation -->
+
+                {% if form.answer_explanation %}
+
+                    <div class="field full">
+
+                        <label for="{{ form.answer_explanation.id_for_label }}">
+                            Answer Explanation
+                        </label>
+
+                        {{ form.answer_explanation }}
+                        {{ form.answer_explanation.errors }}
+
+                        <small>
+                            Quiz submit hone ke baad ALI is explanation
+                            ko student ko concept samjhane ke liye
+                            use kar sakta hai.
+                        </small>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="form-actions">
+
+                {% if remaining_marks > 0 %}
+
+                    <button
+                        class="btn"
+                        type="submit"
+                    >
+                        Save Question
+                    </button>
+
+                {% else %}
+
+                    <button
+                        class="btn"
+                        type="button"
+                        disabled
+                        title="All quiz marks have already been assigned."
+                    >
+                        All Marks Added
+                    </button>
+
+                {% endif %}
+
+
+                <a
+                    class="btn btn-secondary"
+                    href="{% url 'teacher_quiz_list' %}"
+                >
+                    Back to Quizzes
+                </a>
+
+
+                {% if quiz.status == "draft" and questions and remaining_marks == 0 %}
+
+                    <button
+                        type="submit"
+                        form="publish-quiz-form"
+                        class="btn publish-btn"
+                        onclick="return confirm('Quiz publish hone ke baad enrolled students ko show hoga. Kya aap is quiz ko publish karna chahte hain?');"
+                    >
+                        &#128640; Publish Quiz
+                    </button>
+
+                {% elif quiz.status == "published" %}
+
+                    <span class="published-status">
+                        &#9989; Quiz Published
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </form>
+
+
+        {% if quiz.status == "draft" %}
+
+            <form
+                id="publish-quiz-form"
+                method="post"
+                action="{% url 'publish_quiz' quiz.id %}"
+            >
+                {% csrf_token %}
+            </form>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =============================================
+         Existing questions
+    ============================================== -->
+
+    <section class="panel">
+
+        <h2>Added Questions</h2>
+
+
+        {% for question in questions %}
+
+            <article class="question">
+
+                <div class="question-meta">
+
+                    <span class="badge">
+                        {{ question.get_question_type_display }}
+                    </span>
+
+
+                    {% if question.difficulty %}
+
+                        <span class="badge difficulty-badge">
+                            {{ question.get_difficulty_display }}
+                        </span>
+
+                    {% endif %}
+
+
+                    {% if question.concept %}
+
+                        <span class="badge concept-badge">
+                            {{ question.concept.name }}
+                        </span>
+
+                    {% endif %}
+
+
+                    {% if question.is_ai_generated %}
+
+                        <span class="badge">
+                            🤖 ALI Generated
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <h3>
+                    Q{{ forloop.counter }}.
+                    {{ question.question }}
+                </h3>
+
+
+                {% if question.question_type == "mcq" %}
+
+                    <p>A. {{ question.option_a }}</p>
+                    <p>B. {{ question.option_b }}</p>
+                    <p>C. {{ question.option_c }}</p>
+                    <p>D. {{ question.option_d }}</p>
+
+                    <div class="answer-box">
+                        <strong>
+                            Correct answer:
+                            {{ question.correct_answer }}
+                        </strong>
+                    </div>
+
+
+                {% elif question.question_type == "true_false" %}
+
+                    <p>A. True</p>
+                    <p>B. False</p>
+
+                    <div class="answer-box">
+                        <strong>
+                            Correct answer:
+                            {{ question.correct_answer }}
+                        </strong>
+                    </div>
+
+
+                {% elif question.question_type == "file_upload" %}
+
+                    <div class="answer-box rubric-box">
+
+                        <strong>File submission question</strong>
+
+                        {% if question.grading_rubric %}
+
+                            <p>
+                                {{ question.grading_rubric|linebreaksbr }}
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                {% else %}
+
+                    {% if question.model_answer %}
+
+                        <div class="answer-box">
+
+                            <strong>Model answer:</strong>
+
+                            <p>
+                                {{ question.model_answer|linebreaksbr }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if question.grading_rubric %}
+
+                        <div class="answer-box rubric-box">
+
+                            <strong>Marking rubric:</strong>
+
+                            <p>
+                                {{ question.grading_rubric|linebreaksbr }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+
+                {% if question.answer_explanation %}
+
+                    <div class="answer-box explanation-box">
+
+                        <strong>ALI explanation:</strong>
+
+                        <p>
+                            {{ question.answer_explanation|linebreaksbr }}
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+
+                <p>
+                    <strong>Marks:</strong>
+                    {{ question.marks }}
+                </p>
+
+            </article>
+
+
+        {% empty %}
+
+            <p>No questions added yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+
+<script>
+
+    const typeField =
+        document.getElementById("id_question_type");
+
+    const correctAnswerSelect =
+        document.getElementById("id_correct_answer");
+
+    const mcqFields =
+        document.getElementById("mcq-fields");
+
+    const trueFalseFields =
+        document.getElementById("true-false-fields");
+
+    const correctAnswerField =
+        document.getElementById("correct-answer-field");
+
+    const writtenFields =
+        document.getElementById("written-fields");
+
+    const fileFields =
+        document.getElementById("file-fields");
+
+
+    function setGroupDisabled(group, disabled) {
+
+        if (!group) {
+            return;
+        }
+
+        group.querySelectorAll(
+            "input, select, textarea"
+        ).forEach(function (field) {
+            field.disabled = disabled;
+        });
+    }
+
+
+    function replaceCorrectAnswerOptions(
+        choices,
+        previousValue
+    ) {
+
+        if (!correctAnswerSelect) {
+            return;
+        }
+
+        correctAnswerSelect.innerHTML = "";
+
+        choices.forEach(function (choice) {
+
+            const option =
+                document.createElement("option");
+
+            option.value = choice.value;
+            option.textContent = choice.label;
+
+            correctAnswerSelect.appendChild(
+                option
+            );
+        });
+
+        const valueExists = Array.from(
+            correctAnswerSelect.options
+        ).some(function (option) {
+            return option.value === previousValue;
+        });
+
+        correctAnswerSelect.value =
+            valueExists ? previousValue : "";
+    }
+
+
+    function updateQuestionFields() {
+
+        const questionType =
+            typeField.value;
+
+        const previousCorrectAnswer =
+            correctAnswerSelect
+                ? correctAnswerSelect.value
+                : "";
+
+        const isMcq =
+            questionType === "mcq";
+
+        const isTrueFalse =
+            questionType === "true_false";
+
+        const isWritten = [
+            "short_answer",
+            "long_answer",
+            "numerical"
+        ].includes(questionType);
+
+        const isFileUpload =
+            questionType === "file_upload";
+
+
+        /* MCQ option fields */
+
+        mcqFields.hidden = !isMcq;
+        setGroupDisabled(
+            mcqFields,
+            !isMcq
+        );
+
+
+        /* True / False display */
+
+        trueFalseFields.hidden =
+            !isTrueFalse;
+
+
+        /* Correct answer */
+
+        const needsCorrectAnswer =
+            isMcq || isTrueFalse;
+
+        correctAnswerField.hidden =
+            !needsCorrectAnswer;
+
+        setGroupDisabled(
+            correctAnswerField,
+            !needsCorrectAnswer
+        );
+
+
+        if (isTrueFalse) {
+
+            replaceCorrectAnswerOptions(
+                [
+                    {
+                        value: "",
+                        label: "Select correct answer"
+                    },
+                    {
+                        value: "A",
+                        label: "A) True"
+                    },
+                    {
+                        value: "B",
+                        label: "B) False"
+                    }
+                ],
+                previousCorrectAnswer
+            );
+
+        } else if (isMcq) {
+
+            replaceCorrectAnswerOptions(
+                [
+                    {
+                        value: "",
+                        label: "Select correct answer"
+                    },
+                    {
+                        value: "A",
+                        label: "Option A"
+                    },
+                    {
+                        value: "B",
+                        label: "Option B"
+                    },
+                    {
+                        value: "C",
+                        label: "Option C"
+                    },
+                    {
+                        value: "D",
+                        label: "Option D"
+                    }
+                ],
+                previousCorrectAnswer
+            );
+        }
+
+
+        /* Written questions */
+
+        writtenFields.hidden =
+            !isWritten;
+
+        setGroupDisabled(
+            writtenFields,
+            !isWritten
+        );
+
+
+        /* File-upload question */
+
+        fileFields.hidden =
+            !isFileUpload;
+
+        setGroupDisabled(
+            fileFields,
+            !isFileUpload
+        );
+    }
+
+
+    if (typeField) {
+
+        typeField.addEventListener(
+            "change",
+            updateQuestionFields
+        );
+
+        updateQuestionFields();
+    }
+
+</script>
+
+</body>
+
+</html>

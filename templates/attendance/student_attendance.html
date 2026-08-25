@@ -1,0 +1,173 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Attendance - AI LMS</title>
+
+    <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
+
+    <style>
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .attendance-card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .attendance-card h3 {
+            margin-bottom: 8px;
+        }
+
+        .attendance-card p {
+            margin: 8px 0;
+        }
+
+        .percentage {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 15px 0;
+        }
+
+        .eligible {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .short {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .progress {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #2563eb;
+            border-radius: 10px;
+        }
+
+        @media(max-width: 1000px) {
+            .attendance-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+        <img src="{% static 'images/logo.png' %}" alt="AI LMS Logo">
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Learning Management System</p>
+        </div>
+    </div>
+
+    <a href="{% url 'student_dashboard' %}">🏠 Dashboard</a>
+    <a href="{% url 'my_courses' %}">📚 My Courses</a>
+    <a href="#">📄 Notes</a>
+    <a href="{% url 'student_assignments' %}">📂 Assignments</a>
+
+    <a class="active" href="{% url 'student_attendance' %}">
+        📊 Attendance
+    </a>
+
+    <a href="#">🎓 Results</a>
+    <a href="{% url 'logout' %}">🚪 Logout</a>
+
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>📊 My Attendance</h1>
+            <p>
+                Welcome,
+                <b>{{ request.user.username }}</b>.
+                View your course attendance.
+            </p>
+        </div>
+    </div>
+
+    <div class="attendance-grid">
+
+        {% for item in attendance_data %}
+
+            <div class="attendance-card">
+
+                <h3>{{ item.course.code }}</h3>
+
+                <p>{{ item.course.title }}</p>
+
+                <p><b>Credits:</b> {{ item.course.credits }}</p>
+
+                <p><b>Total Lectures:</b> {{ item.total_lectures }}</p>
+
+                <p><b>Attendance Marked:</b> {{ item.marked_lectures }}</p>
+
+                <p><b>Present:</b> {{ item.attended_lectures }}</p>
+
+                <p><b>Absent:</b> {{ item.absent_lectures }}</p>
+
+                <div class="percentage">
+                    {{ item.percentage }}%
+                </div>
+
+                <div class="progress">
+                    <div
+                        class="progress-bar"
+                        data-width="{{ item.percentage }}">
+                    </div>
+                </div>
+
+                {% if item.percentage >= 75 %}
+                    <p class="eligible">✅ Eligible</p>
+                {% else %}
+                    <p class="short">⚠️ Short Attendance</p>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="attendance-card">
+                <h3>No Attendance Data</h3>
+                <p>You are not enrolled in any course.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script>
+    document.querySelectorAll(".progress-bar").forEach(function (bar) {
+        bar.style.width = bar.dataset.width + "%";
+    });
+</script>
+
+</body>
+</html>

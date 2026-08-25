@@ -1,0 +1,7 @@
+Django
+openai
+python-dotenv
+PyPDF2
+python-docx
+reportlab
+markdown

@@ -1,0 +1,489 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create Assignment | AI LMS</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .assignment-page {
+            min-height: 100vh;
+            padding: 36px;
+            margin-left: 310px;
+            background: #f4f7fc;
+            color: #0b1739;
+        }
+
+        .assignment-header {
+            margin-bottom: 28px;
+        }
+
+        .assignment-header h1 {
+            margin: 0 0 7px;
+            font-size: 34px;
+        }
+
+        .assignment-header p {
+            margin: 0;
+            color: #667694;
+            font-size: 16px;
+        }
+
+        .assignment-panel {
+            max-width: 1050px;
+            padding: 30px;
+            border: 1px solid #dce4f0;
+            border-radius: 18px;
+            background: #ffffff;
+            box-shadow:
+                0 14px 35px rgba(15, 35, 80, 0.08);
+        }
+
+        .assignment-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            color: #15254c;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 15px;
+            border: 1px solid #cbd7e8;
+            border-radius: 10px;
+            outline: none;
+            background: #fbfcff;
+            color: #15203b;
+            font-family: inherit;
+            font-size: 15px;
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-control:focus {
+            border-color: #5b4bff;
+            background: #ffffff;
+            box-shadow:
+                0 0 0 4px rgba(91, 75, 255, 0.12);
+        }
+
+        .field-error {
+            margin: 0;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-errors {
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            background: #fff1f2;
+            color: #b91c1c;
+        }
+
+        .resubmission-card {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 17px;
+            border: 1px solid #d9e2f1;
+            border-radius: 12px;
+            background: #f8faff;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-flex;
+            flex: 0 0 auto;
+            width: 52px;
+            height: 28px;
+        }
+
+        .switch input {
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            background: #b8c3d6;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .switch-slider::before {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            content: "";
+            box-shadow:
+                0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: 0.25s ease;
+        }
+
+        .switch input:checked + .switch-slider {
+            background:
+                linear-gradient(
+                    135deg,
+                    #5b4bff,
+                    #7c3aed
+                );
+        }
+
+        .switch input:checked
+        + .switch-slider::before {
+            transform: translateX(24px);
+        }
+
+        .resubmission-information label {
+            display: block;
+            margin-bottom: 4px;
+            color: #15254c;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .resubmission-information p {
+            margin: 0;
+            color: #6b7893;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .create-button,
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 11px 19px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .create-button {
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #6d3df5
+                );
+            color: #ffffff;
+            box-shadow:
+                0 9px 20px rgba(75, 67, 235, 0.22);
+        }
+
+        .create-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .back-button {
+            border: 1px solid #ced8e8;
+            background: #edf2f8;
+            color: #263554;
+        }
+
+        @media (max-width: 900px) {
+            .assignment-page {
+                padding: 20px;
+                margin-left: 0;
+            }
+
+            .assignment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width,
+            .resubmission-card {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo-section">
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS Logo"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">
+        🏠 Teacher Dashboard
+    </a>
+
+    <a href="{% url 'teacher_my_courses' %}">
+        📚 My Courses
+    </a>
+
+    <a href="{% url 'upload_notes' %}">
+        📄 Upload Notes
+    </a>
+
+    <a
+        class="active"
+        href="{% url 'create_assignment' %}"
+    >
+        📂 Create Assignment
+    </a>
+
+    <a href="{% url 'review_submissions' %}">
+        📥 Submissions
+    </a>
+
+    <a href="{% url 'take_attendance' %}">
+        ✅ Attendance
+    </a>
+
+    <a href="{% url 'teacher_quiz_list' %}">
+        🧠 Quiz Generator
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+</div>
+
+<main class="assignment-page">
+
+    <header class="assignment-header">
+        <h1>📂 Create Assignment</h1>
+
+        <p>
+            Create a topic-based assignment for your
+            assigned course.
+        </p>
+    </header>
+
+    <section class="assignment-panel">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="form-errors">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="assignment-grid">
+
+                <div class="form-group">
+                    <label for="{{ form.course.id_for_label }}">
+                        Course
+                    </label>
+
+                    {{ form.course }}
+
+                    {% for error in form.course.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label
+                        for="{{ form.assignment_number.id_for_label }}"
+                    >
+                        Assignment Number
+                    </label>
+
+                    {{ form.assignment_number }}
+
+                    {% for error in form.assignment_number.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.title.id_for_label }}">
+                        Assignment Topic
+                    </label>
+
+                    {{ form.title }}
+
+                    {% for error in form.title.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label
+                        for="{{ form.description.id_for_label }}"
+                    >
+                        Assignment Instructions
+                    </label>
+
+                    {{ form.description }}
+
+                    {% for error in form.description.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label
+                        for="{{ form.due_date.id_for_label }}"
+                    >
+                        Due Date
+                    </label>
+
+                    {{ form.due_date }}
+
+                    {% for error in form.due_date.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label
+                        for="{{ form.total_marks.id_for_label }}"
+                    >
+                        Total Marks
+                    </label>
+
+                    {{ form.total_marks }}
+
+                    {% for error in form.total_marks.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <div class="resubmission-card">
+
+                    <label class="switch">
+                        {{ form.allow_resubmission }}
+                        <span class="switch-slider"></span>
+                    </label>
+
+                    <div class="resubmission-information">
+                        <label
+                            for="{{ form.allow_resubmission.id_for_label }}"
+                        >
+                            Allow Re-Submission
+                        </label>
+
+                        <p>
+                            Is option ko ON karne par student
+                            apni submitted assignment file ko
+                            dobara replace aur submit kar sakega.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button
+                    class="create-button"
+                    type="submit"
+                >
+                    Create Assignment
+                </button>
+
+                <a
+                    class="back-button"
+                    href="{% url 'teacher_dashboard' %}"
+                >
+                    Back
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

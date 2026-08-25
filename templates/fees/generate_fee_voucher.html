@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Generate Fee Voucher | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #071b4d;
+            --navy-light: #12377f;
+            --blue: #2858d7;
+            --purple: #7137e8;
+            --gold: #d59a00;
+            --ink: #102044;
+            --muted: #637493;
+            --line: #d8e2f0;
+            --page: #f1f5fb;
+            --success: #087a49;
+            --white: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            padding: 28px 18px;
+            background: linear-gradient(
+                180deg,
+                #071b4d,
+                #0d2a6d
+            );
+            color: #ffffff;
+        }
+
+        .brand {
+            padding: 0 12px 22px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .brand h2 {
+            margin: 0 0 5px;
+        }
+
+        .brand p {
+            margin: 0;
+            color: #aebde0;
+            font-size: 13px;
+        }
+
+        .sidebar a {
+            display: block;
+            margin: 7px 0;
+            padding: 12px 14px;
+            border-radius: 9px;
+            color: #ffffff;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: linear-gradient(
+                135deg,
+                var(--blue),
+                var(--purple)
+            );
+        }
+
+        .main {
+            padding: 32px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 6px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .back-link {
+            padding: 11px 15px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--white);
+            color: var(--ink);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .message {
+            max-width: 1080px;
+            margin-bottom: 15px;
+            padding: 13px 15px;
+            border: 1px solid #f0c457;
+            border-radius: 10px;
+            background: #fff7d9;
+            color: #6f5100;
+        }
+
+        .form-card {
+            max-width: 1080px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--white);
+            box-shadow: 0 18px 45px rgba(16, 32, 68, 0.08);
+        }
+
+        .form-title {
+            padding: 22px 25px;
+            border-top: 4px solid var(--gold);
+            background: linear-gradient(
+                120deg,
+                var(--navy),
+                #1d4b9c
+            );
+            color: #ffffff;
+        }
+
+        .form-title h2 {
+            margin: 0 0 5px;
+        }
+
+        .form-title p {
+            margin: 0;
+            color: #d8e4ff;
+        }
+
+        form {
+            padding: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .section-title {
+            grid-column: 1 / -1;
+            margin: 5px 0 0;
+            padding-bottom: 9px;
+            border-bottom: 1px solid var(--line);
+            color: var(--navy-light);
+            font-size: 17px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #1c3261;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #c9d6e8;
+            border-radius: 9px;
+            background: #fbfdff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 3px solid rgba(40, 88, 215, 0.12);
+            border-color: var(--blue);
+        }
+
+        .mode-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            grid-column: 1 / -1;
+        }
+
+        .mode-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            min-height: 100%;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f8fbff;
+            cursor: pointer;
+        }
+
+        .mode-option:has(input:checked) {
+            border-color: var(--blue);
+            background: #edf3ff;
+            box-shadow: 0 0 0 3px rgba(40, 88, 215, 0.08);
+        }
+
+        .mode-option input {
+            width: auto;
+            min-height: auto;
+            margin: 3px 0 0;
+            accent-color: var(--blue);
+        }
+
+        .mode-option strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--navy);
+        }
+
+        .mode-option small {
+            display: block;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .fee-mode-panel {
+            grid-column: 1 / -1;
+        }
+
+        .fee-mode-panel[hidden] {
+            display: none;
+        }
+
+        .fee-head-note {
+            margin: 0 0 15px;
+            padding: 12px 14px;
+            border: 1px solid #bad0ff;
+            border-radius: 10px;
+            background: #edf4ff;
+            color: #23477f;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .fee-head-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .fee-head-card {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .fee-head-card.selected {
+            border-color: #7e9cf1;
+            background: #f5f8ff;
+        }
+
+        .fee-head-check {
+            width: 18px;
+            min-height: auto;
+            margin: 4px 0 0;
+            accent-color: var(--blue);
+        }
+
+        .fee-head-content {
+            min-width: 0;
+        }
+
+        .fee-head-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            color: var(--navy);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .mandatory-badge {
+            padding: 3px 7px;
+            border-radius: 20px;
+            background: #e0f8e9;
+            color: var(--success);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .fee-head-description {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .fee-head-amount {
+            max-width: 190px;
+            min-height: 39px;
+            padding: 8px 10px;
+        }
+
+        .empty-heads {
+            padding: 20px;
+            border: 1px dashed #9eb4d6;
+            border-radius: 11px;
+            background: #f8fbff;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .summary-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 16px;
+            padding: 15px 17px;
+            border: 1px solid #c7d7f4;
+            border-radius: 11px;
+            background: linear-gradient(
+                135deg,
+                #f4f8ff,
+                #edf3ff
+            );
+        }
+
+        .summary-box span {
+            color: #47628e;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .summary-box strong {
+            color: var(--navy);
+            font-size: 20px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .button {
+            border: 0;
+            border-radius: 9px;
+            padding: 12px 18px;
+            background: linear-gradient(
+                135deg,
+                var(--blue),
+                #173c91
+            );
+            color: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .button.secondary {
+            background: #e7edf6;
+            color: #172a54;
+            text-decoration: none;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                padding: 18px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .grid,
+            .mode-options,
+            .fee-head-list {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>AI LMS</h2>
+            <p>Fee Administration</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}">
+            Administration Overview
+        </a>
+
+        <a href="{% url 'admin_fee_dashboard' %}">
+            Fee Dashboard
+        </a>
+
+        <a
+            class="active"
+            href="{% url 'generate_fee_voucher' %}"
+        >
+            Generate Voucher
+        </a>
+
+        <a href="{% url 'all_fee_vouchers' %}">
+            All Vouchers
+        </a>
+
+        <a href="{% url 'fee_payment_history' %}">
+            Payment Verification
+        </a>
+
+        <a href="{% url 'logout' %}">
+            Logout
+        </a>
+    </aside>
+
+    <main class="main">
+
+        <header class="page-header">
+            <div>
+                <h1>Generate Fee Voucher</h1>
+                <p>
+                    Student ke liye semester/session fee voucher
+                    create karein.
+                </p>
+            </div>
+
+            <a
+                class="back-link"
+                href="{% url 'admin_fee_dashboard' %}"
+            >
+                Back to Fee Dashboard
+            </a>
+        </header>
+
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+
+        <section class="form-card">
+
+            <div class="form-title">
+                <h2>Voucher Information</h2>
+                <p>
+                    Dynamic mode mein admin selected Fee Heads
+                    ke sath custom voucher bana sakta hai.
+                </p>
+            </div>
+
+            <form method="post" id="voucher-form">
+                {% csrf_token %}
+
+                <div class="grid">
+
+                    <h3 class="section-title">
+                        Student & Session
+                    </h3>
+
+                    <div class="field full">
+                        <label for="student">Student</label>
+
+                        <select
+                            id="student"
+                            name="student"
+                            required
+                        >
+                            <option value="">
+                                Select student
+                            </option>
+
+                            {% for student in students %}
+                                <option value="{{ student.id }}">
+                                    {{ student.student_id }} —
+                                    {% firstof student.user.get_full_name student.user.username %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="semester">Semester</label>
+
+                        <select
+                            id="semester"
+                            name="semester"
+                            required
+                        >
+                            {% for number in "12345678" %}
+                                <option value="{{ number }}">
+                                    Semester {{ number }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="issue_date">Issue Date</label>
+
+                        <input
+                            id="issue_date"
+                            name="issue_date"
+                            type="date"
+                            value="{{ today|date:'Y-m-d' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="due_date">Due Date</label>
+
+                        <input
+                            id="due_date"
+                            name="due_date"
+                            type="date"
+                            required
+                        >
+                    </div>
+
+                    <h3 class="section-title">
+                        Fee Calculation Mode
+                    </h3>
+
+                    <div class="mode-options">
+
+                        <label class="mode-option">
+                            <input
+                                type="radio"
+                                name="fee_mode"
+                                value="legacy"
+                                checked
+                            >
+
+                            <span>
+                                <strong>Standard Fee Breakdown</strong>
+
+                                <small>
+                                    Semester, registration, exam,
+                                    tuition aur library fee manually
+                                    enter karein.
+                                </small>
+                            </span>
+                        </label>
+
+                        <label class="mode-option">
+                            <input
+                                type="radio"
+                                name="fee_mode"
+                                value="dynamic"
+                            >
+
+                            <span>
+                                <strong>Dynamic Fee Heads</strong>
+
+                                <small>
+                                    Admin-created charges select karein:
+                                    transport, hostel, lab, fine,
+                                    scholarship ya custom charges.
+                                </small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div
+                        id="legacy-fees"
+                        class="fee-mode-panel"
+                    >
+                        <div class="grid">
+
+                            <h3 class="section-title">
+                                Standard Fee Breakdown
+                            </h3>
+
+                            <div class="field">
+                                <label for="semester_fee">
+                                    Semester Fee
+                                </label>
+
+                                <input
+                                    id="semester_fee"
+                                    name="semester_fee"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value="2000"
+                                    required
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="registration_fee">
+                                    Registration Fee
+                                </label>
+
+                                <input
+                                    id="registration_fee"
+                                    name="registration_fee"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value="1000"
+                                    required
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="exam_fee">
+                                    Exam Fee
+                                </label>
+
+                                <input
+                                    id="exam_fee"
+                                    name="exam_fee"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value="1000"
+                                    required
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="tuition_fee">
+                                    Tuition Fee
+                                </label>
+
+                                <input
+                                    id="tuition_fee"
+                                    name="tuition_fee"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value="500"
+                                    required
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="library_fee">
+                                    Library Fee
+                                </label>
+
+                                <input
+                                    id="library_fee"
+                                    name="library_fee"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value="500"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        id="dynamic-fees"
+                        class="fee-mode-panel"
+                        hidden
+                    >
+                        <h3 class="section-title">
+                            Select Dynamic Fee Heads
+                        </h3>
+
+                        <p class="fee-head-note">
+                            Selected fee heads voucher mein add honge.
+                            Mandatory heads automatically selected hain.
+                            Amount ko zarurat ke mutabiq edit kar sakte
+                            hain.
+                        </p>
+
+                        {% if fee_heads %}
+                            <div class="fee-head-list">
+
+                                {% for fee_head in fee_heads %}
+                                    <article
+                                        class="fee-head-card"
+                                        data-fee-head-card
+                                    >
+                                        <input
+                                            id="fee_head_{{ fee_head.id }}"
+                                            class="fee-head-check"
+                                            type="checkbox"
+                                            name="selected_fee_heads"
+                                            value="{{ fee_head.id }}"
+                                            {% if fee_head.is_mandatory %}
+                                                checked
+                                            {% endif %}
+                                        >
+
+                                        <div class="fee-head-content">
+                                            <label
+                                                class="fee-head-name"
+                                                for="fee_head_{{ fee_head.id }}"
+                                            >
+                                                {{ fee_head.name }}
+
+                                                {% if fee_head.is_mandatory %}
+                                                    <span class="mandatory-badge">
+                                                        REQUIRED
+                                                    </span>
+                                                {% endif %}
+                                            </label>
+
+                                            {% if fee_head.description %}
+                                                <p class="fee-head-description">
+                                                    {{ fee_head.description }}
+                                                </p>
+                                            {% endif %}
+
+                                            <label
+                                                for="fee_amount_{{ fee_head.id }}"
+                                            >
+                                                Amount (Rs.)
+                                            </label>
+
+                                            <input
+                                                id="fee_amount_{{ fee_head.id }}"
+                                                class="fee-head-amount"
+                                                type="number"
+                                                name="fee_amount_{{ fee_head.id }}"
+                                                min="0"
+                                                step="0.01"
+                                                value="{{ fee_head.default_amount }}"
+                                            >
+                                        </div>
+                                    </article>
+                                {% endfor %}
+                            </div>
+
+                            <div class="summary-box">
+                                <span>
+                                    Selected Dynamic Fee Total
+                                </span>
+
+                                <strong id="dynamic-fee-total">
+                                    Rs. 0.00
+                                </strong>
+                            </div>
+                        {% else %}
+                            <div class="empty-heads">
+                                Abhi koi active Fee Head nahi mila.
+                                Pehle Django Admin mein Fee Heads
+                                create aur active karein.
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="section-title">
+                        Bank Details
+                    </h3>
+
+                    <div class="field">
+                        <label for="bank_name">Bank Name</label>
+
+                        <input
+                            id="bank_name"
+                            name="bank_name"
+                            value="Meezan Bank"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="branch_name">Branch Name</label>
+
+                        <input
+                            id="branch_name"
+                            name="branch_name"
+                            value="Khanpur Branch"
+                            required
+                        >
+                    </div>
+
+                    <div class="field full">
+                        <label for="account_title">
+                            Account Title
+                        </label>
+
+                        <input
+                            id="account_title"
+                            name="account_title"
+                            value="AI Learning Management System"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="account_number">
+                            Account Number
+                        </label>
+
+                        <input
+                            id="account_number"
+                            name="account_number"
+                            value="000000000000"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="iban">
+                            IBAN (optional)
+                        </label>
+
+                        <input
+                            id="iban"
+                            name="iban"
+                            placeholder="PK00 BANK 0000 0000 0000 0000"
+                        >
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <a
+                        class="button secondary"
+                        href="{% url 'admin_fee_dashboard' %}"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        class="button"
+                        type="submit"
+                    >
+                        Generate Voucher
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script>
+    const legacyMode = document.querySelector(
+        "input[name='fee_mode'][value='legacy']"
+    );
+
+    const dynamicMode = document.querySelector(
+        "input[name='fee_mode'][value='dynamic']"
+    );
+
+    const legacyPanel = document.getElementById(
+        "legacy-fees"
+    );
+
+    const dynamicPanel = document.getElementById(
+        "dynamic-fees"
+    );
+
+    const legacyInputs = legacyPanel.querySelectorAll(
+        "input"
+    );
+
+    const feeHeadCards = document.querySelectorAll(
+        "[data-fee-head-card]"
+    );
+
+    const totalElement = document.getElementById(
+        "dynamic-fee-total"
+    );
+
+    function refreshDynamicTotal() {
+        let total = 0;
+
+        feeHeadCards.forEach(function (card) {
+            const checkbox = card.querySelector(
+                ".fee-head-check"
+            );
+
+            const amountInput = card.querySelector(
+                ".fee-head-amount"
+            );
+
+            const amount = Number(amountInput.value) || 0;
+
+            card.classList.toggle(
+                "selected",
+                checkbox.checked
+            );
+
+            if (checkbox.checked) {
+                total += amount;
+            }
+        });
+
+        if (totalElement) {
+            totalElement.textContent =
+                "Rs. " + total.toFixed(2);
+        }
+    }
+
+    function updateFeeMode() {
+        const dynamicSelected = dynamicMode.checked;
+
+        legacyPanel.hidden = dynamicSelected;
+        dynamicPanel.hidden = !dynamicSelected;
+
+        legacyInputs.forEach(function (input) {
+            input.disabled = dynamicSelected;
+        });
+
+        refreshDynamicTotal();
+    }
+
+    legacyMode.addEventListener(
+        "change",
+        updateFeeMode
+    );
+
+    dynamicMode.addEventListener(
+        "change",
+        updateFeeMode
+    );
+
+    feeHeadCards.forEach(function (card) {
+        const checkbox = card.querySelector(
+            ".fee-head-check"
+        );
+
+        const amountInput = card.querySelector(
+            ".fee-head-amount"
+        );
+
+        checkbox.addEventListener(
+            "change",
+            refreshDynamicTotal
+        );
+
+        amountInput.addEventListener(
+            "input",
+            refreshDynamicTotal
+        );
+    });
+
+    updateFeeMode();
+</script>
+</body>
+</html>

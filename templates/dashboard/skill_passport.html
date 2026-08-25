@@ -1,0 +1,542 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+Skill Passport | AI LMS
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .passport-page {
+        padding: 12px 0 38px;
+        color: #ffffff;
+    }
+
+    .passport-header {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 22px;
+        padding: 28px;
+        border: 1px solid #35496d;
+        border-radius: 20px;
+        background:
+            radial-gradient(
+                circle at 90% 15%,
+                rgba(124, 58, 237, 0.28),
+                transparent 32%
+            ),
+            linear-gradient(
+                135deg,
+                #172844,
+                #111e35
+            );
+    }
+
+    .passport-header::after {
+        content: "";
+        position: absolute;
+        right: -55px;
+        bottom: -75px;
+        width: 220px;
+        height: 220px;
+        border: 35px solid rgba(59, 130, 246, 0.08);
+        border-radius: 50%;
+    }
+
+    .passport-header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .passport-header h1 {
+        margin: 0 0 9px;
+        font-size: 34px;
+        color: #ffffff;
+    }
+
+    .passport-header p {
+        max-width: 650px;
+        margin: 0;
+        color: #93acd0;
+        line-height: 1.6;
+    }
+
+    .passport-student {
+        position: relative;
+        z-index: 1;
+        min-width: 210px;
+        padding: 15px 18px;
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        border-radius: 14px;
+        background: rgba(67, 31, 133, 0.25);
+    }
+
+    .passport-student span {
+        display: block;
+        margin-bottom: 5px;
+        color: #b7a6ef;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+    }
+
+    .passport-student strong {
+        display: block;
+        color: #ffffff;
+        font-size: 18px;
+    }
+
+    .passport-student small {
+        display: block;
+        margin-top: 4px;
+        color: #91a9cb;
+    }
+
+    .passport-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .summary-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 125px;
+        padding: 20px;
+        border: 1px solid #304566;
+        border-radius: 16px;
+        background: #172840;
+    }
+
+    .summary-card::after {
+        content: "";
+        position: absolute;
+        right: -30px;
+        bottom: -45px;
+        width: 115px;
+        height: 115px;
+        border-radius: 50%;
+        background: rgba(99, 102, 241, 0.11);
+    }
+
+    .summary-card span {
+        display: block;
+        margin-bottom: 13px;
+        color: #8facd4;
+        font-size: 14px;
+    }
+
+    .summary-card strong {
+        position: relative;
+        z-index: 1;
+        display: block;
+        color: #ffffff;
+        font-size: 31px;
+    }
+
+    .skills-panel {
+        padding: 24px;
+        border: 1px solid #304566;
+        border-radius: 18px;
+        background: #14253d;
+    }
+
+    .skills-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .skills-panel-header h2 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 24px;
+    }
+
+    .skills-panel-header p {
+        margin: 6px 0 0;
+        color: #8da8cd;
+    }
+
+    .passport-badge {
+        display: inline-flex;
+        padding: 7px 12px;
+        border: 1px solid rgba(167, 139, 250, 0.4);
+        border-radius: 999px;
+        background: rgba(91, 33, 182, 0.22);
+        color: #c4b5fd;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(270px, 1fr)
+        );
+        gap: 16px;
+    }
+
+    .skill-card {
+        padding: 19px;
+        border: 1px solid #31496e;
+        border-radius: 15px;
+        background:
+            linear-gradient(
+                145deg,
+                rgba(18, 35, 59, 0.98),
+                rgba(11, 25, 45, 0.98)
+            );
+        transition:
+            transform 0.25s ease,
+            border-color 0.25s ease;
+    }
+
+    .skill-card:hover {
+        transform: translateY(-3px);
+        border-color: #7458e8;
+    }
+
+    .skill-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .skill-name {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .skill-icon {
+        display: grid;
+        width: 45px;
+        height: 45px;
+        flex: 0 0 45px;
+        place-items: center;
+        border: 1px solid rgba(124, 58, 237, 0.45);
+        border-radius: 13px;
+        background: rgba(91, 33, 182, 0.22);
+        color: #b9a2ff;
+        font-size: 21px;
+    }
+
+    .skill-heading h3 {
+        margin: 0 0 5px;
+        color: #ffffff;
+        font-size: 17px;
+    }
+
+    .skill-heading small {
+        color: #8da8cd;
+    }
+
+    .skill-percentage {
+        color: #8cb9ff;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .skill-progress-track {
+        width: 100%;
+        height: 9px;
+        overflow: hidden;
+        margin-bottom: 13px;
+        border-radius: 999px;
+        background: #263b5b;
+    }
+
+    .skill-progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background:
+            linear-gradient(
+                90deg,
+                #7c3aed,
+                #2563eb,
+                #06b6d4
+            );
+        transition: width 1s ease;
+    }
+
+    .skill-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .level-badge {
+        display: inline-flex;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(14, 165, 233, 0.14);
+        color: #7dd3fc;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .earned-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #fcd34d;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .empty-passport {
+        padding: 55px 22px;
+        border: 1px dashed #3a5278;
+        border-radius: 16px;
+        background: rgba(11, 25, 45, 0.58);
+        text-align: center;
+    }
+
+    .empty-passport-icon {
+        display: grid;
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 17px;
+        place-items: center;
+        border-radius: 20px;
+        background: rgba(91, 33, 182, 0.23);
+        color: #b49aff;
+        font-size: 31px;
+    }
+
+    .empty-passport h3 {
+        margin: 0 0 9px;
+        color: #ffffff;
+        font-size: 21px;
+    }
+
+    .empty-passport p {
+        max-width: 520px;
+        margin: 0 auto;
+        color: #91a9cb;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 800px) {
+        .passport-header {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .passport-student {
+            width: 100%;
+        }
+
+        .passport-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .passport-header h1 {
+            font-size: 28px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="passport-page">
+
+    <header class="passport-header">
+        <div class="passport-header-content">
+            <h1>Skill Passport</h1>
+
+            <p>
+                Aapki learning skills, current levels aur
+                earned achievements ka complete academic record.
+            </p>
+        </div>
+
+        <div class="passport-student">
+            <span>Student</span>
+
+            <strong>
+                {% firstof profile.user.get_full_name profile.user.username %}
+            </strong>
+
+            <small>{{ profile.student_id }}</small>
+        </div>
+    </header>
+
+    <section class="passport-summary">
+
+        <article class="summary-card">
+            <span>Total Skills</span>
+            <strong>{{ total_skills|default:"0" }}</strong>
+        </article>
+
+        <article class="summary-card">
+            <span>Average Progress</span>
+            <strong>{{ average_progress|default:"0" }}%</strong>
+        </article>
+
+        <article class="summary-card">
+            <span>Badges Earned</span>
+            <strong>{{ earned_badges|default:"0" }}</strong>
+        </article>
+
+    </section>
+
+    <section class="skills-panel">
+
+        <header class="skills-panel-header">
+            <div>
+                <h2>My Skills</h2>
+
+                <p>
+                    Subjects aur practical learning progress.
+                </p>
+            </div>
+
+            <span class="passport-badge">
+                AI Learning Passport
+            </span>
+        </header>
+
+        <div class="skills-grid">
+
+            {% for skill in skills %}
+                <article class="skill-card">
+
+                    <div class="skill-heading">
+
+                        <div class="skill-name">
+                            <span class="skill-icon">
+                                <i class="bi bi-award"></i>
+                            </span>
+
+                            <div>
+                                <h3>
+                                    {% firstof
+                                        skill.subject.name
+                                        skill.name
+                                        "Learning Skill"
+                                    %}
+                                </h3>
+
+                                <small>
+                                    {% firstof
+                                        skill.learning_goal
+                                        skill.description
+                                        "Personal learning skill"
+                                    %}
+                                </small>
+                            </div>
+                        </div>
+
+                        <span class="skill-percentage">
+                            {{ skill.progress_percentage|default:"0" }}%
+                        </span>
+                    </div>
+
+                    <div class="skill-progress-track">
+                        <div
+                            class="skill-progress-fill"
+                            data-progress="{{ skill.progress_percentage|default:'0' }}"
+                        ></div>
+                    </div>
+
+                    <div class="skill-footer">
+
+                        <span class="level-badge">
+                            {% firstof
+                                skill.get_current_level_display
+                                skill.level
+                                "Beginner"
+                            %}
+                        </span>
+
+                        {% if skill.progress_percentage >= 80 %}
+                            <span class="earned-badge">
+                                <i class="bi bi-trophy-fill"></i>
+                                Badge Earned
+                            </span>
+                        {% elif skill.progress_percentage >= 50 %}
+                            <span class="earned-badge">
+                                <i class="bi bi-stars"></i>
+                                Developing
+                            </span>
+                        {% else %}
+                            <span class="earned-badge">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                                In Progress
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </article>
+            {% empty %}
+                <div class="empty-passport">
+                    <span class="empty-passport-icon">
+                        <i class="bi bi-award"></i>
+                    </span>
+
+                    <h3>Your Skill Passport is ready</h3>
+
+                    <p>
+                        Abhi koi learning subject add nahi hua.
+                        Dashboard se subject add karein aur quizzes,
+                        study-plan tasks aur learning activities complete
+                        karke apna Skill Passport build karein.
+                    </p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</section>
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            const progressBars =
+                document.querySelectorAll(
+                    ".skill-progress-fill[data-progress]"
+                );
+
+            progressBars.forEach(function (progressBar) {
+                const rawProgress = Number(
+                    progressBar.dataset.progress
+                );
+
+                const safeProgress = Math.min(
+                    100,
+                    Math.max(
+                        0,
+                        Number.isFinite(rawProgress)
+                            ? rawProgress
+                            : 0
+                    )
+                );
+
+                window.requestAnimationFrame(
+                    function () {
+                        progressBar.style.width =
+                            safeProgress + "%";
+                    }
+                );
+            });
+        }
+    );
+</script>
+{% endblock %}

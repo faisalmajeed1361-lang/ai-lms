@@ -1,0 +1,803 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>
+            Administration Overview | AI LMS
+        </title>
+        <style>
+            :root {
+            --sidebar-width: 290px;
+            --background: #060b1b;
+            --panel: rgba(17, 30, 61, 0.92);
+            --border: rgba(148, 163, 184, 0.18);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --purple: #8b5cf6;
+            --blue: #3b82f6;
+            --cyan: #06b6d4;
+            --green: #10b981;
+            --orange: #f59e0b;
+            --pink: #ec4899;
+            }
+            * { box-sizing: border-box; }
+            body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            background:
+            radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.22), transparent 28%),
+            radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.16), transparent 30%),
+            var(--background);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            }
+            a { color: inherit; text-decoration: none; }
+            .admin-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 20;
+            width: var(--sidebar-width);
+            padding: 24px 18px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(139, 92, 246, 0.38);
+            background: linear-gradient(180deg, #141043 0%, #051230 100%);
+            }
+            .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 10px 10px 20px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+            }
+            .brand-icon,
+            .profile-avatar {
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--blue), var(--purple), var(--pink));
+            }
+            .brand-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            font-size: 25px;
+            box-shadow: 0 10px 28px rgba(124, 58, 237, 0.42);
+            }
+            .brand-text h2 { margin: 0 0 4px; font-size: 23px; }
+            .brand-text p { margin: 0; color: #aab8d6; font-size: 11px; }
+            .navigation-label {
+            margin: 22px 13px 9px;
+            color: #7f91b5;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            }
+            .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 47px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border: 1px solid transparent;
+            border-radius: 13px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s ease;
+            }
+            .sidebar-link::after {
+            margin-left: auto;
+            color: #7182a7;
+            content: "›";
+            font-size: 22px;
+            }
+            .sidebar-link:hover,
+            .sidebar-link.active {
+            color: #fff;
+            border-color: rgba(103, 232, 249, 0.55);
+            background: linear-gradient(120deg, #6d28d9, #7c3aed 48%, #0ea5e9);
+            }
+            .link-icon {
+            display: grid;
+            width: 31px;
+            height: 31px;
+            place-items: center;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.06);
+            }
+            .logout-link {
+            margin-top: 22px;
+            color: #fecaca;
+            border-color: rgba(239, 68, 68, 0.22);
+            background: rgba(127, 29, 29, 0.2);
+            }
+            .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px;
+            margin-top: 22px;
+            border: 1px solid rgba(139, 92, 246, 0.28);
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.54);
+            }
+            .profile-avatar {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            font-weight: 800;
+            }
+            .sidebar-profile strong { display: block; font-size: 13px; }
+            .sidebar-profile small { color: var(--muted); font-size: 10px; }
+            .admin-main {
+            min-height: 100vh;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            }
+            .content-wrapper { max-width: 1650px; margin: auto; }
+            .page-header,
+            .panel-heading,
+            .stat-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            }
+            .page-header { margin-bottom: 24px; }
+            .page-title { display: flex; align-items: center; gap: 15px; }
+            .page-title-icon {
+            display: grid;
+            width: 55px;
+            height: 55px;
+            place-items: center;
+            border: 1px solid rgba(34, 211, 238, 0.32);
+            border-radius: 16px;
+            background: rgba(59, 130, 246, 0.2);
+            font-size: 26px;
+            }
+            .page-title h1 { margin: 0 0 7px; font-size: clamp(25px, 2.1vw, 36px); }
+            .page-title p { margin: 0; color: var(--muted); font-size: 14px; }
+            .admin-welcome {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 190px;
+            padding: 11px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--panel);
+            }
+            .admin-welcome small { display: block; color: var(--muted); margin-bottom: 3px; }
+            .admin-welcome strong { font-size: 14px; }
+            .statistics-grid,
+            .module-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            }
+            .statistics-grid { margin-bottom: 20px; }
+            .stat-card,
+            .module-card,
+            .dashboard-panel {
+            border: 1px solid var(--border);
+            background: linear-gradient(145deg, rgba(25, 43, 82, 0.96), rgba(9, 20, 43, 0.94));
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.17);
+            }
+            .stat-card {
+            min-height: 155px;
+            padding: 22px;
+            border-top: 3px solid var(--accent, var(--purple));
+            border-radius: 18px;
+            }
+            .stat-purple { --accent: var(--purple); }
+            .stat-pink { --accent: var(--pink); }
+            .stat-cyan { --accent: var(--cyan); }
+            .stat-orange { --accent: var(--orange); }
+            .stat-label { color: #b7c5db; font-size: 13px; font-weight: 700; }
+            .stat-icon { font-size: 20px; }
+            .stat-value { margin: 16px 0 6px; font-size: 34px; }
+            .stat-description { margin: 0; color: #7f92b3; font-size: 11px; }
+            .dashboard-panel {
+            padding: 21px;
+            margin-bottom: 20px;
+            border-radius: 19px;
+            }
+            .panel-heading { margin-bottom: 17px; }
+            .panel-heading h2 { margin: 0; font-size: 19px; }
+            .panel-heading a { color: #a78bfa; font-size: 12px; font-weight: 700; }
+            .module-card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 82px;
+            padding: 14px;
+            border-radius: 15px;
+            }
+            .module-icon { font-size: 22px; }
+            .module-card h3 { margin: 0 0 5px; font-size: 13px; }
+            .module-card p { margin: 0; color: var(--muted); font-size: 10px; }
+            .lower-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(380px, 0.75fr);
+            gap: 20px;
+            }
+            .table-wrapper { overflow-x: auto; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { padding: 13px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.13); text-align: left; }
+            th { color: #8193b4; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+            td { color: #dbe5f4; font-size: 12px; }
+            .student-name { display: block; margin-bottom: 3px; color: #fff; font-weight: 700; }
+            .student-id { color: #8295b8; font-size: 10px; }
+            .status-badge { display: inline-block; padding: 5px 9px; border-radius: 20px; font-size: 10px; font-weight: 800; }
+            .status-paid, .status-verified { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+            .status-pending { color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+            .status-overdue, .status-rejected { color: #fda4af; background: rgba(244, 63, 94, 0.12); }
+            .empty-state { padding: 30px 12px; color: var(--muted); text-align: center; }
+            @media (max-width: 1250px) {
+            .statistics-grid, .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .lower-grid { grid-template-columns: 1fr; }
+            }
+            @media (max-width: 900px) {
+            .admin-sidebar { position: static; width: 100%; }
+            .admin-main { margin-left: 0; padding: 20px; }
+            }
+            @media (max-width: 650px) {
+            .page-header { align-items: flex-start; flex-direction: column; }
+            .statistics-grid, .module-grid { grid-template-columns: 1fr; }
+            }
+        </style>
+    </head>
+    <body>
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    🎓
+                </div>
+                <div class="brand-text">
+                    <h2>
+                        AI LMS
+                    </h2>
+                    <p>
+                        Institution Administration
+                    </p>
+                </div>
+            </div>
+            <div class="navigation-label">
+                Main
+            </div>
+            <a href="{% url 'admin_dashboard' %}" class="sidebar-link active">
+                <span class="link-icon">
+                    ⌂
+                </span>
+                <span>
+                    Administration Overview
+                </span>
+            </a>
+            <div class="navigation-label">
+                Academic Management
+            </div>
+            <a href="/admin/students/studentprofile/" class="sidebar-link">
+                <span class="link-icon">
+                    🎓
+                </span>
+                <span>
+                    Students
+                </span>
+            </a>
+            <a href="/admin/teachers/teacherprofile/" class="sidebar-link">
+                <span class="link-icon">
+                    👨‍🏫
+                </span>
+                <span>
+                    Teachers
+                </span>
+            </a>
+            <a href="/admin/courses/course/" class="sidebar-link">
+                <span class="link-icon">
+                    📚
+                </span>
+                <span>
+                    Courses
+                </span>
+            </a>
+            <a href="/admin/courses/enrollment/" class="sidebar-link">
+                <span class="link-icon">
+                    📝
+                </span>
+                <span>
+                    Enrollments
+                </span>
+            </a>
+            <a href="/admin/quizzes/quiz/" class="sidebar-link">
+                <span class="link-icon">
+                    🧠
+                </span>
+                <span>
+                    Quizzes
+                </span>
+            </a>
+            <a href="/admin/results/result/" class="sidebar-link">
+                <span class="link-icon">
+                    📊
+                </span>
+                <span>
+                    Results
+                </span>
+            </a>
+            <a href="{% url 'admin_attendance_reports' %}" class="sidebar-link">
+                <span class="link-icon">
+                    📅
+                </span>
+                <span>
+                    Attendance Reports
+                </span>
+            </a>
+            <div class="navigation-label">
+                Examinations
+            </div>
+            <a href="{% url 'exam_setup' %}" class="sidebar-link">
+                <span class="link-icon">
+                    🗓️
+                </span>
+                <span>
+                    Exam Setup & Date Sheet
+                </span>
+            </a>
+            <a href="{% url 'admin_result_approval' %}" class="sidebar-link">
+                <span class="link-icon">
+                    ✅
+                </span>
+                <span>
+                    Result Approval
+                </span>
+            </a>
+            <a href="{% url 'admin_exam_audit_log' %}" class="sidebar-link">
+                <span class="link-icon">
+                    🧾
+                </span>
+                <span>
+                    Exam Audit Log
+                </span>
+            </a>
+            <a href="{% url 'admin_roll_number_slips' %}" class="sidebar-link">
+                <span class="link-icon">
+                    🪪
+                </span>
+                <span>
+                    Admit Cards
+                </span>
+            </a>
+            <div class="navigation-label">
+                Finance
+            </div>
+            <a href="{% url 'admin_fee_dashboard' %}" class="sidebar-link">
+                <span class="link-icon">
+                    💳
+                </span>
+                <span>
+                    Fee Management
+                </span>
+            </a>
+            <a href="{% url 'fee_payment_history' %}" class="sidebar-link">
+                <span class="link-icon">
+                    ✅
+                </span>
+                <span>
+                    Payment Verification
+                </span>
+            </a>
+            <div class="navigation-label">
+                System
+            </div>
+            <a href="/admin/notifications/notification/" class="sidebar-link">
+                <span class="link-icon">
+                    🔔
+                </span>
+                <span>
+                    Notifications
+                </span>
+            </a>
+            <a href="/admin/" class="sidebar-link">
+                <span class="link-icon">
+                    ⚙
+                </span>
+                <span>
+                    Technical Admin
+                </span>
+            </a>
+            <a href="{% url 'logout' %}" class="sidebar-link logout-link">
+                <span class="link-icon">
+                    ↪
+                </span>
+                <span>
+                    Logout
+                </span>
+            </a>
+            <div class="sidebar-profile">
+                <div class="profile-avatar">
+                    {% if admin_name %}{{ admin_name|first|upper }}{% elif request.user.username %}{{ request.user.username|first|upper }}{% else %}A{% endif %}
+                </div>
+                <div>
+                    <strong>
+                        {% if admin_name %}{{ admin_name }}{% elif request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.username }}{% endif %}
+                    </strong>
+                    <small>
+                        System Administrator
+                    </small>
+                </div>
+            </div>
+        </aside>
+        <main class="admin-main">
+            <div class="content-wrapper">
+                <header class="page-header">
+                    <div class="page-title">
+                        <div class="page-title-icon">
+                            ✦
+                        </div>
+                        <div>
+                            <h1>
+                                Administration Overview
+                            </h1>
+                            <p>
+                                Manage students, academics, finance and AI LMS operations from one secure portal.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="admin-welcome">
+                        <div class="profile-avatar">
+                            {% if admin_name %}{{ admin_name|first|upper }}{% elif request.user.username %}{{ request.user.username|first|upper }}{% else %}A{% endif %}
+                        </div>
+                        <div>
+                            <small>
+                                Welcome back
+                            </small>
+                            <strong>
+                                {% if admin_name %}{{ admin_name }}{% elif request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.username }}{% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                </header>
+                <section class="statistics-grid">
+                    <a href="/admin/students/studentprofile/" class="stat-card stat-purple">
+                        <div class="stat-card-header">
+                            <span class="stat-label">
+                                Total Students
+                            </span>
+                            <span class="stat-icon">
+                                🎓
+                            </span>
+                        </div>
+                        <h2 class="stat-value">
+                            {{ total_students|default:"0" }}
+                        </h2>
+                        <p class="stat-description">
+                            Registered student profiles →
+                        </p>
+                    </a>
+                    <a href="/admin/teachers/teacherprofile/" class="stat-card stat-pink">
+                        <div class="stat-card-header">
+                            <span class="stat-label">
+                                Total Teachers
+                            </span>
+                            <span class="stat-icon">
+                                👨‍🏫
+                            </span>
+                        </div>
+                        <h2 class="stat-value">
+                            {{ total_teachers|default:"0" }}
+                        </h2>
+                        <p class="stat-description">
+                            Active faculty accounts →
+                        </p>
+                    </a>
+                    <a href="/admin/courses/course/" class="stat-card stat-cyan">
+                        <div class="stat-card-header">
+                            <span class="stat-label">
+                                Active Courses
+                            </span>
+                            <span class="stat-icon">
+                                📚
+                            </span>
+                        </div>
+                        <h2 class="stat-value">
+                            {% if active_courses is not None %}{{ active_courses }}{% else %}{{ total_courses|default:"0" }}{% endif %}
+                        </h2>
+                        <p class="stat-description">
+                            Courses available in LMS →
+                        </p>
+                    </a>
+                    <a href="{% url 'fee_payment_history' %}?status=Pending" class="stat-card stat-orange">
+                        <div class="stat-card-header">
+                            <span class="stat-label">
+                                Pending Payments
+                            </span>
+                            <span class="stat-icon">
+                                💳
+                            </span>
+                        </div>
+                        <h2 class="stat-value">
+                            {{ pending_payments|default:"0" }}
+                        </h2>
+                        <p class="stat-description">
+                            Requests awaiting verification →
+                        </p>
+                    </a>
+                </section>
+                <section class="dashboard-panel">
+                    <div class="panel-heading">
+                        <h2>
+                            Management Modules
+                        </h2>
+                        <a href="/admin/">
+                            Open Technical Admin →
+                        </a>
+                    </div>
+                    <div class="module-grid">
+                        <a href="/admin/students/studentprofile/" class="module-card">
+                            <span class="module-icon">
+                                🎓
+                            </span>
+                            <div>
+                                <h3>
+                                    Student Management
+                                </h3>
+                                <p>
+                                    Profiles and student records
+                                </p>
+                            </div>
+                        </a>
+                        <a href="/admin/teachers/teacherprofile/" class="module-card">
+                            <span class="module-icon">
+                                👨‍🏫
+                            </span>
+                            <div>
+                                <h3>
+                                    Teacher Management
+                                </h3>
+                                <p>
+                                    Faculty profiles and access
+                                </p>
+                            </div>
+                        </a>
+                        <a href="/admin/courses/course/" class="module-card">
+                            <span class="module-icon">
+                                📚
+                            </span>
+                            <div>
+                                <h3>
+                                    Academic Management
+                                </h3>
+                                <p>
+                                    Courses and enrollments
+                                </p>
+                            </div>
+                        </a>
+                        <a href="{% url 'exam_setup' %}" class="module-card">
+                            <span class="module-icon">
+                                🗓️
+                            </span>
+                            <div>
+                                <h3>
+                                    Exam Setup
+                                </h3>
+                                <p>
+                                    Create exams and date sheets
+                                </p>
+                            </div>
+                        </a>
+                        <a href="{% url 'admin_result_approval' %}" class="module-card">
+                            <span class="module-icon">
+                                ✅
+                            </span>
+                            <div>
+                                <h3>
+                                    Result Approval
+                                </h3>
+                                <p>
+                                    Review and publish exam results
+                                </p>
+                            </div>
+                        </a>
+                        <a href="{% url 'admin_exam_audit_log' %}" class="module-card">
+                            <span class="module-icon">
+                                🧾
+                            </span>
+                            <div>
+                                <h3>
+                                    Exam Audit Log
+                                </h3>
+                                <p>
+                                    Marks aur result activity history
+                                </p>
+                            </div>
+                        </a>
+                        <a href="{% url 'admin_roll_number_slips' %}" class="module-card">
+                            <span class="module-icon">
+                                🪪
+                            </span>
+                            <div>
+                                <h3>
+                                    Admit Cards
+                                </h3>
+                                <p>
+                                    Generate roll-number slips
+                                </p>
+                            </div>
+                        </a>
+                        <a href="{% url 'admin_fee_dashboard' %}" class="module-card">
+                            <span class="module-icon">
+                                💳
+                            </span>
+                            <div>
+                                <h3>
+                                    Fee Management
+                                </h3>
+                                <p>
+                                    Vouchers, payments and receipts
+                                </p>
+                            </div>
+                        </a>
+                        <a href="/admin/quizzes/quiz/" class="module-card">
+                            <span class="module-icon">
+                                🧠
+                            </span>
+                            <div>
+                                <h3>
+                                    Assessment Control
+                                </h3>
+                                <p>
+                                    Quizzes and student attempts
+                                </p>
+                            </div>
+                        </a>
+                        <a href="/admin/notifications/notification/" class="module-card">
+                            <span class="module-icon">
+                                🔔
+                            </span>
+                            <div>
+                                <h3>
+                                    Notifications
+                                </h3>
+                                <p>
+                                    Student and teacher alerts
+                                </p>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+                <div class="lower-grid">
+                    <section class="dashboard-panel">
+                        <div class="panel-heading">
+                            <h2>
+                                Recent Fee Vouchers
+                            </h2>
+                            <a href="{% url 'all_fee_vouchers' %}">
+                                View All →
+                            </a>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Voucher
+                                        </th>
+                                        <th>
+                                            Student
+                                        </th>
+                                        <th>
+                                            Semester
+                                        </th>
+                                        <th>
+                                            Amount
+                                        </th>
+                                        <th>
+                                            Status
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for voucher in recent_vouchers %}
+                                    <tr>
+                                        <td>
+                                            {{ voucher.voucher_no }}
+                                        </td>
+                                        <td>
+                                            <span class="student-name">
+                                                {% firstof voucher.student.user.get_full_name voucher.student.user.username %}
+                                            </span>
+                                            <span class="student-id">
+                                                {{ voucher.student.student_id }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{ voucher.semester }}
+                                        </td>
+                                        <td>
+                                            Rs. {{ voucher.total_amount }}
+                                        </td>
+                                        <td>
+                                            <span class="status-badge status-{{ voucher.status|lower }}">
+                                                {{ voucher.status }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="empty-state">
+                                            No fee vouchers found.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="dashboard-panel">
+                        <div class="panel-heading">
+                            <h2>
+                                Recent Payment Requests
+                            </h2>
+                            <a href="{% url 'fee_payment_history' %}">
+                                Open Verification →
+                            </a>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            Student
+                                        </th>
+                                        <th>
+                                            Transaction
+                                        </th>
+                                        <th>
+                                            Status
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in recent_payments %}
+                                    <tr>
+                                        <td>
+                                            <span class="student-name">
+                                                {% firstof payment.voucher.student.user.get_full_name payment.voucher.student.user.username %}
+                                            </span>
+                                            <span class="student-id">
+                                                {{ payment.voucher.student.student_id }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{ payment.transaction_id }}
+                                            <div class="student-id">
+                                                {{ payment.paid_at|date:"d M Y, h:i A" }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge status-{{ payment.status|lower }}">
+                                                {{ payment.status }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="empty-state">
+                                            No payment requests found.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>

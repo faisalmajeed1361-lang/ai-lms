@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Courses</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+    <h1>📚 Available Courses</h1>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Teacher</th>
+            <th>Credits</th>
+            <th>Semester</th>
+            <th>Action</th> <!-- Naya Column -->
+        </tr>
+
+        {% for course in courses %}
+        <tr>
+            <td>{{ course.code }}</td>
+            <td>{{ course.title }}</td>
+            <td>{{ course.teacher }}</td>
+            <td>{{ course.credits }}</td>
+            <td>{{ course.semester }}</td>
+            <td>
+                <!-- Aapka manga hua link yahan hai -->
+                <a href="{% url 'course_detail' course.id %}">View Details</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

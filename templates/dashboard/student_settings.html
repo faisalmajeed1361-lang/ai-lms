@@ -1,0 +1,389 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Settings | AI LMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 22px 8px 40px;
+        color: #ffffff;
+    }
+
+    .settings-header {
+        margin-bottom: 24px;
+    }
+
+    .settings-header h1 {
+        margin: 0 0 7px;
+        font-size: 34px;
+        color: #ffffff;
+    }
+
+    .settings-header p {
+        margin: 0;
+        color: #8fb7eb;
+    }
+
+    .settings-messages {
+        margin-bottom: 18px;
+    }
+
+    .settings-message {
+        padding: 13px 16px;
+        margin-bottom: 10px;
+        border: 1px solid #2c9775;
+        border-radius: 10px;
+        background: rgba(16, 185, 129, 0.13);
+        color: #9df4d1;
+    }
+
+    .settings-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 20px;
+    }
+
+    .settings-card {
+        padding: 24px;
+        border: 1px solid #294361;
+        border-radius: 17px;
+        background: #14243b;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .settings-card h2 {
+        margin: 0 0 6px;
+        font-size: 21px;
+        color: #ffffff;
+    }
+
+    .card-description {
+        margin: 0 0 22px;
+        color: #8fb0d9;
+        font-size: 14px;
+    }
+
+    .settings-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: #d9e8fb;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-control {
+        width: 100%;
+        min-height: 45px;
+        padding: 11px 13px;
+        border: 1px solid #36506f;
+        border-radius: 10px;
+        outline: none;
+        background: #0c192c;
+        color: #ffffff;
+        font: inherit;
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+
+    .form-control[readonly] {
+        background: #192b43;
+        color: #8da8ca;
+        cursor: not-allowed;
+    }
+
+    .settings-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding-top: 7px;
+    }
+
+    .settings-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 43px;
+        padding: 10px 18px;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .save-button {
+        background: linear-gradient(135deg, #8b5cf6, #2563eb);
+        box-shadow: 0 8px 24px rgba(99, 102, 241, 0.25);
+    }
+
+    .back-button {
+        border: 1px solid #38526f;
+        background: #1b2c43;
+    }
+
+    .profile-summary {
+        text-align: center;
+    }
+
+    .profile-avatar {
+        display: grid;
+        width: 88px;
+        height: 88px;
+        margin: 0 auto 14px;
+        place-items: center;
+        border: 3px solid #8b5cf6;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7c3aed, #2563eb);
+        color: #ffffff;
+        font-size: 34px;
+        font-weight: 800;
+        box-shadow: 0 0 28px rgba(124, 58, 237, 0.35);
+    }
+
+    .profile-summary h3 {
+        margin: 0 0 4px;
+        color: #ffffff;
+    }
+
+    .profile-summary > p {
+        margin: 0;
+        color: #8da8ca;
+    }
+
+    .profile-details {
+        margin-top: 24px;
+        text-align: left;
+    }
+
+    .profile-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 13px 0;
+        border-bottom: 1px solid #263d59;
+    }
+
+    .profile-detail:last-child {
+        border-bottom: 0;
+    }
+
+    .profile-detail span {
+        color: #8da8ca;
+    }
+
+    .profile-detail strong {
+        color: #ffffff;
+        text-align: right;
+    }
+
+    @media (max-width: 850px) {
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .settings-page {
+            padding: 14px 0 30px;
+        }
+
+        .settings-form {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full,
+        .settings-actions {
+            grid-column: auto;
+        }
+
+        .settings-actions {
+            flex-direction: column-reverse;
+        }
+
+        .settings-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="settings-page">
+
+    <header class="settings-header">
+        <h1>Account Settings</h1>
+        <p>
+            Apni personal information aur account details manage karein.
+        </p>
+    </header>
+
+    {% if messages %}
+        <div class="settings-messages">
+            {% for message in messages %}
+                <div class="settings-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="settings-grid">
+
+        <article class="settings-card">
+            <h2>Personal Information</h2>
+
+            <p class="card-description">
+                Apni basic account information update karein.
+            </p>
+
+            <form method="post" class="settings-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        class="form-control"
+                        value="{{ request.user.first_name }}"
+                        maxlength="150"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        class="form-control"
+                        value="{{ request.user.last_name }}"
+                        maxlength="150"
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        value="{{ request.user.email }}"
+                        maxlength="254"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        class="form-control"
+                        value="{{ request.user.username }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="student_id">Student ID</label>
+
+                    <input
+                        type="text"
+                        id="student_id"
+                        class="form-control"
+                        value="{{ profile.student_id }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="settings-actions">
+                    <a
+                        href="{% url 'student_dashboard' %}"
+                        class="settings-button back-button"
+                    >
+                        Back to Dashboard
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="settings-button save-button"
+                    >
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </article>
+
+        <aside class="settings-card profile-summary">
+
+            <div class="profile-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <h3>
+                {% firstof request.user.get_full_name request.user.username %}
+            </h3>
+
+            <p>Student Account</p>
+
+            <div class="profile-details">
+
+                <div class="profile-detail">
+                    <span>Student ID</span>
+                    <strong>{{ profile.student_id }}</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Username</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Email</span>
+                    <strong>
+                        {{ request.user.email|default:"Not provided" }}
+                    </strong>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Account Role</span>
+                    <strong>Student</strong>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+</section>
+{% endblock %}

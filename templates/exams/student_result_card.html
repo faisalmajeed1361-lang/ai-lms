@@ -1,0 +1,262 @@
+{% extends "dashboard/base.html" %}
+{% block title %}
+    Result Card | AI LMS
+{% endblock %}
+{% block extra_css %}
+    <style>
+        .card-page {
+        max-width:1020px;
+        margin:0 auto
+        }
+        .actions {
+        display:flex;
+        justify-content:flex-end;
+        gap:10px;
+        flex-wrap:wrap;
+        margin-bottom:20px
+        }
+        .button {
+        display:inline-block;
+        padding:11px 15px;
+        border:0;
+        border-radius:8px;
+        background:#2857bd;
+        color:#fff!important;
+        font-weight:800;
+        text-decoration:none;
+        cursor:pointer
+        }
+        .button.secondary {
+        border:1px solid #bdcce1;
+        background:#fff;
+        color:#10234c!important
+        }
+        .report {
+        overflow:hidden;
+        color:#10234c;
+        border:1px solid #cbd9ea;
+        border-top:5px solid #e0aa20;
+        border-radius:12px;
+        background:#fff;
+        box-shadow:0 12px 34px rgba(17,45,91,.10)
+        }
+        .head {
+        padding:25px 28px;
+        background:linear-gradient(110deg,#0a2563,#214d9b);
+        color:#fff
+        }
+        .head h1,.head p {
+        color:#fff!important
+        }
+        .head h1 {
+        margin:0;
+        font-size:29px
+        }
+        .head p {
+        margin:6px 0 0;
+        font-size:13px
+        }
+        .info {
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        margin:24px 28px;
+        border:1px solid #cfdaea;
+        border-radius:9px;
+        overflow:hidden
+        }
+        .info div {
+        padding:14px;
+        border-bottom:1px solid #cfdaea;
+        color:#10234c!important
+        }
+        .info strong {
+        color:#10234c!important
+        }
+        .info div:nth-child(odd) {
+        border-right:1px solid #cfdaea
+        }
+        .info div:nth-last-child(-n+2) {
+        border-bottom:0
+        }
+        .label {
+        display:block;
+        margin-bottom:6px;
+        color:#365582!important;
+        font-size:10px;
+        font-weight:900;
+        letter-spacing:.07em;
+        text-transform:uppercase
+        }
+        .summary {
+        display:grid;
+        grid-template-columns:repeat(4,1fr);
+        gap:12px;
+        margin:0 28px 22px
+        }
+        .summary div {
+        padding:14px;
+        border-radius:8px;
+        background:#f1f6fc;
+        color:#10234c!important
+        }
+        .summary strong {
+        display:block;
+        margin-top:5px;
+        color:#10234c!important;
+        font-size:19px
+        }
+        .summary span {
+        font-size:11px;
+        color:#587092!important;
+        font-weight:800
+        }
+        table {
+        width:calc(100% - 56px);
+        margin:0 28px 28px;
+        border-collapse:collapse
+        }
+        th,td {
+        padding:12px 13px;
+        border-bottom:1px solid #d6e1ef;
+        text-align:left;
+        font-size:13px
+        }
+        td,td strong {
+        color:#10234c!important
+        }
+        th {
+        background:#123a7e;
+        color:#fff!important;
+        font-size:10px;
+        text-transform:uppercase
+        }
+        th:not(:first-child),td:not(:first-child) {
+        text-align:center
+        }
+        .pass {
+        color:#087447!important;
+        font-weight:800
+        }
+        .fail {
+        color:#b42335!important;
+        font-weight:800
+        }
+        .foot {
+        padding:14px 28px;
+        background:#f4f7fb;
+        color:#61728e!important;
+        font-size:11px
+        }
+        @media(max-width:760px) {
+        .info,.summary {
+        grid-template-columns:1fr 1fr
+        }
+        .report {
+        border-radius:0
+        }
+        .info div:nth-child(odd) {
+        border-right:0
+        }
+        .info div:nth-last-child(2) {
+        border-bottom:1px solid #cfdaea
+        }
+        table {
+        display:block;
+        overflow-x:auto;
+        white-space:nowrap
+        }
+        }
+        @media print {
+        .dashboard-sidebar,.dashboard-navbar,.actions,.dashboard-footer {
+        display:none!important
+        }
+        .dashboard-main {
+        margin:0!important
+        }
+        .dashboard-content {
+        padding:0!important
+        }
+        .report {
+        box-shadow:none
+        }
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <main class="card-page">
+        <div class="actions">
+            <a class="button secondary" href="{% url 'student_published_results' %}">Back to Results</a>
+            <a class="button secondary" href="{% url 'student_rechecking_requests' %}">Rechecking Requests</a>
+            <a class="button" href="{% url 'student_result_pdf' exam.id %}">Download PDF</a>
+            <button class="button" onclick="window.print()">Print</button>
+        </div>
+        <article class="report">
+            <header class="head">
+                <h1>AI LMS Result Card</h1>
+                <p>{{ exam.title }} · {{ exam.get_exam_type_display }} · {{ exam.academic_session }}</p>
+            </header>
+            <section class="info">
+                <div>
+                    <span class="label">Student Name</span>
+                    <strong>{% firstof student.user.get_full_name student.user.username %}</strong>
+                </div>
+                <div>
+                    <span class="label">Student ID</span>
+                    <strong>{{ student.student_id }}</strong>
+                </div>
+                <div>
+                    <span class="label">Exam Dates</span>
+                    <strong>{{ exam.start_date|date:"d M Y" }} - {{ exam.end_date|date:"d M Y" }}</strong>
+                </div>
+                <div>
+                    <span class="label">Semester</span>
+                    <strong>{% if exam.semester %}Semester {{ exam.semester }}
+                {% else %}—{% endif %}</strong>
+                </div>
+            </section>
+            <section class="summary">
+                <div>
+                    <span>Total Obtained</span>
+                    <strong>{{ total_obtained }}</strong>
+                </div>
+                <div>
+                    <span>Total Marks</span>
+                    <strong>{{ total_maximum }}</strong>
+                </div>
+                <div>
+                    <span>Percentage</span>
+                    <strong>{{ overall_percentage }}%</strong>
+                </div>
+                <div>
+                    <span>SGPA</span>
+                    <strong>{{ sgpa|floatformat:2 }}</strong>
+                </div>
+            </section>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Theory</th>
+                        <th>Practical</th>
+                        <th>Total</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>{% for mark in marks %}<tr>
+                <td>
+                    <strong>{{ mark.exam_subject.course.code }}</strong>
+                    <br>{{ mark.exam_subject.course.title }}</td>
+                    <td>{{ mark.theory_marks }}</td>
+                    <td>{{ mark.practical_marks }}</td>
+                    <td>{{ mark.total_obtained_marks }} / {{ mark.exam_subject.total_max_marks }}</td>
+                    <td>{{ mark.percentage }}%</td>
+                    <td>{{ mark.grade }}</td>
+                    <td class="{% if mark.is_passed %}pass{% else %}fail{% endif %}">{{ mark.result_status }}</td>
+                </tr>{% endfor %}</tbody>
+            </table>
+            <footer class="foot">Overall Status: <strong class="{% if overall_status == 'Pass' %}pass{% else %}fail{% endif %}">{{ overall_status }}</strong> · Computer generated result card.</footer>
+        </article>
+    </main>
+{% endblock %}

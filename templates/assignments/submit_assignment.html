@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Submit Assignment</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>AI LMS</h2>
+    <a href="{% url 'student_dashboard' %}">Dashboard</a>
+    <a href="{% url 'my_courses' %}">My Courses</a>
+    <a href="{% url 'course_assignments' assignment.course.id %}">Assignments</a>
+    <a href="{% url 'logout' %}">Logout</a>
+</div>
+
+<div class="main">
+    <h1>📤 Submit Assignment</h1>
+
+    <div class="card">
+        <h2>{{ assignment.title }}</h2>
+        <p><b>Code:</b> {{ assignment.assignment_code }}</p>
+        <p><b>Due Date:</b> {{ assignment.due_date }}</p>
+        <p><b>Total Marks:</b> {{ assignment.total_marks }}</p>
+
+        {% if existing_submission %}
+            <p><b>Status:</b> {{ existing_submission.status }}</p>
+            <p><b>Submitted At:</b> {{ existing_submission.submitted_at }}</p>
+
+            {% if existing_submission.checked %}
+                <div style="background:#ecfdf5; border:1px solid #10b981; padding:20px; border-radius:12px; margin:20px 0;">
+                    <h3>🎓 Teacher Review</h3>
+                    <p><b>Marks:</b> {{ existing_submission.marks }} / {{ assignment.total_marks }}</p>
+
+                    <p><b>Feedback:</b>
+                        {% if existing_submission.feedback %}
+                            {{ existing_submission.feedback }}
+                        {% else %}
+                            No feedback provided.
+                        {% endif %}
+                    </p>
+                </div>
+            {% else %}
+                <p style="color:#f59e0b;"><b>Marks:</b> Pending</p>
+            {% endif %}
+        {% else %}
+            <p style="color:#dc2626;">❌ Not Submitted Yet</p>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="submission_file" required>
+            <p>Maximum file size: 3 MB</p>
+            <button class="btn-primary" type="submit">Upload Submission</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

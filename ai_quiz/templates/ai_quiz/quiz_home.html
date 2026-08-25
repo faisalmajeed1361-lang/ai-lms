@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Quiz Generator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #111827;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: #172033;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            margin-bottom: 9px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            background: #26324a;
+        }
+
+        .nav-link:hover {
+            background: #34415d;
+        }
+
+        .nav-link.active {
+            background: #2563eb;
+        }
+
+        .sidebar-title {
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin: 25px 0 12px;
+        }
+
+        .quiz-history-item {
+            display: flex;
+            gap: 7px;
+            margin-bottom: 9px;
+        }
+
+        .quiz-history-link {
+            flex: 1;
+            min-width: 0;
+            padding: 10px;
+            background: #26324a;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .quiz-history-link:hover {
+            background: #34415d;
+        }
+
+        .quiz-topic {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .quiz-meta {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #b7c0d1;
+        }
+
+        .delete-form {
+            margin: 0;
+        }
+
+        .delete-button {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 7px;
+            background: #dc2626;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-button:hover {
+            background: #b91c1c;
+        }
+
+        .empty-history {
+            color: #b7c0d1;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 20px 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .page-content {
+            padding: 30px;
+        }
+
+        .content-grid {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .card-title {
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .card-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .generate-button {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .generate-button:hover {
+            background: #1d4ed8;
+        }
+
+        .generate-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .form-errors {
+            margin-top: 7px;
+            color: #b91c1c;
+            font-size: 13px;
+        }
+
+        .message {
+            max-width: 1100px;
+            margin: 0 auto 16px;
+            padding: 13px 15px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .message.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            padding: 13px 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 28px;
+            font-size: 18px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 9999;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-box {
+            width: 90%;
+            max-width: 360px;
+            padding: 28px;
+            border-radius: 14px;
+            background: white;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 18px;
+            border: 5px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-box h3 {
+            margin-bottom: 8px;
+        }
+
+        .loading-box p {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 220px;
+                min-width: 220px;
+            }
+
+            .main-content {
+                margin-left: 220px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .app-container {
+                display: block;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header,
+            .page-content {
+                padding: 18px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🧠 AI Quiz Generator
+        </div>
+
+        <a href="{% url 'ai_quiz:quiz_home' %}" class="nav-link active">
+            ✨ Generate Quiz
+        </a>
+
+        <a href="{% url 'ai_tutor:chat_home' %}" class="nav-link">
+            🤖 AI Tutor
+        </a>
+
+        <div class="sidebar-title">
+            Recent Quizzes
+        </div>
+
+        {% for quiz in recent_quizzes %}
+
+            <div class="quiz-history-item">
+
+                <a
+                    href="{% url 'ai_quiz:quiz_attempt' quiz.id %}"
+                    class="quiz-history-link"
+                >
+                    <span class="quiz-topic">
+                        {{ quiz.topic }}
+                    </span>
+
+                    <span class="quiz-meta">
+                        {{ quiz.subject }} · {{ quiz.difficulty }}
+                    </span>
+                </a>
+
+                <form
+                    method="post"
+                    action="{% url 'ai_quiz:delete_quiz' quiz.id %}"
+                    class="delete-form"
+                    onsubmit="return confirm('Kya aap ye quiz delete karna chahte hain?');"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="delete-button"
+                        title="Delete Quiz"
+                    >
+                        🗑
+                    </button>
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-history">
+                Abhi koi quiz generate nahi hua.
+            </p>
+
+        {% endfor %}
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+            <h1>AI Quiz Generator</h1>
+
+            <p>
+                Subject aur topic enter karein. AI automatically professional MCQs generate karega.
+            </p>
+        </header>
+
+        <section class="page-content">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="content-grid">
+
+                <div class="card">
+
+                    <h2 class="card-title">
+                        Generate New Quiz
+                    </h2>
+
+                    <p class="card-subtitle">
+                        Quiz details select karein aur Generate Quiz button press karein.
+                    </p>
+
+                    <form method="post" id="quiz-generator-form">
+
+                        {% csrf_token %}
+
+                        <div class="form-group">
+                            <label for="{{ form.subject.id_for_label }}">
+                                Subject
+                            </label>
+
+                            {{ form.subject }}
+
+                            {% if form.subject.errors %}
+                                <div class="form-errors">
+                                    {{ form.subject.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.topic.id_for_label }}">
+                                Topic
+                            </label>
+
+                            {{ form.topic }}
+
+                            {% if form.topic.errors %}
+                                <div class="form-errors">
+                                    {{ form.topic.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+                                <label for="{{ form.difficulty.id_for_label }}">
+                                    Difficulty
+                                </label>
+
+                                {{ form.difficulty }}
+
+                                {% if form.difficulty.errors %}
+                                    <div class="form-errors">
+                                        {{ form.difficulty.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.number_of_questions.id_for_label }}">
+                                    Number of Questions
+                                </label>
+
+                                {{ form.number_of_questions }}
+
+                                {% if form.number_of_questions.errors %}
+                                    <div class="form-errors">
+                                        {{ form.number_of_questions.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                        {% if form.non_field_errors %}
+                            <div class="form-errors">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <button
+                            type="submit"
+                            class="generate-button"
+                            id="generate-button"
+                        >
+                            ✨ Generate Quiz
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="card">
+
+                    <h2 class="card-title">
+                        Quiz Features
+                    </h2>
+
+                    <p class="card-subtitle">
+                        AI generated quiz mein ye features available honge.
+                    </p>
+
+                    <ul class="info-list">
+                        <li>
+                            <span class="info-icon">🧠</span>
+                            AI-generated multiple choice questions
+                        </li>
+
+                        <li>
+                            <span class="info-icon">🎯</span>
+                            Easy, Medium aur Hard difficulty
+                        </li>
+
+                        <li>
+                            <span class="info-icon">✅</span>
+                            Automatic answer checking
+                        </li>
+
+                        <li>
+                            <span class="info-icon">📊</span>
+                            Score, percentage aur grade
+                        </li>
+
+                        <li>
+                            <span class="info-icon">📖</span>
+                            Correct answer explanations
+                        </li>
+
+                        <li>
+                            <span class="info-icon">🕘</span>
+                            Recent quiz history
+                        </li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="loading-overlay" id="loading-overlay">
+
+    <div class="loading-box">
+
+        <div class="spinner"></div>
+
+        <h3>
+            Quiz generate ho raha hai
+        </h3>
+
+        <p>
+            AI questions aur answers prepare kar raha hai. Thora wait karein.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const quizForm =
+        document.getElementById("quiz-generator-form");
+
+    const generateButton =
+        document.getElementById("generate-button");
+
+    const loadingOverlay =
+        document.getElementById("loading-overlay");
+
+    quizForm.addEventListener("submit", function () {
+
+        generateButton.disabled = true;
+        generateButton.textContent = "⏳ Generating...";
+
+        loadingOverlay.classList.add("show");
+    });
+
+});
+</script>
+
+</body>
+</html>

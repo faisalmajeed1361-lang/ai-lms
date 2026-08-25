@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Assignment Generator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #111827;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: #172033;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            line-height: 1.25;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            margin-bottom: 9px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            background: #26324a;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: #34415d;
+        }
+
+        .nav-link.active {
+            background: #2563eb;
+        }
+
+        .sidebar-title {
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin: 25px 0 12px;
+        }
+
+        .assignment-history-item {
+            margin-bottom: 9px;
+        }
+
+        .assignment-history-link {
+            display: block;
+            padding: 10px;
+            background: #26324a;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .assignment-history-link:hover {
+            background: #34415d;
+        }
+
+        .assignment-topic {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .assignment-meta {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #b7c0d1;
+        }
+
+        .empty-history {
+            color: #b7c0d1;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            margin-left: 280px;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 20px 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .page-content {
+            padding: 30px;
+        }
+
+        .content-grid {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .card-title {
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .card-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group input,
+        .form-group select {
+            height: 48px;
+        }
+
+        .form-group textarea {
+            min-height: 160px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .generate-button {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .generate-button:hover {
+            background: #1d4ed8;
+        }
+
+        .generate-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .form-errors {
+            margin-top: 7px;
+            color: #b91c1c;
+            font-size: 13px;
+        }
+
+        .form-errors ul {
+            margin-left: 18px;
+        }
+
+        /* =========================
+           FEATURES
+        ========================= */
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 14px 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-icon {
+            display: inline-block;
+            width: 30px;
+            font-size: 18px;
+        }
+
+        /* =========================
+           OUTPUT
+        ========================= */
+
+        .output-card {
+            max-width: 1100px;
+            margin: 25px auto 0;
+            padding: 25px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .output-title {
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .output-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .generated-assignment {
+            max-height: 650px;
+            padding: 20px;
+            overflow: auto;
+            background: #111827;
+            color: #f9fafb;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.7;
+        }
+
+        .generated-assignment code {
+            font-family: Consolas, Monaco, monospace;
+            font-size: 14px;
+        }
+
+        .copy-button {
+            min-height: 40px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .copy-button:hover {
+            background: #1d4ed8;
+        }
+
+        /* =========================
+           LOADING
+        ========================= */
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 9999;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-box {
+            width: 90%;
+            max-width: 370px;
+            padding: 28px;
+            border-radius: 14px;
+            background: white;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 18px;
+            border: 5px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-box h3 {
+            margin-bottom: 8px;
+        }
+
+        .loading-box p {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 220px;
+                min-width: 220px;
+            }
+
+            .main-content {
+                margin-left: 220px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .app-container {
+                display: block;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header,
+            .page-content {
+                padding: 18px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .output-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🥉 AI Assignment Generator
+        </div>
+
+        <a
+            href="{% url 'ai_assignment:assignment_home' %}"
+            class="nav-link active"
+        >
+            ✨ Generate Assignment
+        </a>
+
+        <a
+            href="{% url 'ai_code:code_home' %}"
+            class="nav-link"
+        >
+            💻 AI Code Generator
+        </a>
+
+        <a
+            href="{% url 'ai_notes:notes_home' %}"
+            class="nav-link"
+        >
+            📚 AI Notes Generator
+        </a>
+
+        <a
+            href="{% url 'ai_quiz:quiz_home' %}"
+            class="nav-link"
+        >
+            🧠 AI Quiz Generator
+        </a>
+
+        <a
+            href="{% url 'ai_tutor:chat_home' %}"
+            class="nav-link"
+        >
+            🤖 AI Tutor
+        </a>
+
+        <div class="sidebar-title">
+            Recent Assignments
+        </div>
+
+        {% for assignment in recent_assignments %}
+
+            <div class="assignment-history-item">
+
+                <div class="assignment-history-link">
+
+                    <span class="assignment-topic">
+                        {{ assignment.topic }}
+                    </span>
+
+                    <span class="assignment-meta">
+                        {{ assignment.subject }}
+                        ·
+                        {{ assignment.get_difficulty_display }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-history">
+                Abhi koi assignment generate nahi hui.
+            </p>
+
+        {% endfor %}
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <h1>
+                AI Assignment Generator
+            </h1>
+
+            <p>
+                Subject aur topic enter karein. AI automatically
+                professional assignment generate karega.
+            </p>
+
+        </header>
+
+        <section class="page-content">
+
+            <div class="content-grid">
+
+                <div class="card">
+
+                    <h2 class="card-title">
+                        Generate New Assignment
+                    </h2>
+
+                    <p class="card-subtitle">
+                        Assignment details aur requirements enter karein,
+                        phir Generate Assignment button press karein.
+                    </p>
+
+                    <form
+                        method="post"
+                        id="assignment-generator-form"
+                    >
+
+                        {% csrf_token %}
+
+                        <div class="form-group">
+
+                            <label for="{{ form.subject.id_for_label }}">
+                                Subject
+                            </label>
+
+                            {{ form.subject }}
+
+                            {% if form.subject.errors %}
+
+                                <div class="form-errors">
+                                    {{ form.subject.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="{{ form.topic.id_for_label }}">
+                                Topic
+                            </label>
+
+                            {{ form.topic }}
+
+                            {% if form.topic.errors %}
+
+                                <div class="form-errors">
+                                    {{ form.topic.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="{{ form.assignment_type.id_for_label }}">
+                                    Assignment Type
+                                </label>
+
+                                {{ form.assignment_type }}
+
+                                {% if form.assignment_type.errors %}
+
+                                    <div class="form-errors">
+                                        {{ form.assignment_type.errors }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="{{ form.difficulty.id_for_label }}">
+                                    Difficulty
+                                </label>
+
+                                {{ form.difficulty }}
+
+                                {% if form.difficulty.errors %}
+
+                                    <div class="form-errors">
+                                        {{ form.difficulty.errors }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="{{ form.number_of_questions.id_for_label }}">
+                                Number of Questions
+                            </label>
+
+                            {{ form.number_of_questions }}
+
+                            {% if form.number_of_questions.errors %}
+
+                                <div class="form-errors">
+                                    {{ form.number_of_questions.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Additional Requirements Field -->
+
+                        <div class="form-group">
+
+                            <label for="{{ form.requirements.id_for_label }}">
+                                Additional Requirements
+                            </label>
+
+                            {{ form.requirements }}
+
+                            {% if form.requirements.errors %}
+
+                                <div class="form-errors">
+                                    {{ form.requirements.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if form.non_field_errors %}
+
+                            <div class="form-errors">
+                                {{ form.non_field_errors }}
+                            </div>
+
+                        {% endif %}
+
+                        <button
+                            type="submit"
+                            class="generate-button"
+                            id="generate-button"
+                        >
+                            ✨ Generate Assignment
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="card">
+
+                    <h2 class="card-title">
+                        Assignment Features
+                    </h2>
+
+                    <p class="card-subtitle">
+                        AI-generated assignment mein ye features
+                        available hain.
+                    </p>
+
+                    <ul class="feature-list">
+
+                        <li>
+                            <span class="feature-icon">📝</span>
+                            Short, long aur mixed questions
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">🎯</span>
+                            Easy, Medium aur Hard difficulty
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">📚</span>
+                            Subject aur topic-based assignments
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">💡</span>
+                            Additional requirements support
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">📋</span>
+                            Project assignment support
+                        </li>
+
+                        <li>
+                            <span class="feature-icon">🕘</span>
+                            Recent assignment history
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <!-- Generated Assignment Output -->
+
+            {% if generated_assignment %}
+
+                <div class="output-card">
+
+                    <div class="output-header">
+
+                        <div>
+
+                            <h2 class="output-title">
+                                📄 Generated Assignment
+                            </h2>
+
+                            <p class="output-subtitle">
+                                Generated assignment ka complete output
+                            </p>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="copy-button"
+                            id="copy-assignment-button"
+                        >
+                            📋 Copy Assignment
+                        </button>
+
+                    </div>
+
+                    <pre
+                        class="generated-assignment"
+                        id="generated-assignment"
+                    ><code>{{ generated_assignment }}</code></pre>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<div
+    class="loading-overlay"
+    id="loading-overlay"
+>
+
+    <div class="loading-box">
+
+        <div class="spinner"></div>
+
+        <h3>
+            Assignment generate ho rahi hai
+        </h3>
+
+        <p>
+            AI topic aur requirements analyze karke assignment
+            prepare kar raha hai.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const assignmentForm =
+            document.getElementById(
+                "assignment-generator-form"
+            );
+
+        const generateButton =
+            document.getElementById(
+                "generate-button"
+            );
+
+        const loadingOverlay =
+            document.getElementById(
+                "loading-overlay"
+            );
+
+        const copyAssignmentButton =
+            document.getElementById(
+                "copy-assignment-button"
+            );
+
+        const generatedAssignment =
+            document.getElementById(
+                "generated-assignment"
+            );
+
+
+        if (assignmentForm) {
+
+            assignmentForm.addEventListener(
+                "submit",
+                function () {
+
+                    generateButton.disabled = true;
+
+                    generateButton.textContent =
+                        "⏳ Generating...";
+
+                    loadingOverlay.classList.add(
+                        "show"
+                    );
+
+                }
+            );
+
+        }
+
+
+        if (
+            copyAssignmentButton &&
+            generatedAssignment
+        ) {
+
+            copyAssignmentButton.addEventListener(
+                "click",
+                async function () {
+
+                    const assignmentText =
+                        generatedAssignment.innerText.trim();
+
+                    try {
+
+                        if (
+                            navigator.clipboard &&
+                            window.isSecureContext
+                        ) {
+
+                            await navigator.clipboard.writeText(
+                                assignmentText
+                            );
+
+                        } else {
+
+                            const temporaryTextarea =
+                                document.createElement(
+                                    "textarea"
+                                );
+
+                            temporaryTextarea.value =
+                                assignmentText;
+
+                            temporaryTextarea.style.position =
+                                "fixed";
+
+                            temporaryTextarea.style.opacity =
+                                "0";
+
+                            document.body.appendChild(
+                                temporaryTextarea
+                            );
+
+                            temporaryTextarea.focus();
+                            temporaryTextarea.select();
+
+                            document.execCommand("copy");
+
+                            temporaryTextarea.remove();
+
+                        }
+
+                        copyAssignmentButton.textContent =
+                            "✅ Copied";
+
+                    } catch (error) {
+
+                        console.error(
+                            "Copy error:",
+                            error
+                        );
+
+                        copyAssignmentButton.textContent =
+                            "❌ Copy Failed";
+
+                    }
+
+                    setTimeout(
+                        function () {
+
+                            copyAssignmentButton.textContent =
+                                "📋 Copy Assignment";
+
+                        },
+                        1500
+                    );
+
+                }
+            );
+
+        }
+
+
+        if (generatedAssignment) {
+
+            setTimeout(
+                function () {
+
+                    generatedAssignment.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+                },
+                250
+            );
+
+        }
+ 
+        
+    }
+);
+</script>
+
+</body>
+</html>

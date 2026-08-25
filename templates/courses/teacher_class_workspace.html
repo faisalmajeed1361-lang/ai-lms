@@ -1,0 +1,841 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ course.title }} - Class Workspace
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/student_dashboard.css' %}"
+    >
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .workspace-header {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .workspace-title {
+            margin: 0 0 8px;
+            color: #0f172a;
+        }
+
+        .workspace-meta {
+            margin: 0;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .workspace-card {
+            display: block;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            text-decoration: none;
+            color: #0f172a;
+            transition: 0.2s ease;
+            cursor: pointer;
+            min-height: 90px;
+        }
+
+        .workspace-card:hover {
+            transform: translateY(-3px);
+            border-color: #2563eb;
+            box-shadow: 0 12px 28px rgba(37, 99, 235, 0.10);
+        }
+
+        .workspace-card h3 {
+            margin: 0 0 8px;
+        }
+
+        .workspace-card p {
+            margin: 0;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        .module-badge {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .active-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .improvement-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .recent-panel,
+        .analytics-panel,
+        .progress-panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .recent-panel h2,
+        .analytics-panel h2,
+        .progress-panel h2 {
+            margin: 0 0 16px;
+            color: #0f172a;
+        }
+
+        .recent-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .recent-item:last-child {
+            border-bottom: none;
+        }
+
+        .recent-item strong {
+            display: block;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .recent-item small,
+        .empty-message {
+            color: #64748b;
+        }
+
+        .analytics-panel {
+            margin-bottom: 24px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .analytics-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 16px;
+        }
+
+        .analytics-card span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .analytics-card strong {
+            color: #0f172a;
+            font-size: 22px;
+        }
+
+        .progress-panel {
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .progress-bar-wrap {
+            min-width: 150px;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .student-progress {
+    width: 100%;
+    height: 10px;
+    border: none;
+    border-radius: 999px;
+    overflow: hidden;
+    appearance: none;
+}
+
+.student-progress::-webkit-progress-bar {
+    background: #e2e8f0;
+    border-radius: 999px;
+}
+
+.student-progress::-webkit-progress-value {
+    background: #2563eb;
+    border-radius: 999px;
+}
+
+.student-progress::-moz-progress-bar {
+    background: #2563eb;
+    border-radius: 999px;
+}
+
+        .risk-badge,
+        .good-badge,
+        .pending-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .good-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .risk-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .pending-badge {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .students-panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            overflow-x: auto;
+            scroll-margin-top: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+        }
+
+        .student-count {
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        .module-message {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: min(360px, calc(100% - 50px));
+            padding: 16px 18px;
+            border-radius: 12px;
+            background: #0f172a;
+            color: white;
+            box-shadow: 0 15px 40px rgba(15, 23, 42, 0.25);
+            display: none;
+            z-index: 9999;
+        }
+
+        .module-message.show {
+            display: block;
+        }
+
+        .module-message strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        @media(max-width: 1100px) {
+            .workspace-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .improvement-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo-section">
+
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="AI LMS Logo"
+        >
+
+        <div class="logo-text">
+            <h2>AI LMS</h2>
+            <p>Teacher Portal</p>
+        </div>
+
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">
+        🏠 Teacher Dashboard
+    </a>
+
+    <a
+        class="active"
+        href="{% url 'teacher_my_courses' %}"
+    >
+        📚 My Classes
+    </a>
+
+    <a href="{% url 'upload_notes' %}">
+        📄 Upload Notes
+    </a>
+
+    <a href="{% url 'create_assignment' %}">
+        📂 Create Assignment
+    </a>
+
+    <a href="{% url 'review_submissions' %}">
+        📥 Submissions
+    </a>
+
+    <a href="{% url 'take_attendance' %}">
+        ✅ Attendance
+    </a>
+
+    <a href="{% url 'teacher_quiz_list' %}">
+        🧠 Quiz Generator
+    </a>
+
+    <a href="{% url 'upload_result' %}">
+        📊 Results
+    </a>
+
+    <a href="{% url 'logout' %}">
+        🚪 Logout
+    </a>
+
+</div>
+
+
+<div class="main">
+
+    <div class="workspace-header">
+
+        <h1 class="workspace-title">
+            📘 {{ course.code }} - {{ course.title }}
+        </h1>
+
+        <p class="workspace-meta">
+            Semester:
+            {{ course.get_semester_display|default:course.semester }}
+
+            |
+
+            Enrolled Students:
+            {{ total_students }}
+        </p>
+
+    </div>
+
+
+    <div class="workspace-grid">
+
+        <!-- Students -->
+        <a
+            href="#students"
+            class="workspace-card"
+        >
+            <h3>👥 Students</h3>
+
+            <p>
+                View students enrolled in this class
+            </p>
+
+            <span class="module-badge active-badge">
+                {{ total_students }} Enrolled
+            </span>
+        </a>
+
+
+        <!-- Attendance -->
+        <a
+            href="{% url 'take_attendance' %}?course_id={{ course.id }}"
+            class="workspace-card"
+        >
+            <h3>✅ Attendance</h3>
+
+            <p>
+                Take and review class attendance
+            </p>
+
+            <span class="module-badge active-badge">
+                Open Module
+            </span>
+        </a>
+
+
+        <!-- Quizzes -->
+        <a
+            href="{% url 'create_quiz' %}?course_id={{ course.id }}"
+            class="workspace-card"
+        >
+            <h3>🧠 Quizzes</h3>
+
+            <p>
+                Create and manage class quizzes
+            </p>
+
+            <span class="module-badge active-badge">
+                Open Module
+            </span>
+        </a>
+
+
+        <!-- Assignments -->
+        <a
+            href="{% url 'create_assignment' %}?course_id={{ course.id }}"
+            class="workspace-card"
+        >
+            <h3>📂 Assignments</h3>
+
+            <p>
+                Create assignments and upload files
+            </p>
+
+            <span class="module-badge active-badge">
+                Open Module
+            </span>
+        </a>
+
+
+        <!-- Presentations -->
+        <a
+    href="{% url 'presentation_list' course.id %}"
+    class="workspace-card"
+>
+    <h3>📊 Presentations</h3>
+
+    <p>
+        Upload PPT, PPTX or PDF files,
+        manage marks and deadlines
+    </p>
+
+    <span class="module-badge active-badge">
+        Open Module
+    </span>
+</a>
+
+
+        <!-- Gradebook -->
+        <a
+    href="{% url 'course_gradebook' course.id %}"
+    class="workspace-card"
+>
+    <h3>🎓 Gradebook</h3>
+
+    <p>
+        View quiz, assignment,
+        presentation and attendance marks
+    </p>
+
+    <span class="module-badge active-badge">
+        Open Module
+    </span>
+</a>
+
+
+        <!-- Course Files -->
+        <div
+            class="workspace-card future-module"
+            data-module="Course Files"
+        >
+            <h3>📁 Course Files</h3>
+
+            <p>
+                Upload PDF, DOCX, PPT and PPTX files up to 3 MB
+            </p>
+
+            <span class="module-badge">
+                Module Under Development
+            </span>
+        </div>
+
+
+        <!-- Deadlines -->
+        <div
+            class="workspace-card future-module"
+            data-module="Deadlines"
+        >
+            <h3>📅 Deadlines</h3>
+
+            <p>
+                View, manage and extend submission due dates
+            </p>
+
+            <span class="module-badge">
+                Module Under Development
+            </span>
+        </div>
+
+    </div>
+
+
+    <div class="improvement-grid">
+
+        <div class="recent-panel">
+            <h2>📄 Recent Notes</h2>
+
+            {% for note in recent_notes %}
+                <div class="recent-item">
+                    <strong>{% firstof note.title note.topic "Untitled Note" %}</strong>
+                    <small>
+                        Uploaded:
+                        {% firstof note.created_at|date:"M d, Y" note.uploaded_at|date:"M d, Y" "Date unavailable" %}
+                    </small>
+                </div>
+            {% empty %}
+                <p class="empty-message">No notes uploaded for this course yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="recent-panel">
+            <h2>📝 Recent Assignments</h2>
+
+            {% for assignment in recent_assignments %}
+                <div class="recent-item">
+                    <strong>{{ assignment.title }}</strong>
+                    <small>
+                        Due: {{ assignment.due_date|date:"M d, Y"|default:"No deadline" }}
+                    </small>
+                </div>
+            {% empty %}
+                <p class="empty-message">No assignments created for this course yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="recent-panel">
+            <h2>🧠 Recent Quizzes</h2>
+
+            {% for quiz in recent_quizzes %}
+                <div class="recent-item">
+                    <strong>{{ quiz.title }}</strong>
+                    <small>
+                        Status: {{ quiz.status|title }} | Marks: {{ quiz.total_marks }}
+                    </small>
+                </div>
+            {% empty %}
+                <p class="empty-message">No quizzes created for this course yet.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <div class="analytics-panel">
+        <h2>📊 Course Analytics</h2>
+
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <span>Total Students</span>
+                <strong>{{ total_students }}</strong>
+            </div>
+
+            <div class="analytics-card">
+                <span>Average Attendance</span>
+                <strong>{{ attendance_average }}%</strong>
+            </div>
+
+            <div class="analytics-card">
+                <span>Average Result</span>
+                <strong>{{ average_marks }}</strong>
+            </div>
+
+            <div class="analytics-card">
+                <span>Published Results</span>
+                <strong>{{ published_results_count|default:0 }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress-panel">
+        <div class="panel-header">
+            <h2>📈 Student Progress</h2>
+            <span class="student-count">Total: {{ total_students }}</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Marks</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in progress_data %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.student.student_id }}</td>
+                        <td>{% firstof item.student.user.get_full_name item.student.user.username %}</td>
+
+                        {% if item.result %}
+                            <td>{{ item.result.obtained_marks }} / {{ item.result.total_marks }}</td>
+                            <td>{{ item.result.percentage }}%</td>
+                            <td>{{ item.result.grade }}</td>
+                            <td>
+                                <div class="progress-bar-wrap">
+    <progress
+        class="student-progress"
+        value="{{ item.result.percentage }}"
+        max="100"
+    >
+        {{ item.result.percentage }}%
+    </progress>
+</div>
+                            </td>
+                            <td>
+                                {% if item.result.percentage >= 50 %}
+                                    <span class="good-badge">Good Progress</span>
+                                {% else %}
+                                    <span class="risk-badge">At Risk</span>
+                                {% endif %}
+                            </td>
+                        {% else %}
+                            <td>—</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>
+                                <div class="progress-bar-wrap">
+    <progress
+        class="student-progress"
+        value="0"
+        max="100"
+    >
+        0%
+    </progress>
+</div>
+                            </td>
+                            <td><span class="pending-badge">Result Pending</span></td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-row">No student progress data is available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div
+        class="students-panel"
+        id="students"
+    >
+
+        <div class="panel-header">
+
+            <h2>
+                👥 Enrolled Students
+            </h2>
+
+            <span class="student-count">
+                Total: {{ total_students }}
+            </span>
+
+        </div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for enrollment in enrollments %}
+
+                    <tr>
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td>
+                            {{ enrollment.student.student_id }}
+                        </td>
+
+                        <td>
+                            {% firstof enrollment.student.user.get_full_name enrollment.student.user.username %}
+                        </td>
+
+                        <td>
+                            {{ enrollment.student.user.username }}
+                        </td>
+
+                        <td>
+                            {{ enrollment.student.user.email|default:"—" }}
+                        </td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td
+                            colspan="5"
+                            class="empty-row"
+                        >
+                            No students are currently enrolled in this class.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<div
+    id="module-message"
+    class="module-message"
+>
+    <strong id="module-message-title"></strong>
+
+    <span>
+        Is module ka backend abhi create nahi hua.
+        Isay hum next step mein functional banayenge.
+    </span>
+</div>
+
+
+<script>
+    const futureModules =
+        document.querySelectorAll(".future-module");
+
+    const moduleMessage =
+        document.getElementById("module-message");
+
+    const moduleMessageTitle =
+        document.getElementById("module-message-title");
+
+    let messageTimeout;
+
+    futureModules.forEach(function (card) {
+        card.addEventListener("click", function () {
+            const moduleName =
+                card.dataset.module || "Selected module";
+
+            moduleMessageTitle.textContent =
+                moduleName + " Module";
+
+            moduleMessage.classList.add("show");
+
+            clearTimeout(messageTimeout);
+
+            messageTimeout = setTimeout(function () {
+                moduleMessage.classList.remove("show");
+            }, 3000);
+        });
+    });
+</script>
+
+</body>
+</html>

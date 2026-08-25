@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Mark Exam Attendance | AI LMS</title>
+        <style>
+            * {
+            box-sizing:border-box
+            }
+            body {
+            margin:0;
+            background:#f1f5fb;
+            color:#10234c;
+            font-family:Inter,Arial,sans-serif
+            }
+            .page {
+            max-width:1000px;
+            margin:auto;
+            padding:36px 22px
+            }
+            .top {
+            display:flex;
+            justify-content:space-between;
+            gap:18px;
+            align-items:start
+            }
+            .top h1 {
+            margin:0;
+            color:#0a2563
+            }
+            .top p {
+            color:#657592
+            }
+            .button {
+            display:inline-block;
+            padding:11px 15px;
+            border:0;
+            border-radius:8px;
+            background:#2857bd;
+            color:white;
+            font-weight:800;
+            text-decoration:none;
+            cursor:pointer
+            }
+            .secondary {
+            background:white;
+            border:1px solid #c5d3e6;
+            color:#10234c
+            }
+            .message {
+            margin-top:17px;
+            padding:12px;
+            border-radius:8px;
+            background:#e8fff2;
+            color:#087447;
+            font-weight:800
+            }
+            .card {
+            margin-top:22px;
+            overflow:hidden;
+            border:1px solid #d4dfed;
+            border-radius:12px;
+            background:white
+            }
+            table {
+            width:100%;
+            border-collapse:collapse
+            }
+            th,td {
+            padding:14px;
+            border-bottom:1px solid #dce5f0;
+            text-align:left;
+            font-size:13px
+            }
+            th {
+            background:#f3f7fc;
+            color:#405577;
+            font-size:10px;
+            text-transform:uppercase
+            }
+            .actions {
+            padding:17px;
+            text-align:right
+            }
+            @media(max-width:700px) {
+            .top {
+            flex-direction:column
+            }
+            .card {
+            overflow:auto
+            }
+            }
+        </style>
+    </head>
+    <body>
+        <main class="page">
+            <header class="top">
+                <div>
+                    <h1>Mark Exam Attendance</h1>
+                    <p>{{ subject.exam.title }} · {{ subject.course.code }} — {{ subject.course.title }}<br>{{ subject.exam_date|date:"d M Y" }}</p>
+                </div>
+                <a class="button secondary" href="{% url 'teacher_exam_attendance_list' %}">Back</a>
+            </header>{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}<form method="post">{% csrf_token %}<section class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>{% for enrollment in enrollments %}<tr>
+                <td>{% firstof enrollment.student.user.get_full_name enrollment.student.user.username %}</td>
+                <td>{{ enrollment.student.student_id }}</td>
+                <td>
+                    <select name="attendance_{{ enrollment.student_id }}">
+                        <option value="present" {% if enrollment.exam_attendance.status != 'absent' %}selected{% endif %}>Present</option>
+                        <option value="absent" {% if enrollment.exam_attendance.status == 'absent' %}selected{% endif %}>Absent</option>
+                    </select>
+                </td>
+            </tr>{% empty %}<tr>
+            <td colspan="3">Is course mein koi student enrolled nahi hai.</td>
+        </tr>{% endfor %}</tbody>
+    </table>
+    <div class="actions">
+        <button class="button" type="submit">Save Attendance</button>
+    </div>
+</section>
+</form>
+</main>
+</body>
+</html>

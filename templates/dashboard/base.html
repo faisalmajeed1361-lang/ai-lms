@@ -1,0 +1,155 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- =====================================================
+         Basic Page Settings
+    ====================================================== -->
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="AI LMS - Artificial Intelligence Learning Management System"
+    >
+
+    <!-- Page title can be changed by child templates -->
+    <title>
+        {% block title %}
+            AI LMS
+        {% endblock %}
+    </title>
+
+    <!-- =====================================================
+         Google Font
+    ====================================================== -->
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- =====================================================
+         Bootstrap Icons
+         Only icons are being used, not Bootstrap CSS.
+    ====================================================== -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <!-- =====================================================
+         Dashboard CSS Files
+    ====================================================== -->
+    <link
+        rel="stylesheet"
+        href="{% static 'dashboard/css/dashboard.css' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'dashboard/css/sidebar.css' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'dashboard/css/navbar.css' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'dashboard/css/cards.css' %}"
+    >
+    <!-- Continue Learning module styles -->
+<link
+    rel="stylesheet"
+    href="{% static 'dashboard/css/continue_learning.css' %}"
+>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'dashboard/css/responsive.css' %}"
+    >
+
+    <!-- Child templates can add extra CSS here -->
+    {% block extra_css %}
+    {% endblock %}
+
+</head>
+
+<body>
+
+    <!-- =====================================================
+         Complete Dashboard Application Layout
+    ====================================================== -->
+    <div class="dashboard-app">
+
+        <!-- Reusable sidebar component -->
+        {% include "dashboard/includes/sidebar.html" %}
+
+        <!-- Main dashboard area -->
+        <div class="dashboard-main">
+
+            <!-- Reusable top navigation bar -->
+            {% include "dashboard/includes/navbar.html" %}
+
+            <!-- Page-specific content will appear here -->
+            <main class="dashboard-content">
+
+                {% block content %}
+                {% endblock %}
+
+            </main>
+
+            <!-- Reusable dashboard footer -->
+            {% include "dashboard/includes/footer.html" %}
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         Dashboard JavaScript Files
+    ====================================================== -->
+    <script
+        src="{% static 'dashboard/js/dashboard.js' %}"
+    ></script>
+
+    <script
+        src="{% static 'dashboard/js/sidebar.js' %}"
+    ></script>
+
+    <script
+        src="{% static 'dashboard/js/charts.js' %}"
+    ></script>
+
+    <script
+        src="{% static 'dashboard/js/animations.js' %}"
+    ></script>
+    <script
+    src="{% static 'dashboard/js/dashboard_search.js' %}?v=1.0"
+    ></script>
+    <!-- Child templates can add extra JavaScript here -->
+    {% block extra_js %}
+    {% endblock %}
+
+</body>
+
+</html>

@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Submissions</title>
+    <link rel="stylesheet" href="{% static 'css/student_dashboard.css' %}">
+</head>
+<body>
+
+<div class="main">
+    <h1>📥 Review Student Submissions</h1>
+
+    <div class="panel">
+        {% for sub in submissions %}
+            <form method="POST" style="margin-bottom:20px;">
+                {% csrf_token %}
+
+                <p><b>Student:</b> {{ sub.student.user.username }}</p>
+                <p><b>Assignment:</b> {{ sub.assignment.title }}</p>
+                <p><b>Course:</b> {{ sub.assignment.course.title }}</p>
+                <p><b>Status:</b> {{ sub.status }}</p>
+
+                {% if sub.submission_file %}
+                    <p>
+                        <a href="{{ sub.submission_file.url }}" target="_blank">
+                            📄 View Submitted File
+                        </a>
+                    </p>
+                {% endif %}
+
+                <input type="hidden" name="submission_id" value="{{ sub.id }}">
+
+                <p>
+                    <b>Marks:</b><br>
+                    <input type="number" name="marks" placeholder="Enter marks" value="{{ sub.marks|default:'' }}">
+                </p>
+
+                <p>
+                    <b>Feedback:</b><br>
+                    <textarea name="feedback" rows="4" placeholder="Write feedback..."
+                        style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px;">{{ sub.feedback }}</textarea>
+                </p>
+
+                <button type="submit">Save Review</button>
+            </form>
+            <hr>
+        {% empty %}
+            <p>No submissions found.</p>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,258 @@
+/* ============================================================
+   AI LMS Responsive Styles
+============================================================ */
+
+/* ============================================================
+   Tablets and Small Laptops
+============================================================ */
+@media (max-width: 1100px) {
+    :root {
+        --sidebar-width: 220px;
+    }
+
+    .dashboard-content {
+        padding: 18px;
+    }
+}
+
+/* ============================================================
+   Mobile and Tablet Layout
+============================================================ */
+@media (max-width: 850px) {
+    .dashboard-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .dashboard-sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    .dashboard-main {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .navbar-menu-button {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+    }
+
+    .navbar-search {
+        margin-left: 0;
+    }
+}
+
+/* ============================================================
+   Mobile Phones
+============================================================ */
+@media (max-width: 650px) {
+    .dashboard-navbar {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .dashboard-content {
+        padding: 14px;
+    }
+
+    .navbar-search {
+        display: none;
+    }
+
+    .navbar-actions {
+        margin-left: auto;
+    }
+
+    .navbar-user div:last-child {
+        display: none;
+    }
+
+    .dashboard-page-heading h1 {
+        font-size: 24px;
+    }
+}
+/* ==========================================================
+   AI LMS
+   Responsive Layout
+   Developed By: Faisal Majeed
+==========================================================*/
+
+
+/* ==========================================================
+   Large Laptop
+==========================================================*/
+
+@media (max-width:1600px){
+
+.dashboard-main-grid{
+
+grid-template-columns:1fr 330px;
+
+}
+
+.dashboard-four-column-grid{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+}
+
+
+
+/* ==========================================================
+   Laptop
+==========================================================*/
+
+@media (max-width:1400px){
+
+.dashboard-main-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.dashboard-right-column{
+
+margin-top:20px;
+
+}
+
+.dashboard-two-column-grid{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+
+
+/* ==========================================================
+   Tablet
+==========================================================*/
+
+@media (max-width:1100px){
+
+.dashboard-page-heading h1{
+
+font-size:34px;
+
+}
+
+.stats-card-grid{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+.dashboard-four-column-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.continue-learning-grid{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+.quick-actions-grid{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+}
+
+
+
+/* ==========================================================
+   Mobile
+==========================================================*/
+
+@media (max-width:768px){
+
+.dashboard-content{
+
+padding:18px;
+
+}
+
+.dashboard-page-heading h1{
+
+font-size:28px;
+
+}
+
+.stats-card-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.continue-learning-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.quick-actions-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.dashboard-two-column-grid{
+
+gap:18px;
+
+}
+
+.dashboard-four-column-grid{
+
+gap:18px;
+
+}
+
+}
+
+
+
+/* ==========================================================
+   Small Mobile
+==========================================================*/
+
+@media (max-width:500px){
+
+.dashboard-content{
+
+padding:14px;
+
+}
+
+.dashboard-page-heading h1{
+
+font-size:24px;
+
+}
+
+.card-header{
+
+flex-direction:column;
+
+align-items:flex-start;
+
+gap:10px;
+
+}
+
+.dashboard-card{
+
+padding:18px;
+
+}
+
+}

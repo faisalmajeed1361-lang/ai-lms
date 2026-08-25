@@ -1,0 +1,743 @@
+/* ============================================================
+   AI LMS — Neon Animated Wave Sidebar
+============================================================ */
+
+.dashboard-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    isolation: isolate;
+
+    width: var(--sidebar-width);
+    height: 100vh;
+    padding: 20px 16px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    background:
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(76, 29, 149, 0.28),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 15% 75%,
+            rgba(30, 64, 175, 0.19),
+            transparent 35%
+        ),
+        linear-gradient(
+            180deg,
+            #050818 0%,
+            #070b22 48%,
+            #060918 100%
+        );
+
+    border: 1px solid rgba(139, 92, 246, 0.7);
+    border-left: 0;
+    border-radius: 0 22px 22px 0;
+
+    box-shadow:
+        8px 0 35px rgba(2, 6, 23, 0.7),
+        0 0 18px rgba(124, 58, 237, 0.14),
+        inset -1px 0 rgba(96, 165, 250, 0.16);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+
+/* ============================================================
+   Animated Neon Waves
+============================================================ */
+
+.dashboard-sidebar::before {
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+    top: -12%;
+    right: -48px;
+
+    width: 185px;
+    height: 125%;
+
+    opacity: 0.72;
+    pointer-events: none;
+
+    background-image:
+        url("data:image/svg+xml,%3Csvg width='190' height='900' viewBox='0 0 190 900' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='wave1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2306b6d4' stop-opacity='0'/%3E%3Cstop offset='.35' stop-color='%233b82f6' stop-opacity='.75'/%3E%3Cstop offset='.68' stop-color='%238b5cf6' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%23d946ef' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='2.2' result='blur'/%3E%3CfeMerge%3E%3CfeMergeNode in='blur'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23wave1)' filter='url(%23glow)'%3E%3Cpath d='M180 0 C35 90 170 170 65 260 C5 320 170 400 75 500 C15 565 170 650 52 760 C20 790 40 850 145 900' stroke-width='1.4'/%3E%3Cpath d='M170 0 C65 95 155 180 75 270 C25 330 160 405 88 505 C38 580 155 650 68 755 C35 800 48 850 155 900' stroke-width='.9' opacity='.72'/%3E%3Cpath d='M185 25 C90 110 180 190 96 280 C45 350 170 420 105 520 C58 590 178 665 82 770 C52 810 68 860 168 900' stroke-width='.7' opacity='.58'/%3E%3Cpath d='M155 0 C18 100 145 190 47 285 C-5 350 140 440 55 525 C5 590 142 680 36 770 C8 805 22 860 125 900' stroke-width='.65' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
+
+    background-repeat: repeat-y;
+    background-position: center top;
+    background-size: 185px 900px;
+
+    filter:
+        drop-shadow(0 0 5px rgba(59, 130, 246, 0.55))
+        drop-shadow(0 0 9px rgba(168, 85, 247, 0.42));
+
+    animation:
+        sidebar-wave-movement 7s linear infinite,
+        sidebar-wave-breath 3.5s ease-in-out infinite;
+}
+
+
+/* Animated glowing particles */
+
+.dashboard-sidebar::after {
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+
+    opacity: 0.75;
+    pointer-events: none;
+
+    background-image:
+        radial-gradient(
+            circle,
+            rgba(34, 211, 238, 0.95) 0 1px,
+            transparent 2px
+        ),
+        radial-gradient(
+            circle,
+            rgba(168, 85, 247, 0.95) 0 1.3px,
+            transparent 2.4px
+        ),
+        radial-gradient(
+            circle,
+            rgba(236, 72, 153, 0.85) 0 1px,
+            transparent 2px
+        ),
+        radial-gradient(
+            circle,
+            rgba(255, 255, 255, 0.75) 0 0.8px,
+            transparent 1.8px
+        );
+
+    background-size:
+        83px 117px,
+        127px 151px,
+        157px 191px,
+        71px 139px;
+
+    background-position:
+        18px 35px,
+        74px 96px,
+        30px 170px,
+        115px 48px;
+
+    animation:
+        sidebar-particles-movement 9s linear infinite;
+}
+
+
+/* ============================================================
+   Scrollbar
+============================================================ */
+
+.dashboard-sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.dashboard-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dashboard-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #22d3ee,
+            #7c3aed,
+            #d946ef
+        );
+
+    box-shadow:
+        0 0 7px rgba(139, 92, 246, 0.7);
+}
+
+
+/* ============================================================
+   Logo
+============================================================ */
+
+.sidebar-logo {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    margin-bottom: 17px;
+    padding: 7px 8px 20px;
+
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.sidebar-logo > i {
+    display: grid;
+    flex-shrink: 0;
+
+    width: 52px;
+    height: 52px;
+
+    place-items: center;
+
+    border: 1px solid rgba(96, 165, 250, 0.55);
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.96),
+            rgba(37, 99, 235, 0.96)
+        );
+
+    color: #ffffff;
+    font-size: 27px;
+
+    box-shadow:
+        0 0 10px rgba(59, 130, 246, 0.75),
+        0 0 23px rgba(124, 58, 237, 0.55),
+        inset 0 1px rgba(255, 255, 255, 0.22);
+
+    animation:
+        sidebar-logo-glow 2.8s ease-in-out infinite;
+}
+
+.sidebar-logo h2 {
+    margin: 0 0 4px;
+
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+}
+
+.sidebar-logo h2::first-letter {
+    color: #a855f7;
+}
+
+.sidebar-logo p {
+    margin: 0;
+
+    color: #91a4c4;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+
+/* ============================================================
+   Navigation
+============================================================ */
+
+.sidebar-navigation {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar-link {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 48px;
+    padding: 11px 36px 11px 14px;
+
+    overflow: hidden;
+
+    border: 1px solid transparent;
+    border-radius: 13px;
+
+    color: #d5dced;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition:
+        color 0.25s ease,
+        border-color 0.25s ease,
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Right arrow */
+
+.sidebar-link::after {
+    content: "›";
+
+    position: absolute;
+    top: 50%;
+    right: 14px;
+
+    color: #8191b7;
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1;
+
+    transform: translateY(-52%);
+
+    transition:
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.sidebar-link i {
+    display: grid;
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    place-items: center;
+
+    border: 1px solid rgba(139, 92, 246, 0.22);
+    border-radius: 10px;
+
+    background: rgba(76, 29, 149, 0.18);
+
+    color: #b388ff;
+    font-size: 18px;
+
+    box-shadow:
+        0 0 11px rgba(124, 58, 237, 0.24);
+
+    transition:
+        color 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.sidebar-link span {
+    position: relative;
+    z-index: 2;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   Different Icon Colors
+============================================================ */
+
+.sidebar-link:nth-of-type(2) i {
+    color: #22d3ee;
+    border-color: rgba(34, 211, 238, 0.25);
+    box-shadow: 0 0 11px rgba(34, 211, 238, 0.22);
+}
+
+.sidebar-link:nth-of-type(3) i {
+    color: #d946ef;
+}
+
+.sidebar-link:nth-of-type(4) i {
+    color: #a855f7;
+}
+
+.sidebar-link:nth-of-type(5) i {
+    color: #3b82f6;
+    border-color: rgba(59, 130, 246, 0.28);
+}
+
+.sidebar-link:nth-of-type(6) i {
+    color: #22d3ee;
+    border-color: rgba(34, 211, 238, 0.25);
+}
+
+
+/* ============================================================
+   Hover
+============================================================ */
+
+.sidebar-link:hover {
+    transform: translateX(4px);
+
+    border-color: rgba(139, 92, 246, 0.26);
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(124, 58, 237, 0.16),
+            rgba(37, 99, 235, 0.08)
+        );
+
+    color: #ffffff;
+
+    box-shadow:
+        inset 0 0 20px rgba(124, 58, 237, 0.05);
+}
+
+.sidebar-link:hover::after {
+    color: #67e8f9;
+    transform: translate(3px, -52%);
+}
+
+.sidebar-link:hover i {
+    transform: scale(1.08);
+
+    color: #ffffff;
+    border-color: rgba(96, 165, 250, 0.55);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124, 58, 237, 0.72),
+            rgba(37, 99, 235, 0.62)
+        );
+
+    box-shadow:
+        0 0 10px rgba(59, 130, 246, 0.6),
+        0 0 18px rgba(168, 85, 247, 0.38);
+}
+
+
+/* ============================================================
+   Active Link
+============================================================ */
+
+.sidebar-link.active {
+    padding-left: 16px;
+
+    border-color: rgba(103, 232, 249, 0.55);
+
+    background:
+        linear-gradient(
+            100deg,
+            #b400e8 0%,
+            #6d28d9 38%,
+            #4f46e5 68%,
+            #06b6d4 110%
+        );
+
+    background-size: 180% 100%;
+
+    color: #ffffff;
+    font-weight: 800;
+
+    box-shadow:
+        0 0 10px rgba(217, 70, 239, 0.65),
+        0 0 24px rgba(124, 58, 237, 0.5),
+        inset 0 1px rgba(255, 255, 255, 0.22);
+
+    animation:
+        sidebar-active-gradient 4s ease-in-out infinite;
+}
+
+.sidebar-link.active::before {
+    content: "";
+
+    position: absolute;
+    top: 50%;
+    right: -9px;
+
+    width: 18px;
+    height: 18px;
+
+    border-top: 3px solid #67e8f9;
+    border-right: 3px solid #67e8f9;
+
+    transform:
+        translateY(-50%)
+        rotate(45deg);
+
+    filter:
+        drop-shadow(0 0 5px #22d3ee);
+}
+
+.sidebar-link.active::after {
+    color: #ffffff;
+    font-size: 30px;
+}
+
+.sidebar-link.active i {
+    width: 40px;
+    height: 40px;
+
+    border-color: rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.13);
+
+    color: #ffffff;
+
+    box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.24);
+}
+
+
+/* ============================================================
+   AI Learning Label
+============================================================ */
+
+.sidebar-section-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin: 15px 0 8px;
+    padding: 0 5px;
+
+    color: #b26cff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.sidebar-section-label::before {
+    content: "✦";
+
+    color: #67e8f9;
+    font-size: 12px;
+
+    text-shadow:
+        0 0 7px #22d3ee;
+}
+
+.sidebar-section-label::after {
+    content: "";
+
+    flex: 1;
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #8b5cf6,
+            #22d3ee,
+            transparent
+        );
+
+    background-size: 200% 100%;
+
+    box-shadow:
+        0 0 5px rgba(139, 92, 246, 0.6);
+
+    animation:
+        sidebar-label-flow 3s linear infinite;
+}
+
+
+/* ============================================================
+   Focus Accessibility
+============================================================ */
+
+.sidebar-link:focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 2px;
+}
+
+
+/* ============================================================
+   Mobile Overlay
+============================================================ */
+
+body.sidebar-lock-scroll {
+    overflow: hidden;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+
+    visibility: hidden;
+    opacity: 0;
+
+    background: rgba(2, 6, 23, 0.78);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.sidebar-overlay.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+/* ============================================================
+   Animations
+============================================================ */
+
+@keyframes sidebar-wave-movement {
+    from {
+        background-position: center 0;
+    }
+
+    to {
+        background-position: center 900px;
+    }
+}
+
+@keyframes sidebar-wave-breath {
+    0%,
+    100% {
+        opacity: 0.5;
+        transform: translateX(0) scaleX(0.95);
+    }
+
+    50% {
+        opacity: 0.88;
+        transform: translateX(-13px) scaleX(1.08);
+    }
+}
+
+@keyframes sidebar-particles-movement {
+    from {
+        background-position:
+            18px 35px,
+            74px 96px,
+            30px 170px,
+            115px 48px;
+    }
+
+    to {
+        background-position:
+            18px -199px,
+            74px -206px,
+            30px -212px,
+            115px -230px;
+    }
+}
+
+@keyframes sidebar-logo-glow {
+    0%,
+    100% {
+        transform: translateY(0);
+
+        box-shadow:
+            0 0 10px rgba(59, 130, 246, 0.7),
+            0 0 22px rgba(124, 58, 237, 0.52);
+    }
+
+    50% {
+        transform: translateY(-2px);
+
+        box-shadow:
+            0 0 14px rgba(34, 211, 238, 0.75),
+            0 0 29px rgba(168, 85, 247, 0.68);
+    }
+}
+
+@keyframes sidebar-active-gradient {
+    0%,
+    100% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes sidebar-label-flow {
+    from {
+        background-position: 200% 50%;
+    }
+
+    to {
+        background-position: 0 50%;
+    }
+}
+
+
+/* ============================================================
+   Tablet and Mobile
+============================================================ */
+
+@media (max-width: 850px) {
+    .dashboard-sidebar {
+        z-index: 1000;
+
+        width: min(290px, 86vw);
+
+        border-left: 0;
+        border-radius: 0 20px 20px 0;
+
+        transform: translateX(-105%);
+
+        box-shadow:
+            18px 0 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .dashboard-sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    .dashboard-main {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+
+/* ============================================================
+   Small Mobile Screens
+============================================================ */
+
+@media (max-width: 480px) {
+    .dashboard-sidebar {
+        width: min(280px, 88vw);
+        padding: 17px 13px;
+    }
+
+    .sidebar-logo > i {
+        width: 47px;
+        height: 47px;
+    }
+
+    .sidebar-logo h2 {
+        font-size: 21px;
+    }
+
+    .sidebar-link {
+        min-height: 45px;
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+}
+
+
+/* ============================================================
+   Reduced Motion Accessibility
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-sidebar::before,
+    .dashboard-sidebar::after,
+    .sidebar-logo > i,
+    .sidebar-link.active,
+    .sidebar-section-label::after {
+        animation: none;
+    }
+
+    .dashboard-sidebar,
+    .sidebar-link,
+    .sidebar-link i,
+    .sidebar-link::after,
+    .sidebar-overlay {
+        transition: none;
+    }
+}

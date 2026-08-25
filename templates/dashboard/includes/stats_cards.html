@@ -1,0 +1,227 @@
+<!-- =========================================================
+     Dashboard Statistics Cards
+     Displays the student's key learning metrics.
+========================================================== -->
+
+<section class="dashboard-stats-grid">
+
+    <!-- Overall progress card -->
+    <article class="dashboard-card stat-card">
+
+        <div class="stat-card-header">
+
+            <div class="stat-icon stat-icon-purple">
+                <i class="bi bi-pie-chart-fill"></i>
+            </div>
+
+            <span class="stat-label">
+                Overall Progress
+            </span>
+
+        </div>
+
+        <div class="stat-value">
+            {{ overall_progress }}%
+        </div>
+
+        <div class="stat-footer">
+
+            <span class="stat-growth text-green">
+                <i class="bi bi-arrow-up"></i>
+                8%
+            </span>
+
+            <span class="stat-period">
+                from last week
+            </span>
+
+        </div>
+
+        <div class="stat-mini-chart">
+            <span style="height: 20%"></span>
+            <span style="height: 35%"></span>
+            <span style="height: 28%"></span>
+            <span style="height: 45%"></span>
+            <span style="height: 52%"></span>
+            <span style="height: 68%"></span>
+            <span style="height: 80%"></span>
+        </div>
+
+    </article>
+
+
+    <!-- Study time card -->
+    <article class="dashboard-card stat-card">
+
+        <div class="stat-card-header">
+
+            <div class="stat-icon stat-icon-blue">
+                <i class="bi bi-stopwatch-fill"></i>
+            </div>
+
+            <span class="stat-label">
+                Study Time Today
+            </span>
+
+        </div>
+
+        <div class="stat-value">
+            {{ study_time }}
+        </div>
+
+        <div class="stat-footer">
+
+            <span class="stat-growth text-green">
+                <i class="bi bi-arrow-up"></i>
+                25m
+            </span>
+
+            <span class="stat-period">
+                vs yesterday
+            </span>
+
+        </div>
+
+        <div class="stat-mini-chart">
+            <span style="height: 25%"></span>
+            <span style="height: 40%"></span>
+            <span style="height: 48%"></span>
+            <span style="height: 42%"></span>
+            <span style="height: 58%"></span>
+            <span style="height: 65%"></span>
+            <span style="height: 75%"></span>
+        </div>
+
+    </article>
+
+
+    <!-- Quiz card -->
+    <article class="dashboard-card stat-card">
+
+        <div class="stat-card-header">
+
+            <div class="stat-icon stat-icon-green">
+                <i class="bi bi-ui-checks-grid"></i>
+            </div>
+
+            <span class="stat-label">
+                Quizzes Taken
+            </span>
+
+        </div>
+
+        <div class="stat-value">
+            {{ quizzes_taken }}
+        </div>
+
+        <div class="stat-footer">
+
+            <span class="stat-growth text-green">
+                <i class="bi bi-arrow-up"></i>
+                25%
+            </span>
+
+            <span class="stat-period">
+                from last week
+            </span>
+
+        </div>
+
+        <div class="stat-mini-chart">
+            <span style="height: 30%"></span>
+            <span style="height: 45%"></span>
+            <span style="height: 38%"></span>
+            <span style="height: 55%"></span>
+            <span style="height: 48%"></span>
+            <span style="height: 70%"></span>
+            <span style="height: 85%"></span>
+        </div>
+
+    </article>
+
+
+    <!-- AI accuracy card -->
+    <article class="dashboard-card stat-card">
+
+        <div class="stat-card-header">
+
+            <div class="stat-icon stat-icon-orange">
+                <i class="bi bi-bullseye"></i>
+            </div>
+
+            <span class="stat-label">
+                AI Accuracy
+            </span>
+
+        </div>
+
+        <div class="stat-value">
+            {{ ai_accuracy }}%
+        </div>
+
+        <div class="stat-footer">
+
+            <span class="stat-growth text-green">
+                Excellent
+            </span>
+
+        </div>
+
+        <div class="stat-mini-chart">
+            <span style="height: 25%"></span>
+            <span style="height: 32%"></span>
+            <span style="height: 45%"></span>
+            <span style="height: 48%"></span>
+            <span style="height: 65%"></span>
+            <span style="height: 72%"></span>
+            <span style="height: 95%"></span>
+        </div>
+
+    </article>
+
+
+    <!-- Skill score card -->
+    <article class="dashboard-card stat-card">
+
+        <div class="stat-card-header">
+
+            <div class="stat-icon stat-icon-pink">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+
+            <span class="stat-label">
+                Skill Score
+            </span>
+
+        </div>
+
+        <div class="stat-value">
+            {{ skill_score }}
+        </div>
+
+        <div class="stat-footer">
+
+            <span class="stat-growth text-green">
+                <i class="bi bi-arrow-up"></i>
+                6
+            </span>
+
+            <span class="stat-period">
+                new this week
+            </span>
+
+        </div>
+
+        <div class="stat-mini-chart">
+            <span style="height: 20%"></span>
+            <span style="height: 30%"></span>
+            <span style="height: 35%"></span>
+            <span style="height: 50%"></span>
+            <span style="height: 60%"></span>
+            <span style="height: 67%"></span>
+            <span style="height: 78%"></span>
+        </div>
+
+    </article>
+
+</section>

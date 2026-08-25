@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enter Marks | AI LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: #10234c;
+            background: #f1f5fb;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: auto;
+            padding: 38px 22px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #0b2362;
+        }
+
+        .top p {
+            margin: 7px 0 0;
+            color: #657592;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 8px;
+            color: #ffffff;
+            background: #2857bd;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .secondary {
+            border: 1px solid #bccae1;
+            color: #10234c;
+            background: #ffffff;
+        }
+
+        .success {
+            background: #078d58;
+        }
+
+        .csv-button {
+            background: #0b7a58;
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: #087447;
+            background: #e8fff2;
+            font-weight: 700;
+        }
+
+        .message.error {
+            color: #ad2332;
+            background: #ffe7e9;
+        }
+
+        .info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 22px;
+            padding: 18px;
+            border: 1px solid #d5e0ee;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .info span {
+            display: block;
+            color: #657592;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .info strong {
+            display: block;
+            margin-top: 6px;
+        }
+
+        .bulk-card {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 18px;
+            align-items: center;
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid #b9d8cc;
+            border-radius: 13px;
+            background: #f3fff9;
+        }
+
+        .bulk-card h2 {
+            margin: 0 0 7px;
+            color: #087447;
+            font-size: 18px;
+        }
+
+        .bulk-card p {
+            margin: 0;
+            color: #486b60;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .bulk-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .csv-file-input {
+            max-width: 245px;
+            padding: 9px;
+            border: 1px solid #b8d6ca;
+            border-radius: 7px;
+            color: #23483b;
+            background: #ffffff;
+        }
+
+        .table-card {
+            margin-top: 22px;
+            overflow: hidden;
+            border: 1px solid #d5e0ee;
+            border-radius: 13px;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #d5e0ee;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            color: #3f567b;
+            background: #f3f7fc;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        input[type="number"] {
+            width: 100px;
+            padding: 9px;
+            border: 1px solid #bdcce1;
+            border-radius: 7px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 18px;
+        }
+
+        .locked-note {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: #805700;
+            background: #fff4d6;
+            font-weight: 700;
+        }
+
+        @media (max-width: 850px) {
+            .page {
+                padding: 22px 14px;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .info {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .bulk-card {
+                grid-template-columns: 1fr;
+            }
+
+            .bulk-actions {
+                justify-content: flex-start;
+            }
+
+            .table-card {
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .info {
+                grid-template-columns: 1fr;
+            }
+
+            .bulk-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .csv-file-input {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="top">
+            <div>
+                <h1>Enter Exam Marks</h1>
+                <p>
+                    {{ subject.exam.title }} · {{ subject.course.code }}
+                    — {{ subject.course.title }}
+                </p>
+            </div>
+
+            <a
+                class="button secondary"
+                href="{% url 'teacher_exam_list' %}"
+            >
+                Back to My Exams
+            </a>
+        </div>
+
+        {% for message in messages %}
+            <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="info">
+            <div>
+                <span>Exam Date</span>
+                <strong>{{ subject.exam_date|date:"d M Y" }}</strong>
+            </div>
+
+            <div>
+                <span>Theory Maximum</span>
+                <strong>{{ subject.theory_max_marks }}</strong>
+            </div>
+
+            <div>
+                <span>Practical Maximum</span>
+                <strong>{{ subject.practical_max_marks }}</strong>
+            </div>
+
+            <div>
+                <span>Passing Marks</span>
+                <strong>
+                    {{ subject.passing_marks }} / {{ subject.total_max_marks }}
+                </strong>
+            </div>
+        </section>
+
+        {% if subject.marks_locked %}
+            <div class="locked-note">
+                Ye marks admin review ke liye submit ho chuke hain;
+                ab teacher inhein edit ya CSV se import nahi kar sakta.
+            </div>
+        {% else %}
+            <section class="bulk-card">
+                <div>
+                    <h2>Bulk Marks CSV</h2>
+                    <p>
+                        Pehle CSV template download karein. Excel mein sirf
+                        Theory Marks, Practical Marks aur Absent (Yes/No) fill
+                        karein. Har enrolled student ki row rehni chahiye.
+                    </p>
+                </div>
+
+                <div class="bulk-actions">
+                    <a
+                        class="button secondary"
+                        href="{% url 'download_exam_marks_csv' subject.id %}"
+                    >
+                        Download CSV Template
+                    </a>
+
+                    <form
+                        method="post"
+                        action="{% url 'import_exam_marks_csv' subject.id %}"
+                        enctype="multipart/form-data"
+                    >
+                        {% csrf_token %}
+
+                        <input
+                            class="csv-file-input"
+                            type="file"
+                            name="marks_csv"
+                            accept=".csv,text/csv"
+                            required
+                        >
+
+                        <button
+                            class="button csv-button"
+                            type="submit"
+                        >
+                            Import CSV Marks
+                        </button>
+                    </form>
+                </div>
+            </section>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <section class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Theory Marks ({{ subject.theory_max_marks }})</th>
+                            <th>Practical Marks ({{ subject.practical_max_marks }})</th>
+                            <th>Absent</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {% firstof enrollment.student.user.get_full_name enrollment.student.user.username %}
+                                    </strong>
+                                </td>
+
+                                <td>{{ enrollment.student.student_id }}</td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="theory_{{ enrollment.student_id }}"
+                                        min="0"
+                                        max="{{ subject.theory_max_marks }}"
+                                        step="0.01"
+                                        value="{% if enrollment.exam_mark %}{{ enrollment.exam_mark.theory_marks }}{% else %}0{% endif %}"
+                                        {% if subject.marks_locked %}disabled{% endif %}
+                                    >
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        name="practical_{{ enrollment.student_id }}"
+                                        min="0"
+                                        max="{{ subject.practical_max_marks }}"
+                                        step="0.01"
+                                        value="{% if enrollment.exam_mark %}{{ enrollment.exam_mark.practical_marks }}{% else %}0{% endif %}"
+                                        {% if subject.marks_locked %}disabled{% endif %}
+                                    >
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="checkbox"
+                                        name="absent_{{ enrollment.student_id }}"
+                                        {% if enrollment.exam_mark.is_absent %}checked{% endif %}
+                                        {% if subject.marks_locked %}disabled{% endif %}
+                                    >
+                                </td>
+
+                                <td>
+                                    {% if enrollment.exam_mark %}
+                                        {{ enrollment.exam_mark.total_obtained_marks }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6">
+                                    Is course mein koi enrolled student nahi mila.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% if not subject.marks_locked %}
+                    <div class="actions">
+                        <button class="button" type="submit">
+                            Save Draft Marks
+                        </button>
+                    </div>
+                {% endif %}
+            </section>
+        </form>
+
+        {% if not subject.marks_locked and enrollments %}
+            <form
+                method="post"
+                action="{% url 'submit_exam_marks' subject.id %}"
+            >
+                {% csrf_token %}
+
+                <div class="actions">
+                    <button
+                        class="button success"
+                        type="submit"
+                        onclick="return confirm('Marks submit karne ke baad edit aur CSV import lock ho jayegi. Continue?');"
+                    >
+                        Submit & Lock Marks
+                    </button>
+                </div>
+            </form>
+        {% endif %}
+    </main>
+</body>
+</html>

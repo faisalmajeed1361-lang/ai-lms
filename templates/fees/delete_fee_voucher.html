@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delete {{ voucher.voucher_no }} | AI LMS</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            display: grid;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            place-items: center;
+            background: #f1f5fb;
+            color: #102044;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .card {
+            width: min(540px, 100%);
+            padding: 28px;
+            border: 1px solid #e1c9c9;
+            border-top: 5px solid #d73737;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 20px 50px rgba(45, 13, 13, .12);
+        }
+
+        .icon {
+            display: grid;
+            width: 56px;
+            height: 56px;
+            place-items: center;
+            border-radius: 50%;
+            background: #ffe3e3;
+            color: #b71c1c;
+            font-size: 25px;
+            font-weight: 900;
+        }
+
+        h1 { margin: 18px 0 8px; }
+        p { color: #647493; line-height: 1.6; }
+
+        .voucher {
+            margin: 18px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f4f7fc;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: #d73737;
+            color: #fff;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.cancel { background: #e7edf6; color: #142750; }
+    </style>
+</head>
+
+<body>
+<main class="card">
+    <div class="icon">!</div>
+    <h1>Delete Fee Voucher?</h1>
+    <p>
+        Is action se voucher aur is se linked payment requests permanently delete ho jayengi.
+    </p>
+
+    <div class="voucher">
+        <strong>{{ voucher.voucher_no }}</strong><br>
+        {% firstof voucher.student.user.get_full_name voucher.student.user.username %}
+        — {{ voucher.student.student_id }}<br>
+        Semester {{ voucher.semester }} — Rs. {{ voucher.total_amount }}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="actions">
+            <a class="button cancel" href="{% url 'all_fee_vouchers' %}">Cancel</a>
+            <button class="button" type="submit">Yes, Delete Voucher</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

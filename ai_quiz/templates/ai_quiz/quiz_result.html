@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Quiz Result</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #111827;
+        }
+
+        button,
+        a {
+            font-family: inherit;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: #172033;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            margin-bottom: 9px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            background: #26324a;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: #34415d;
+        }
+
+        .nav-link.active {
+            background: #2563eb;
+        }
+
+        .sidebar-title {
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin: 25px 0 12px;
+        }
+
+        .quiz-details {
+            background: #26324a;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .detail-row {
+            margin-bottom: 13px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            display: block;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            margin-left: 280px;
+        }
+
+        .header {
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header-content {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .page-content {
+            padding: 30px;
+        }
+
+        .content-wrapper {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .result-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .result-top {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .score-circle {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .score-circle::before {
+            content: "";
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: white;
+            position: absolute;
+        }
+
+        .score-circle-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .score-percentage {
+            display: block;
+            font-size: 34px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .score-label {
+            display: block;
+            margin-top: 4px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .result-info h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .result-message {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .stat-box {
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 11px;
+            background: #f8fafc;
+        }
+
+        .stat-label {
+            display: block;
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .correct-value {
+            color: #16a34a;
+        }
+
+        .wrong-value {
+            color: #dc2626;
+        }
+
+        .grade-value {
+            color: #2563eb;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .action-button {
+            min-height: 45px;
+            padding: 12px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .primary-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary-button {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .secondary-button:hover {
+            background: #d1d5db;
+        }
+
+        .review-title {
+            font-size: 23px;
+            margin-bottom: 17px;
+        }
+
+        .review-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.05);
+        }
+
+        .review-card.correct-card {
+            border-left: 6px solid #16a34a;
+        }
+
+        .review-card.wrong-card {
+            border-left: 6px solid #dc2626;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .review-question {
+            font-size: 18px;
+            line-height: 1.55;
+        }
+
+        .status-badge {
+            flex-shrink: 0;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .correct-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .wrong-badge {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .answer-box {
+            padding: 13px 15px;
+            border-radius: 9px;
+            margin-bottom: 11px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .selected-correct {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .selected-wrong {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .correct-answer {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .not-answered {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .explanation-box {
+            margin-top: 14px;
+            padding: 15px;
+            border-radius: 9px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+        }
+
+        .explanation-title {
+            display: block;
+            font-weight: bold;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+
+        .explanation-text {
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        @media (max-width: 950px) {
+            .sidebar {
+                width: 220px;
+                min-width: 220px;
+            }
+
+            .main-content {
+                margin-left: 220px;
+            }
+
+            .result-top {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .action-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .app-container {
+                display: block;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header,
+            .page-content {
+                padding: 18px;
+            }
+
+            .result-card {
+                padding: 20px;
+            }
+
+            .score-circle {
+                width: 160px;
+                height: 160px;
+            }
+
+            .score-circle::before {
+                width: 120px;
+                height: 120px;
+            }
+
+            .score-percentage {
+                font-size: 28px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .review-header {
+                flex-direction: column;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            📊 Quiz Result
+        </div>
+
+        <a
+            href="{% url 'ai_quiz:quiz_home' %}"
+            class="nav-link active"
+        >
+            ✨ Generate New Quiz
+        </a>
+
+        <a
+            href="{% url 'ai_tutor:chat_home' %}"
+            class="nav-link"
+        >
+            🤖 AI Tutor
+        </a>
+
+        <div class="sidebar-title">
+            Quiz Details
+        </div>
+
+        <div class="quiz-details">
+
+            <div class="detail-row">
+                <span class="detail-label">
+                    Subject
+                </span>
+
+                <span class="detail-value">
+                    {{ quiz.subject }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">
+                    Topic
+                </span>
+
+                <span class="detail-value">
+                    {{ quiz.topic }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">
+                    Difficulty
+                </span>
+
+                <span class="detail-value">
+                    {{ quiz.get_difficulty_display|default:quiz.difficulty }}
+                </span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">
+                    Questions
+                </span>
+
+                <span class="detail-value">
+                    {{ total_questions }}
+                </span>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-content">
+
+                <h1>
+                    Quiz Result
+                </h1>
+
+                <p>
+                    Aapke answers check ho chuke hain. Neeche complete result aur review diya gaya hai.
+                </p>
+
+            </div>
+
+        </header>
+
+        <section class="page-content">
+
+            <div class="content-wrapper">
+
+                <div class="result-card">
+
+                    <div class="result-top">
+
+                        <div
+                            class="score-circle"
+                            id="score-circle"
+                            data-percentage="{{ percentage }}"
+                        >
+
+                            <div class="score-circle-content">
+
+                                <span class="score-percentage">
+                                    {{ percentage }}%
+                                </span>
+
+                                <span class="score-label">
+                                    Final Score
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="result-info">
+
+                            {% if percentage >= 90 %}
+
+                                <h2>
+                                    🏆 Excellent Performance!
+                                </h2>
+
+                                <p class="result-message">
+                                    Bohat zabardast! Aapne topic ko bohat achi tarah understand kiya hai.
+                                </p>
+
+                            {% elif percentage >= 70 %}
+
+                                <h2>
+                                    🎉 Great Job!
+                                </h2>
+
+                                <p class="result-message">
+                                    Aapka result acha hai. Thori si revision ke baad performance aur improve ho sakti hai.
+                                </p>
+
+                            {% elif percentage >= 50 %}
+
+                                <h2>
+                                    👍 Good Effort!
+                                </h2>
+
+                                <p class="result-message">
+                                    Aap pass ho gaye hain, lekin wrong answers ki explanations dobara review karein.
+                                </p>
+
+                            {% else %}
+
+                                <h2>
+                                    📚 More Practice Needed
+                                </h2>
+
+                                <p class="result-message">
+                                    Topic ko dobara study karein aur explanations review karne ke baad naya quiz attempt karein.
+                                </p>
+
+                            {% endif %}
+
+                            <div class="stats-grid">
+
+                                <div class="stat-box">
+                                    <span class="stat-label">
+                                        Correct
+                                    </span>
+
+                                    <span class="stat-value correct-value">
+                                        {{ score }}
+                                    </span>
+                                </div>
+
+                                <div class="stat-box">
+                                    <span class="stat-label">
+                                        Wrong
+                                    </span>
+
+                                    <span class="stat-value wrong-value">
+                                        {{ wrong_answers }}
+                                    </span>
+                                </div>
+
+                                <div class="stat-box">
+                                    <span class="stat-label">
+                                        Total
+                                    </span>
+
+                                    <span class="stat-value">
+                                        {{ total_questions }}
+                                    </span>
+                                </div>
+
+                                <div class="stat-box">
+                                    <span class="stat-label">
+                                        Grade
+                                    </span>
+
+                                    <span class="stat-value grade-value">
+                                        {{ grade }}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <div class="action-buttons">
+
+                                <a
+                                    href="{% url 'ai_quiz:quiz_attempt' quiz.id %}"
+                                    class="action-button primary-button"
+                                >
+                                    🔄 Attempt Again
+                                </a>
+
+                                <a
+                                    href="{% url 'ai_quiz:quiz_home' %}"
+                                    class="action-button secondary-button"
+                                >
+                                    ✨ Generate New Quiz
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <h2 class="review-title">
+                    📝 Answer Review
+                </h2>
+
+                {% for item in review_data %}
+
+                    <div
+                        class="
+                            review-card
+                            {% if item.is_correct %}
+                                correct-card
+                            {% else %}
+                                wrong-card
+                            {% endif %}
+                        "
+                    >
+
+                        <div class="review-header">
+
+                            <h3 class="review-question">
+                                {{ item.number }}. {{ item.question }}
+                            </h3>
+
+                            {% if item.is_correct %}
+
+                                <span class="status-badge correct-badge">
+                                    ✅ Correct
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge wrong-badge">
+                                    ❌ Incorrect
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if item.selected_answer %}
+
+                            <div
+                                class="
+                                    answer-box
+                                    {% if item.is_correct %}
+                                        selected-correct
+                                    {% else %}
+                                        selected-wrong
+                                    {% endif %}
+                                "
+                            >
+                                <strong>
+                                    Your Answer:
+                                </strong>
+
+                                {{ item.selected_answer }}
+                            </div>
+
+                        {% else %}
+
+                            <div class="answer-box not-answered">
+                                <strong>
+                                    Your Answer:
+                                </strong>
+
+                                Not answered
+                            </div>
+
+                        {% endif %}
+
+                        {% if not item.is_correct %}
+
+                            <div class="answer-box correct-answer">
+                                <strong>
+                                    Correct Answer:
+                                </strong>
+
+                                {{ item.correct_answer }}
+                            </div>
+
+                        {% endif %}
+
+                        <div class="explanation-box">
+
+                            <span class="explanation-title">
+                                💡 Explanation
+                            </span>
+
+                            <p class="explanation-text">
+                                {{ item.explanation|default:"No explanation was provided." }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="review-card">
+                        Quiz review data available nahi hai.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const scoreCircle = document.getElementById("score-circle");
+
+    if (!scoreCircle) {
+        return;
+    }
+
+    let percentage = parseFloat(
+        scoreCircle.dataset.percentage
+    );
+
+    if (Number.isNaN(percentage)) {
+        percentage = 0;
+    }
+
+    percentage = Math.max(
+        0,
+        Math.min(100, percentage)
+    );
+
+    scoreCircle.style.background =
+        "conic-gradient(" +
+        "#2563eb " +
+        percentage +
+        "%, " +
+        "#e5e7eb " +
+        percentage +
+        "% 100%)";
+});
+</script>
+
+</body>
+</html>
