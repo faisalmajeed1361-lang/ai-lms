@@ -1,9 +1,9 @@
 """
 Django settings for ai_lms project.
 """
-
 import os
 from pathlib import Path
+import dj_database_url
 
 from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -30,17 +30,28 @@ OPENROUTER_API_URL = (
 # SECURITY SETTINGS
 # ============================================================
 
-SECRET_KEY = (
-    "django-insecure-!#4wd+7(dp!#r+&1yk^5kuex@o+o83*"
-    "x-$m2lr%l-&q1!ky1e0"
-)
-DEBUG = True
+
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
 ]
+RENDER_EXTERNAL_HOSTNAME = os.getenv(
+    "RENDER_EXTERNAL_HOSTNAME",
+    "",
+)
 
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(
+        RENDER_EXTERNAL_HOSTNAME,
+    )
+
+CSRF_TRUSTED_ORIGINS = []
+
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(
+        f"https://{RENDER_EXTERNAL_HOSTNAME}",
+    )
 
 # ============================================================
 # INSTALLED APPLICATIONS
@@ -89,6 +100,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -149,7 +161,17 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "",
+)
 
+if DATABASE_URL:
+    DATABASES["default"] = dj_database_url.config(
+        default=DATABASE_URL,
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 
 # ============================================================
 # PASSWORD VALIDATION
@@ -202,9 +224,20 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage."
+            "CompressedManifestStaticFilesStorage"
+        ),
+    },
+}
 
 
 # ============================================================
